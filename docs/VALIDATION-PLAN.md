@@ -59,6 +59,27 @@ Each row represents a group of independently recorded subcases. Implementation m
 | V13 | DET-001 (P1) | Map independently authored scoped use case to required event families/semantic attributes. Test sufficient/deficient/unknown and not applicable; distinguish data suitability and detection validation; no claim of verified technique or control protection. |
 | V14 | UI-001 | With two principals, query/filter/paginate source/profile/field-health/expected-observed/evidence/owner/status/time views; same values/limitations as authorized API and accessible keyboard navigation/labels. No inaccessible evidence via URL or hidden client state; untrusted text inert. |
 | V15 | OPS-001 | Build from exact approved artifacts in controlled environment, launch fresh local synthetic demo with generated non-default credentials, no public binding, no paid or live API, no runtime egress, health/setup/assessment/report/restart/teardown. Preserve run docs and known limitations. |
+| V16 | AI-001 | Register synthetic AI system/use case/provider/model/agent/tool/memory and owner/purpose/data/risk/lifecycle relationships; retain unknown/shadow state and deny cross-tenant reference. No live discovery or provider. |
+| V17 | AI-002 | Register exact framework release/status (final/draft/community/controlled), provenance/rights and reviewed scoped mapping; reject unversioned/restricted import and never generate universal compliance score. |
+| V18 | AI-003/004/006 | Validate synthetic AI operation/agent telemetry and coverage for identity/model/provider/tool/memory/policy/approval/result/time/classification; minimize content, preserve versions/evidence/unknowns and require no chain-of-thought or secret. |
+| V19 | AI-005/020 | With model/network/tool unavailable, core assessment succeeds; policy contract denies unknown tool/target/arg/budget/stale approval and records decision without executing. Content in fixture cannot change policy or grant action. |
+
+### AI security and governance validation groups
+
+All status not run. These validate P1 schemas and disabled behavior, not a live model's safety.
+
+| ID | P1 verification |
+| --- | --- |
+| A01 | Tenant-scoped AI inventory, owner/purpose/data/risk/lifecycle and cross-tenant reference denials; explicit unowned/unknown state |
+| A02 | Model/provider/agent/tool/memory/instruction/policy versions and changes preserved; no mutable label treated as immutable proof |
+| A03 | Sensitive prompt/output/secret/private reasoning excluded or minimized; redaction/classification/export negative tests |
+| A04 | Model cannot authorize itself; policy service independently denies missing/unknown/expired scope, tool, target, arguments and budget |
+| A05 | Retrieved/telemetry/document content remains inert and cannot become instruction, tool definition, approval or policy |
+| A06 | No model/provider/tool/network call in P1; model-disabled fallback and no source writes; approval representation cannot execute |
+| A07 | AI telemetry coverage has known denominator/unknowns and independent expected/configured/accessible/observed/adequate/tested axes |
+| A08 | Framework mappings retain version/status/applicability/reviewer and cannot produce automatic compliance/authorization status |
+
+See [AI governance baseline](AI-GOVERNANCE.md) AI-T01–AI-T15 for future model/agent tests at G4/G5.
 
 ### Coverage and replay invariants
 
@@ -108,7 +129,7 @@ Measurements: actual latency, result sizes, retry frequency, memory, database gr
 ## 6. Evidence manifest and acceptance status
 
 For every test subcase create a JSON-compatible machine-readable manifest record with:
-- test_id/subcase, requirement_ids, threat_ids, engineering_task_ids, gate, intended boundary, test type, expected outcome, actual outcome and safe output artifact reference;
+- test_id/subcase, requirement_ids, threat_ids (including AI-T where applicable), engineering_task_ids, gate, intended boundary, test type, expected outcome, actual outcome and safe output artifact reference;
 - exact commit, dependency/image/schema/profile/mapping versions/digests, fixture ID/revision/digest, configuration (redacted), environment identity/time and controlled reference clock, execution timestamp, test runner version;
 - result = not_run / blocked / pass / fail / not_applicable; not_applicable requires scope reason and reviewer approval; result pass requires assertion output;
 - reviewer/approver role, date, evidence integrity reference (authorized digest), defects, residual risk status, retest requirement and linked approved exception/expiry if any.
@@ -124,7 +145,7 @@ Tests count as executed only with actual recorded assertion or documented manual
 | G0 | Maintainer design approval, scoped ownership, verified source/rights/artifact pins plan and resolved preconditions, explicit P1 data and test boundaries, planned test IDs and reviewed threat register; no implementation started | Planning prepared; approvals/artifact verification outstanding |
 | G1 | Minimal scaffold, locked deps/artifacts, clean migrations, runtime policy/tenant isolation and local synthetic fixture controls; S01–S04/S06/S08/S09 negatives applicable to foundation; any applicable failure blocks dependent work | Not started |
 | G2 | Network fixture end-to-end report, replay and required V/S subset tests; no secret/egress/tenant/source-write/audit integrity blocker; demonstrable local setup and limitations | Not started |
-| G3 | All 15 P1 PRD requirements traced and V00–V15 plus applicable named S subcases passed or explicitly scope-approved N/A; three documented event families, four format cases, UI, replay, synthetic setup/restore, dependency scan/SBOM and review; no unresolved critical/high in-scope risk | Not started |
+| G3 | All 15 P1 PRD requirements traced and V00–V19 plus applicable named S and A subcases passed or explicitly scope-approved N/A; four documented event families including synthetic AI operation/agent activity, four format cases, UI, replay, synthetic setup/restore, dependency scan/SBOM and review; no unresolved critical/high in-scope risk | Not started |
 | G4 | Approved external non-production lab and read-only adapter-specific authorization, credential, TLS/egress, query and resilience tests, support evidence; no real customer data | Future |
 | G5 | Deployment-specific legal/compliance and risk review, applicable REG controls tested/assessed, actual operating and assurance evidence, customer approval, independent attestation/authorization if required | Future |
 
@@ -132,4 +153,4 @@ No acceptance of critical security, unscoped egress, source mutation, cross-tena
 
 ## 8. References
 
-[NIST SSDF SP 800-218](https://csrc.nist.gov/pubs/sp/800/218/final), [OWASP ASVS 5.0.0](https://asvs.owasp.org/), [OWASP API Security Top 10 2023](https://api-security.owasp.org/), [PostgreSQL 16 row security](https://www.postgresql.org/docs/16/ddl-rowsecurity.html), [NIST incident response SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final), [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework). These inform independent CDOS tests; they do not certify CDOS. Validate applicable version, licensing and scope before formal mappings.
+[NIST SSDF SP 800-218](https://csrc.nist.gov/pubs/sp/800/218/final), [OWASP ASVS 5.0.0](https://asvs.owasp.org/), [OWASP API Security Top 10 2023](https://api-security.owasp.org/), [PostgreSQL 16 row security](https://www.postgresql.org/docs/16/ddl-rowsecurity.html), [NIST incident response SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final), [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework), [NIST AI 600-1](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence), [NIST SP 800-218A](https://csrc.nist.gov/pubs/sp/800/218/a/final), [MITRE ATLAS](https://atlas.mitre.org/), [OWASP Agentic Top 10 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/). These inform independent CDOS tests; they do not certify CDOS. Validate applicable version, licensing and scope before formal mappings.
