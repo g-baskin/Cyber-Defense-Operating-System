@@ -9,7 +9,7 @@ Read [PRD](../PRD.md), [architecture/ADRs](ARCHITECTURE.md), [telemetry knowledg
 - **G0 pre-implementation:** review P0.5–P0.8 design and ownership, resolve exact schema/dependency pins and redistribution rights, identify test environment, approve bounded synthetic scope. No actual product code before G0 readiness; preparatory artifact verification may occur separately.
 - **G1 foundation (P0.9):** create minimal repository scaffold, secure packaging, tenant persistence, local development identity/authorization, audit and job contracts; test boundary failures before expanding data access.
 - **G2 first working vertical slice (P0.9):** one synthetic network traffic family, a reviewed profile and mapping, fixture connector, bounded assessment, evidence-backed result/report, replay and negative tests; demonstrate end-to-end without network or AI. No live sources. Not full P1.
-- **G3 P1 completion:** full in-scope PRD requirements, at least three reviewed event families (network traffic, authentication, cloud audit), four candidate synthetic formats (JSON, CSV, syslog, key-value), UI, profile review lifecycle, selected ATT&CK requirements and evidence export, repeatable local release, all applicable tests.
+- **G3 P1 completion:** full in-scope PRD requirements, at least four reviewed event families (network traffic, authentication, cloud audit and AI operation/agent activity), four candidate synthetic formats (JSON, CSV, syslog, key-value), UI, profile review lifecycle, selected ATT&CK requirements and evidence export, repeatable local release, all applicable tests.
 - **G4 P2 live adapter gate (later):** separately approved non-production environment, legal access, credential isolation, endpoint controls, connector cost/timeout/authorization, safe failure tests and explicit support status. First candidate: Splunk read-only synthetic index; PAN-OS is a traffic-profile candidate, not a verified live connector.
 - **G5 regulated production / managed service gate (later):** operating boundary, customer/provider responsibility, threat re-assessment, all applicable REG controls implemented/independently assessed as required, evidence of operating effectiveness, customer risk approval, contracts and applicable authorizations/attestations. Not a P1 milestone.
 
@@ -49,6 +49,10 @@ Stable task IDs must be reused in branches, pull requests, tests, commits and ev
 | ENG-026 | G3 | Release/assurance evidence inventory: traceability matrix, risk review, dependency manifest/SBOM, artifact hashes and scan results, signed release/provenance path as applicable; verify clean offline local demo and documented limitations | ENG-002, ENG-016, ENG-019, ENG-023, ENG-024, ENG-025 | Release engineer + independent QA | L | V00–V15, S01–S12 applicable |
 | ENG-027 | G4 | Design and independently validate first real read-only connector against explicitly authorized synthetic lab; source query AST compilation, vault ref, TLS, endpoint controls, cost/rate limits, paging, revocation; no real customer data | G3 approval, separate lab authorization | Connector/security engineer | L | V04, S01, S02, S03, S06, S09, S10; future tests |
 | ENG-028 | G5 | Separate production/regulated readiness work packages after scope, risk/legal review, customer/provider responsibilities and applicable independent assessment; enterprise identity, key lifecycle, worker isolation, audit checkpoints, retention, resilience, approval, ongoing assurance | G3 and relevant P2/P3 gates | Maintainer + security/compliance owners | L | All applicable REG-01–REG-12, scoped acceptance plan; not P1 |
+| ENG-029 | G1 | AI domain contracts: AI system/use case/provider/model/agent/tool/memory/evaluation records, tenant relationships, explicit unknowns, AI evidence minimization and model-disabled policy interface | ENG-003, ENG-004, ENG-008; AI baseline | AI governance + backend/security engineer | L | V16, V17, V19; A01–A04; AI-001/002/004/005/020 |
+| ENG-030 | G2 | Synthetic AI inventory and agent-control fixture: no model/provider, no tool execution, deterministic deny decisions and evidence; connect one AI use case to owner/data/risk and framework mapping | ENG-009, ENG-010, ENG-029 | AI security/QA engineer | M | V16, V17, V19; A01–A06 |
+| ENG-031 | G3 | Synthetic AI operation/agent event family profile and reviewed OCSF/native mapping, AI telemetry quality/coverage and evidence-backed gaps for identity/model/tool/memory/approval dimensions | ENG-013, ENG-014, ENG-017, ENG-029, ENG-030 | AI telemetry/schema engineer | L | V18; A02–A07; AI-003/004/006 |
+| ENG-032 | G3 | AI assurance registry and workspace extension: pinned final/draft/community status, mappings, AI inventory/coverage views and explicit no-conformance status; run AI validation and update risk register | ENG-019, ENG-023, ENG-030, ENG-031 | AI governance/frontend/security reviewer | L | V17–V19; A01–A08; AI-001–006 |
 
 ## 3. Traceability matrix: in-scope P1 functional requirements
 
@@ -69,8 +73,14 @@ Stable task IDs must be reused in branches, pull requests, tests, commits and ev
 | DET-001 P1 detection applicability portion | ENG-020, ENG-022 | V13 |
 | UI-001 Telemetry workspace | ENG-023 | V14 |
 | OPS-001 Self-hosted demo | ENG-002, ENG-016, ENG-025, ENG-026 | V15 |
+| AI-001 AI inventory/use cases | ENG-029, ENG-030, ENG-032 | V16, A01 |
+| AI-002 AI framework registry/mapping | ENG-029, ENG-030, ENG-032 | V17, A08 |
+| AI-003 AI operation telemetry | ENG-031, ENG-032 | V18, A02/A07 |
+| AI-004 AI evidence minimization | ENG-008, ENG-029, ENG-031 | V18, A03 |
+| AI-005 model-disabled agent controls | ENG-004, ENG-029, ENG-030 | V19, A04–A06 |
+| AI-006 AI telemetry coverage | ENG-014, ENG-031, ENG-032 | V18, A07 |
 
-No P2/P3 requirements are silently promoted or abandoned. Deferred requirements retain original IDs: TEL-012–016, KNOW-002, DET-001 remaining applicability scope and DET-002–003, INT-001, AGT-001–004, GRC-001, UI-002, OPS-002–003. Each must receive a future acceptance plan before implementation.
+No P2/P3 requirements are silently promoted or abandoned. Deferred requirements retain original IDs: AI-007–020, TEL-012–016, KNOW-002, DET-001 remaining applicability scope and DET-002–003, INT-001, AGT-001–004, GRC-001, UI-002, OPS-002–003. Each must receive a future acceptance plan before implementation.
 
 ## 4. Regulated design traceability
 
@@ -105,4 +115,4 @@ For each task, create a work item with ID, requirement(s), acceptance test IDs, 
 
 Definition of ready: prerequisite gates satisfied, explicit scope and data contract, threat/policy implications reviewed, dependency/source provenance approved, test fixtures and expected outcomes defined, no live source/customer secret. Definition of done: independent CDOS code and synthetic tests, expected and actual conditions, pinned artifact and commit provenance, versioned docs and migration behavior, security scans/review, traceability manifest, no unresolved blocking findings, reviewer acceptance. Do not claim compliance from a demo. Any risk exception requires an owner, scope, compensating controls, expiry/reevaluation and maintainer plus security reviewer approval; nonwaivable release blockers are listed in [security policies](SECURITY-POLICIES.md).
 
-Next action after the P0.7/P0.8 planning commit: G0 review and controlled artifact verification, then begin P0.9 only after the maintainer confirms readiness. No source implementation in this planning commit.
+Next action: follow [G0 readiness](G0-READINESS.md), including AI framework metadata and synthetic AI fixture design. Controlled artifact verification precedes P0.9 product source. No source implementation is authorized by this planning document alone. No source implementation in this planning commit.
