@@ -12,6 +12,12 @@ CDOS is being designed for regulated financial institutions, securities firms an
 
 The [regulated enterprise and government assurance baseline](docs/REGULATED-ENTERPRISE-REQUIREMENTS.md) documents target profiles, authoritative sources, testable requirements and release gates. These are design requirements, not a claim of FINRA approval, SOC 2 attestation, FedRAMP certification or any government authorization. Applicability and assessment depend on the customer, deployment, operating organization and scope.
 
+## AI governance and agent security
+
+CDOS treats AI as both an enterprise technology to defend and a future governed execution capability. The planned foundation inventories AI systems, use cases, providers, models, agents, tools and memory; validates AI telemetry; maps scoped AI assurance evidence; and constrains future CDOS agents with deterministic identity, policy, budgets, approvals and audit outside the model. The core telemetry engine remains functional without AI.
+
+See [AI governance, agent security and AI telemetry baseline](docs/AI-GOVERNANCE.md). P1 uses synthetic AI evidence and model-disabled controls only—no live model/provider or autonomous action.
+
 ## Why CDOS?
 
 Security teams operate across fragmented tools, inconsistent event schemas, isolated data stores, incomplete asset inventories, and disconnected control frameworks. Knowing that a data source is connected does not prove that it supports effective detection. A configured rule does not prove that it works.
@@ -120,7 +126,8 @@ The first major capability is an expected-versus-observed telemetry assessment e
 - [Official vendor documentation registry](docs/VENDOR-DOCUMENTATION-REGISTRY.md)
 - [P0.6 architecture and proposed technology decisions](docs/ARCHITECTURE.md)
 - [P0.7 engineering backlog](docs/ENGINEERING-BACKLOG.md) and [validation plan](docs/VALIDATION-PLAN.md)
-- [P0.8 threat model](docs/THREAT-MODEL.md) and [security policies](docs/SECURITY-POLICIES.md)
+- [P0.8 threat model](docs/THREAT-MODEL.md), [security policies](docs/SECURITY-POLICIES.md), and [AI governance baseline](docs/AI-GOVERNANCE.md)
+- [G0 implementation readiness](docs/G0-READINESS.md)
 - [Development roadmap](ROADMAP.md)
 
 ## Initial development focus
@@ -129,7 +136,7 @@ The first milestone is a read-only, evidence-backed telemetry and detection cove
 
 - [ ] Define connector capability contracts and normalized evidence records.
 - [ ] Implement schema mapping, versioning and validation for selected OCSF event classes.
-- [ ] Build synthetic telemetry fixtures and a reference connector.
+- [ ] Build synthetic network, authentication, cloud audit and AI-operation telemetry fixtures plus a reference connector.
 - [ ] Inventory configured sources and measure recency, event types and field completeness.
 - [ ] Import versioned public defensive knowledge and technique mappings.
 - [ ] Identify missing telemetry and unverified detection coverage.
