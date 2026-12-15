@@ -138,7 +138,7 @@ P1 read-only telemetry intelligence: synthetic reference environment, product/so
 
 Track percent of applicable source/asset scope with observed and sufficient telemetry separately; event-family and semantic-field adequacy; last-seen/lag; parsing success; complete/partial query rate; unassigned and unresolved gaps; validated use cases vs mapped detections; time to identify/close gaps; evidence reproducibility; documentation age/drift; operator effort and measured query costs. Count unknowns explicitly; define denominator and time window. Optimize costs only after checking coverage and retention obligations.
 
-Open decisions: tech stack, runtime, schema versions, product profile formats, evidence/graph storage, first adapter priorities, identity and secrets, documentation terms, licensing/provenance, source retention, public contributor governance, commercial model and SLA. Vendor access may be gated/paid/version-specific; lack of docs or entitlement does not imply lack of capability. Avoid formal compliance conclusions; validation depends on scope. See [ROADMAP.md](ROADMAP.md) for progression.
+Open decisions: tech stack, runtime, schema versions, product profile formats, evidence/graph storage, first adapter priorities, identity and secrets, documentation terms, licensing/provenance, source retention, public contributor governance, commercial model and SLA. Vendor access may be gated/paid/version-specific; lack of docs or entitlement does not imply lack of capability. Avoid formal compliance conclusions; validation depends on scope. See [ROADMAP.md](ROADMAP.md) for progression and [P0.6 proposed architecture and ADRs](docs/ARCHITECTURE.md) for the current design baseline (review pending).
 
 ## 11. Authoritative standards
 
