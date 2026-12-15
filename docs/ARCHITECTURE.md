@@ -54,7 +54,8 @@ This diagram expresses logical interfaces, not a deployment claim. Each operatio
 | Audit | Attribution, decisions including denials, run correlation, event time, access/export outcomes | P1 |
 | Context graph | Typed tenant-scoped asset/identity/source/owner/control relationship records; derived edges with provenance | P2; relational tables first |
 | Standards and assurance | Scoped control profiles, assessment procedure, results, exceptions, POA&M and OSCAL export | P2+ |
-| Agents and workflows | Typed tasks, tool allowlists, budget, evidence grounding, independent policy and approvals | P2 registry; P3 controlled runtime |
+| AI inventory and assurance | AI systems/use cases/providers/models/agents/tools/memory/evaluations, AI telemetry profiles and framework evidence | P1 schemas/synthetic evidence; P2 evaluation; P3 governed runtime |
+| Agents and workflows | Typed tasks, non-human identity, tool allowlists, budget, evidence grounding, independent policy and approvals | P1 disabled policy contract; P2 registry/evaluation; P3 controlled runtime |
 
 ## 3. Proposed technology decisions
 
@@ -90,6 +91,7 @@ src/cdos/
   evidence/             # references and lifecycle
   jobs/                 # bounded durable execution and recovery
   audit/                # decision and operation records
+  ai_assurance/         # AI inventory, evidence, framework mapping; no provider in P1
   reports/              # redacted export and presentation
   persistence/          # repositories, tenant context, DB sessions
 web/                    # TypeScript UI after stable contract
@@ -151,7 +153,7 @@ Fixture connector accepts only enumerated test fixtures (no user-supplied arbitr
 6. Publish evidence-backed findings and scoped report; show owner and recommended remediation. Rerun same fixture/mapping/input and compare deterministic findings; audit access and decisions.
 7. Test a stale source, wrong semantic field, optional missing field, partial result, empty complete result, access denial, invalid timestamp, source mismatch, malformed/oversized input, mapping drift, failure/cancel/retry, and cross-tenant API/job/query/evidence/export. Demonstrate no external endpoint, paid service or AI.
 
-P1 expands this slice to the full scope in PRD: catalog-first and sample-first onboarding for supported synthetic formats, local documentation version lifecycle and review, additional event family mappings, scoped detection requirement mapping, telemetry workspace and report. The synthetic adapter must not be advertised as verified live Splunk/PAN-OS support. Actual vendor adapters require separate credentials, approved lab and controlled tests; no client data in public repo. First live integration candidate is a read-only Splunk adapter against an authorized non-production synthetic index; PAN-OS is the initial profile/mapping candidate, not live proof.
+P1 expands this slice to the full scope in PRD: catalog-first and sample-first onboarding for supported synthetic formats, local documentation version lifecycle and review, network/auth/cloud plus synthetic AI operation/agent event-family mappings, AI inventory/framework evidence and model-disabled control contracts, scoped detection requirement mapping, telemetry workspace and report. The synthetic adapter must not be advertised as verified live Splunk/PAN-OS support. Actual vendor adapters require separate credentials, approved lab and controlled tests; no client data in public repo. First live integration candidate is a read-only Splunk adapter against an authorized non-production synthetic index; PAN-OS is the initial profile/mapping candidate, not live proof.
 
 ## 9. Deployment boundaries and responsibilities
 
@@ -184,12 +186,16 @@ Regulated operating roles: maintainer/release security, customer security admini
 
 Framework-to-control mapping is never proof. NIST OSCAL target import/export only after model and license validation, with applicability/version; no automatic compliance declaration. External review and customer approvals remain required before regulated production.
 
+## 10A. AI and agentic boundary
+
+Use [AI governance baseline](AI-GOVERNANCE.md) for AI-001–AI-020 and AI-T01–AI-T15. AI is a customer telemetry/assurance domain and a future CDOS runtime. P1 stores synthetic AI inventory/evidence/framework mappings and enforces a model-disabled policy contract; it has no model SDK/provider/tool execution. Deterministic identity, authorization, tenant isolation, evidence and audit remain outside models. Provider/model/agent protocols are later replaceable adapters behind typed capabilities and separate G4/G5 gates.
+
 ## 11. P0.6 acceptance / next gates
 
 - Review the architecture and ADRs with maintainer; approve scope, candidate stack, deployment and storage boundaries. No live customer telemetry or secrets.
 - P0.7 planning draft: [engineering backlog](ENGINEERING-BACKLOG.md) and [validation plan](VALIDATION-PLAN.md) trace in-scope TEL/KNOW/DET/UI/OPS and REG requirements to tasks/tests. G0 exact artifact/source verification and maintainer approval remain outstanding; no functional code before G0. Test provisional resource limits and refine from actual fixture baseline.
 - P0.8 planning draft: [threat model](THREAT-MODEL.md) and [security policies](SECURITY-POLICIES.md) establish boundaries, attack surface, risk register, planned mitigations, verification and staged production limits. All risk mitigations remain unverified pending implementation/testing.
-- P0.9 implement repository scaffold and first end-to-end synthetic slice; deterministic reproducible demo and redacted evidence export. Run test suites and show actual behavior. P1 completion is distinct from P0.9 slice completion. No production readiness claim.
+- Follow [G0 readiness](G0-READINESS.md), then P0.9 implement repository scaffold and first end-to-end synthetic slice; deterministic reproducible demo and redacted evidence export. Run test suites and show actual behavior. P1 completion is distinct from P0.9 slice completion. No production readiness claim.
 
 ## 12. Authoritative technical references
 
