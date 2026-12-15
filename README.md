@@ -1,0 +1,120 @@
+# Cyber Defense Operating System (CDOS)
+
+**An open, vendor-neutral foundation for continuous cyber defense.**
+
+CDOS is a community-driven project to unify security telemetry, organizational context, defensive knowledge, detection engineering, and governed AI agents across heterogeneous security environments.
+
+> **Project status: Foundational design and early development.** The capabilities below describe the planned architecture, not a production-ready release. No installation or deployment is available yet.
+
+## Why CDOS?
+
+Security teams operate across fragmented tools, inconsistent event schemas, isolated data stores, incomplete asset inventories, and disconnected control frameworks. Knowing that a data source is connected does not prove that it supports effective detection. A configured rule does not prove that it works.
+
+CDOS is designed to answer three questions with verifiable evidence:
+
+1. What can an organization actually observe?
+2. What threats can it reliably detect?
+3. Where are its defensive gaps, and what actions would close them?
+
+## Design principles
+
+- **Vendor-neutral:** Integrate existing security tools through documented connector contracts; no required SIEM, cloud, or data store.
+- **Data-residency aware:** Query authorized sources where data resides; collect or replicate only when explicitly configured.
+- **Standards-first:** Normalize security events with the Open Cybersecurity Schema Framework (OCSF) and preserve native evidence.
+- **Model-neutral:** Support interchangeable local and remote AI models with explicit data-handling policies.
+- **Evidence-driven:** Trace findings to source events, query scope, collection time, confidence and limitations.
+- **Governed automation:** Least privilege, read-only defaults, tenant isolation, approval gates and auditable actions.
+- **Extensible:** Versioned connectors, skills, detection content, control mappings and workflow interfaces.
+- **Deployment-flexible:** Target self-hosted, cloud, hybrid and isolated environments without assuming all deployments support every connector.
+
+## Planned architecture
+
+```mermaid
+flowchart TD
+  UI[Security workspace and APIs] --> ORCH[Agent and workflow orchestration]
+  ORCH <--> KNOW[Standards and defensive knowledge engine]
+  ORCH <--> GRAPH[Enterprise context and evidence graph]
+  ORCH --> POLICY[Authorization and approval policy]
+  POLICY --> QUERY[Federated query and connector SDK]
+  QUERY --> SCHEMA[OCSF mapping and validation]
+  QUERY <--> SOURCES[Authorized security tools, APIs and data stores]
+  SCHEMA --> GRAPH
+  ORCH --> AUDIT[Audit and investigation records]
+```
+
+### Core capability areas
+
+| Subsystem | Intended capabilities |
+| --- | --- |
+| Telemetry coverage engine | Discover available sources, inventory event types, assess freshness and field completeness, identify missing telemetry and track owners. |
+| Federated data access | Capability-aware query planning, source-specific adapters, bounded queries, normalization and provenance without mandatory central replication. |
+| Defensive knowledge engine | Versioned ingestion of public standards, threat intelligence, advisories, control catalogs and defensive guidance. |
+| Enterprise context graph | Relate assets, identities, applications, business owners, vulnerabilities, telemetry and controls with provenance. |
+| Detection engineering | Portable detection definitions, applicability checks, test fixtures, coverage mappings and controlled rule promotion. |
+| Agentic security workflows | Specialized agents for alert investigation, telemetry assessment, threat hunting, identity, cloud, endpoint, detection and reporting. |
+| Governed response | Explicit authorization, scoped tools, approval gates, action verification and recovery planning. |
+| Continuous control assessment | Map verified observations to applicable security controls; distinguish evidence from control effectiveness and certification. |
+
+## Open standards and authoritative knowledge
+
+CDOS intends to support structured, versioned sources, prioritizing machine-readable formats and official publications.
+
+| Resource | Intended use |
+| --- | --- |
+| [OCSF](https://ocsf.io/) | Canonical security event schema |
+| [OpenTelemetry](https://opentelemetry.io/) | Telemetry collection and interoperability |
+| [MITRE ATT&CK](https://attack.mitre.org/) | Adversary behavior and technique mapping |
+| [MITRE D3FEND](https://d3fend.mitre.org/) | Defensive technique relationships |
+| [MITRE CWE](https://cwe.mitre.org/) and [CAPEC](https://capec.mitre.org/) | Weakness and attack-pattern taxonomies |
+| [MITRE ATLAS](https://atlas.mitre.org/) | Threats to AI systems |
+| [NIST CSF](https://www.nist.gov/cyberframework) | Cybersecurity risk outcomes and posture |
+| [NIST CSRC](https://csrc.nist.gov/) | Control catalogs, assessment guidance, incident response and zero trust |
+| [NIST OSCAL](https://pages.nist.gov/OSCAL/) | Machine-readable controls, profiles and assessment evidence |
+| [NIST NVD](https://nvd.nist.gov/) | Vulnerability intelligence |
+| [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | Known exploitation and prioritization context |
+| [CISA advisories](https://www.cisa.gov/news-events/cybersecurity-advisories) | Threat and mitigation guidance |
+| [DISA STIGs](https://www.cyber.mil/stigs/downloads) | Applicable secure configuration guidance |
+| STIX/TAXII and Sigma | Threat intelligence exchange and portable detection definitions |
+
+Availability, licensing, provenance and permitted redistribution must be reviewed for each external dataset. Standards are not certifications; framework coverage is not a guarantee of compliance.
+
+## Initial development focus
+
+The first milestone is a read-only, evidence-backed telemetry and detection coverage assessment engine.
+
+- [ ] Define connector capability contracts and normalized evidence records.
+- [ ] Implement schema mapping, versioning and validation for selected OCSF event classes.
+- [ ] Build synthetic telemetry fixtures and a reference connector.
+- [ ] Inventory configured sources and measure recency, event types and field completeness.
+- [ ] Import versioned public defensive knowledge and technique mappings.
+- [ ] Identify missing telemetry and unverified detection coverage.
+- [ ] Generate reproducible findings with source references and actionable recommendations.
+- [ ] Validate access boundaries, auditability and tenant isolation.
+
+Subsequent milestones will extend federated querying, contextual investigations, agent skills, workflow composition, continuous control assessment and authorized defensive response.
+
+## Contributing
+
+CDOS seeks collaboration from security engineers, detection engineers, SOC analysts, platform developers, data engineers, applied AI researchers and technical writers.
+
+Early contribution opportunities include:
+
+- Connector contracts, synthetic fixtures and OCSF mapping tests
+- Evidence schemas and telemetry-quality metrics
+- Detection coverage methodology and validation datasets
+- Machine-readable standards ingestion and provenance
+- Threat modeling, isolation and authorization design
+- Architecture decisions, documentation and usability
+
+Open an issue to discuss proposals before starting substantial work. Use sanitized or synthetic data; never submit real customer telemetry, credentials, confidential configuration or restricted material. The contribution and licensing policy will be finalized before accepting code contributions.
+
+## Security and responsible use
+
+CDOS is intended for authorized defensive security operations only. Agents must not bypass access controls or execute disruptive actions without applicable authorization. Security findings should distinguish observed facts, inference, missing evidence and unresolved uncertainty.
+
+This project is independent and is not affiliated with or endorsed by any standards organization or government agency.
+
+## License
+
+The project's software license is pending maintainer confirmation. Until it is published, public visibility alone does not grant an open-source license to the repository's contents.
+
