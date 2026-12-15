@@ -24,7 +24,7 @@ The first product is the **Telemetry Intelligence Engine**. It understands docum
 
 ## 3. Product domains
 
-CDOS covers CAASM, SIEM interoperability, SOAR, TIP, CTEM, GRC, UEBA, agentic defense, and the enterprise knowledge graph as independently enabled modules. See the README capability model. Shared services: tenant/identity/policy, connector SDK, source catalog, canonical evidence, query planner, versioned mappings, knowledge graph, workflows, audit, and reporting. Do not imply that CDOS replaces all existing systems or offers all modules in the first release.
+CDOS covers CAASM, SIEM interoperability, SOAR, TIP, CTEM, GRC, UEBA, AI inventory/telemetry/assurance, governed agentic defense, and the enterprise knowledge graph as independently enabled modules. See the README capability model. Shared services: tenant/identity/policy, connector SDK, source catalog, canonical evidence, query planner, versioned mappings, knowledge graph, workflows, audit, and reporting. Do not imply that CDOS replaces all existing systems or offers all modules in the first release.
 
 ## 4. Telemetry intelligence requirements
 
@@ -43,6 +43,10 @@ Read [Telemetry Knowledge Specification](docs/TELEMETRY-KNOWLEDGE.md) and [Vendo
 - DocumentationSource: canonical URL, version/locale, published date if available, retrieved time, permitted usage, digest, review state and history.
 - DetectionRequirement: use case/technique and required event families/semantic fields, applicability and validation evidence.
 - Finding/RemediationTask: evidence refs, gap impact, priority rationale, owner, action, review/closure status.
+
+### AI, agentic and model-risk requirements
+
+AI is both a protected customer technology domain and a future CDOS execution capability. CDOS must inventory AI systems/use cases/providers/models/agents/tools/memory, assess AI-specific telemetry and controls, map versioned AI frameworks, and govern its own agents through deterministic external policy. Read [AI Governance, Agent Security and AI Telemetry Baseline](docs/AI-GOVERNANCE.md). The deterministic telemetry product operates without a model. P1 adds AI schemas, synthetic evidence and model-disabled policies; no provider/model is called.
 
 ## 5. Functional requirements
 
@@ -72,6 +76,26 @@ Priority P1 = initial telemetry-first release; P2 = subsequent platform extensio
 | DET-002 | P2 | Detection assurance | Distinguish mapped, configured, enabled, telemetry adequate, tested positive/negative and outcome verification. |
 | DET-003 | P3 | Detection engineering | Candidate independently authored portable/native rules with fixtures, rollback plans and review. |
 | INT-001 | P2 | Threat intelligence | Approved feeds with provenance and expiry; contextual correlation does not equal confirmed compromise. |
+| AI-001 | P1 | AI system/use-case inventory | Versioned synthetic inventory captures owner, purpose, lifecycle, risk/applicability, data classes, provider/model/agent/tool/memory relationships and explicit unknowns. |
+| AI-002 | P1 | AI framework registry | Exact framework release/status/license and reviewed mappings; no automatic compliance score or restricted standard redistribution. |
+| AI-003 | P1 | AI operation telemetry | Versioned synthetic agent/model/tool/policy/approval/retrieval activity evidence with classification, scope, timing, result and provenance. |
+| AI-004 | P1 | AI evidence minimization | Preserve versions and evidence without requiring private chain-of-thought, secrets or unrestricted raw prompts/outputs. |
+| AI-005 | P1 | Model-disabled agent control | Deterministic deny-default tool/target/argument/budget/approval contract tested without executing a model or external tool. |
+| AI-006 | P1 | AI telemetry coverage | Expected/configured/accessible/observed/adequate/tested states for AI identities, providers/models, tools, memory, approvals and telemetry. |
+| AI-007 | P2 | Model/provider due diligence | Data use/training/retention, regions/subprocessors, service identity, versions/change behavior, security, availability and exit evidence. |
+| AI-008 | P2 | Risk-tiered evaluation | Use-case-specific validity, security, privacy, reliability, robustness, human oversight and safe-failure thresholds bound to an immutable release. |
+| AI-009 | P2 | Adversarial AI evaluation | Safe synthetic injection/goal/tool/identity/memory/data leakage/supply-chain/cost and denial tests with limitations. |
+| AI-010 | P2 | Retrieval/memory governance | Current access, tenant, provenance, classification, freshness, poisoning review, correction/deletion/hold and index/embedding version. |
+| AI-011 | P2 | AI monitoring and change control | Detect model/provider/instruction/tool/policy/data/retrieval/evaluation drift; material changes reopen risk and tests. |
+| AI-012 | P2 | Human oversight | Consequence-appropriate trained review, action context/evidence/limitations, reject/stop/revoke/escalate and non-deceptive approval. |
+| AI-013 | P2 | AI incident response | Scope, preserve minimized evidence, disable/revoke, provider/customer escalation and applicable reporting without universal clocks. |
+| AI-014 | P2 | Authorized AI discovery | Customer-approved AI asset/telemetry discovery with explicit unknown/shadow state; no unapproved endpoint scanning. |
+| AI-015 | P3 | Governed model invocation | Approved local/provider endpoint, opt-in destination/data handling, immutable evaluation release, fallback and audit. |
+| AI-016 | P3 | Governed agent execution | Short-lived identity, per-tool current policy, bounded delegation, human approval and effect verification; no self-approval. |
+| AI-017 | P3 | Multi-agent interoperability | Authenticated peers, versioned capability schemas, signed/scoped messages, provenance and loop/cascade/delegation limits; no transitive trust. |
+| AI-018 | P3 | Consequential actions | Exact actor/tenant/target/action/args/expiry authorization and approval, execution recheck, effect verification and recovery. |
+| AI-019 | P2+ | AI decommission/replacement | Revoke identities/tools/keys/routes, handle memory/cache/records/export/deletion and revalidate dependent workflows. |
+| AI-020 | All | Model/provider neutrality | Core assessment works without AI; provider/model failure cannot bypass security or evidence requirements. |
 | AGT-001 | P2 | Agent and skill registry | Versioned role, model/tool scope, tenant context, budget, allowed actions, evidence requirements. |
 | AGT-002 | P3 | Investigation / threat hunting | Bounded read-only plans and tools with evidence-backed results, caveats and audit; human escalation. |
 | AGT-003 | P3 | Workflow builder | Typed versioned workflows and skills validate before publish; immutable run version; fail closed for unsupported tools. |
@@ -123,13 +147,13 @@ Control plane: public knowledge catalog, deployment configuration, policy/identi
 
 ## 9. Initial release scope and acceptance criteria
 
-P1 read-only telemetry intelligence: synthetic reference environment, product/source catalog, sample identification and native field validation, OCSF mapping, expected vs observed event-family/field health, source ownership and evidence-backed coverage report. Prioritize network traffic, authentication and cloud audit examples; Splunk adapter and PAN-OS traffic fixture are proposed first real integration candidates after reference connector. Exact first OCSF release and source adapter order pinned during P0.6.
+P1 read-only telemetry intelligence: synthetic reference environment, product/source catalog, sample identification and native field validation, OCSF mapping, expected vs observed event-family/field health, source ownership and evidence-backed coverage report. Prioritize network traffic, authentication, cloud audit and synthetic AI operation/agent activity examples; Splunk adapter and PAN-OS traffic fixture are proposed first real integration candidates after reference connector. Exact first OCSF release and source adapter order pinned during P0.6.
 
 - At least one reproducible synthetic environment and reference adapter; demo does not need credentials, external paid API or model.
-- At least three documented event families with reviewed profiles, mapping provenance and positive/negative fixtures; distinguish documented targets from tested connectors.
+- At least four documented event families (network traffic, authentication, cloud audit and synthetic AI operation/agent activity) with reviewed profiles, mapping provenance and positive/negative fixtures; distinguish documented targets from tested connectors.
 - Fixtures include redacted null, incorrect timestamp, unmapped event, partial query, throttling, access denied, stale telemetry and genuinely empty query. No false complete/safe states.
 - Every finding presents source evidence reference, scope, observed/expected states, time range, limitations and owner or unassigned; repeat assessment with same input gives consistent result.
-- Test bounded queries, no external mutation, tenant isolation failures denied, credential redaction and safe doc ingestion.
+- Test bounded queries, no external mutation, tenant isolation failures denied, credential redaction and safe doc ingestion; AI model/tool execution remains disabled while AI inventory, telemetry, framework mapping and policy contracts are tested.
 - No requirement to migrate stored data; integration-specific supported operations published.
 - MVP explicitly excludes full SIEM storage, autonomous response, universally translated queries, all product coverage, every technique/control, paid SaaS onboarding and any compliance certification.
 - Numeric performance/cost targets established from measured P0.6/P1 baselines, not marketing promises.
