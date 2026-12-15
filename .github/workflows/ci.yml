@@ -27,6 +27,11 @@ jobs:
           --health-retries 10
     env:
       CDOS_DATABASE_ADMIN_URL: postgresql://postgres:cdos-ci-${{ github.run_id }}-${{ github.run_attempt }}@127.0.0.1:5432/cdos
+      CDOS_MIGRATOR_PASSWORD: migrator-ci-${{ github.run_id }}-${{ github.run_attempt }}-only
+      CDOS_RUNTIME_PASSWORD: runtime-ci-${{ github.run_id }}-${{ github.run_attempt }}-only
+      CDOS_AUDIT_APPEND_PASSWORD: audit-append-ci-${{ github.run_id }}-${{ github.run_attempt }}-only
+      CDOS_MIGRATOR_DATABASE_URL: postgresql+psycopg://cdos_migrator:migrator-ci-${{ github.run_id }}-${{ github.run_attempt }}-only@127.0.0.1:5432/cdos
+      CDOS_TEST_DATABASE_URL: postgresql+psycopg://cdos_runtime:runtime-ci-${{ github.run_id }}-${{ github.run_attempt }}-only@127.0.0.1:5432/cdos
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -48,13 +53,19 @@ jobs:
           docker image inspect "$POSTGRES_IMAGE" --format 'image_id={{.Id}} os={{.Os}} architecture={{.Architecture}} repo_digests={{json .RepoDigests}}'
           uv run python scripts/database_preflight.py
 
+      - name: Provision separated database roles
+        run: uv run python scripts/provision_database.py
+
+      - name: Apply reviewed migrations
+        run: uv run alembic upgrade head
+
       - name: Lint
         run: uv run ruff check .
 
       - name: Type check
         run: uv run mypy src
 
-      - name: Unit tests
+      - name: Unit and PostgreSQL integration tests
         run: uv run pytest
 
       - name: Dependency vulnerability audit

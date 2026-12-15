@@ -39,6 +39,7 @@ packages = ["src/cdos"]
 addopts = "-ra --strict-config --strict-markers"
 testpaths = ["tests"]
 asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: requires the pinned PostgreSQL integration environment"]
 
 [tool.ruff]
 line-length = 100
