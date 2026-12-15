@@ -21,7 +21,8 @@
 
 ## Regulated assurance requirements (mandatory)
 
-- Read [regulated enterprise and government assurance requirements](docs/REGULATED-ENTERPRISE-REQUIREMENTS.md) before architecture or code changes; trace applicable REG IDs to design, tests and evidence. Do not postpone core security boundaries until enterprise packaging.
+- Read [AI governance, agent security and AI telemetry baseline](docs/AI-GOVERNANCE.md) and [regulated enterprise and government assurance requirements](docs/REGULATED-ENTERPRISE-REQUIREMENTS.md) before architecture or code changes; trace applicable REG IDs to design, tests and evidence. Do not postpone core security boundaries until enterprise packaging.
+- Treat AI systems, use cases, providers, models, agents, tools, memory/retrieval, evaluations and policies as versioned scoped assets. P1 AI work is synthetic inventory/telemetry/framework mapping with model/tool execution disabled. No agent self-approval, transitive trust, arbitrary shell/query/network or raw secret/private reasoning capture.
 - Default deny cross-tenant access, unauthorized egress and unauthorized tool execution. Policy enforcement and human approval must not depend on an AI model; agents cannot approve themselves. No live regulated customer workloads in the synthetic read-only MVP.
 - Treat telemetry, prompts, embeddings, retrieved documentation and model outputs as potentially sensitive/untrusted. Enforce approved retention, classification, minimization, evidence integrity and record scope. Do not expose restricted data or private assessment artifacts in the public repository.
 - Record versioned authoritative source references, applicability, control owners, tests and evidence; never mark mapped controls as verified without a test. Require scoped independent review where applicable; do not claim FINRA, SOC 2, FedRAMP, FIPS or government approval based on design intent or provider credentials.
@@ -29,6 +30,7 @@
 
 ## Implementation readiness and gates
 
+- Follow [G0 readiness](docs/G0-READINESS.md) before product source. Resolve blocking artifact/source/dependency evidence; planned documentation is not a passed gate.
 - Follow the [P0.7 engineering backlog](docs/ENGINEERING-BACKLOG.md), [validation plan](docs/VALIDATION-PLAN.md), [P0.8 threat model](docs/THREAT-MODEL.md) and [security policies](docs/SECURITY-POLICIES.md). Trace task, requirement, threat, policy and test IDs to every relevant change. Record actual tests/evidence and scope; unrun/blocked tests are not pass.
 - G0 requires maintainer design approval and controlled artifact/source verification before product code. G1 tests foundational boundaries; G2 is a separate P0.9 synthetic network fixture slice; G3 is full P1. G4/G5 require distinct approvals before live adapters or regulated production. Do not proceed past an unfulfilled release blocker; stop affected change and request review. No real data, source writes, external AI or runtime external connection in P1.
 - Every risk/exception needs responsible ownership and evidence; critical/high in-scope security risks and nonwaivable release blockers cannot be excepted to pass P1. Reassess on changed boundary, schema, dependency, identity/policy or data scope. No actual credentials or confidential evidence in commits, issues or pull requests.
