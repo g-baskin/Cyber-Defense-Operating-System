@@ -1,6 +1,6 @@
 # Cyber Defense Operating System — Product Requirements Document
 
-**Milestone:** P0.5 | **Version:** 0.1 | **Date:** 2026-12-15 | **Status:** Maintainer review draft; requirements, not implemented functionality.
+**Milestone:** P0.5 | **Version:** 0.2 | **Date:** 2026-12-15 | **Status:** Maintainer review draft; requirements, not implemented functionality.
 
 ## 1. Mission and product
 
@@ -143,3 +143,9 @@ Open decisions: tech stack, runtime, schema versions, product profile formats, e
 ## 11. Authoritative standards
 
 OCSF https://ocsf.io/ and https://github.com/ocsf/ocsf-schema; OpenTelemetry https://opentelemetry.io/docs/; ATT&CK https://attack.mitre.org/resources/attack-data-and-tools/; NIST CSF https://www.nist.gov/cyberframework; OSCAL https://pages.nist.gov/OSCAL/; CISA KEV https://www.cisa.gov/known-exploited-vulnerabilities-catalog. Other standards remain in README; use official versions and approved terms. Vendor documentation links belong in the independent registry. This is a planned product, not a certified or live service.
+
+## 12. Regulated enterprise and government assurance
+
+[Regulated Enterprise and Government Assurance Requirements](docs/REGULATED-ENTERPRISE-REQUIREMENTS.md) is a mandatory cross-cutting design baseline (REG-01–REG-12). Target banking, securities and public-sector deployment needs from the first architecture decision. Separate customer/self-managed, provider-managed and government authorization boundaries. Include assurance in the CDO capability model: versioned scoped controls, deterministic enforcement, evidence lifecycle, assessments and remediation. No blanket compliance or vendor approval claim; applicable requirements are determined by deployment/data/entity/contract and independent assessment.
+
+P0.6 must trace these requirements to system boundaries, architecture decisions and control responsibilities; P0.7/P0.8 must deliver acceptance tests and adversarial threat models. P1 remains synthetic/read-only with no regulated customer workload. Before regulated production, require applicable controls, security testing, operating evidence, customer risk approval and any necessary independent attestation or authorization. Do not assume a cloud provider's assurance automatically applies to CDOS. See the assurance baseline for official source references and test gates.
