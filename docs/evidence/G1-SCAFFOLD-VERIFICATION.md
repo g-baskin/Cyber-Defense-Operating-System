@@ -26,6 +26,7 @@ subset. This is not G1 completion.
 | `uv run pip-audit --skip-editable` | Pass: no known vulnerabilities reported | Time-bound advisory database result; editable CDOS package skipped |
 | `uv build` | Pass | Built wheel and source archive locally; `dist/` is ignored and not released |
 | CycloneDX environment SBOM generation/validation | Pass | Includes development environment components; not a production image SBOM |
+| GitHub Actions `ci` run 1 on `d8ffaf8` | Pass | Repeated lock sync, lint, type, tests, audit, build and SBOM generation; no container/database test |
 
 Local build artifact SHA-256 values (not released):
 
@@ -51,7 +52,6 @@ Local build artifact SHA-256 values (not released):
 
 - PostgreSQL migrations, database roles, RLS, pool context and tenant restore isolation.
 - Docker/Compose build, non-root runtime, healthcheck and network enforcement.
-- CI execution on GitHub; workflow is committed only after review.
 - Audit persistence/failure behavior, durable jobs, evidence storage, fixtures, normalization,
   OCSF schema validation, reports, backup/restore and browser/UI.
 - Live connectors, vendor credentials, model providers, model/agent execution or regulated data.
