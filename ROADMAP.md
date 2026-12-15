@@ -1,6 +1,6 @@
 # CDOS Development Roadmap
 
-**Updated 2026-12-15 | P0.5–P0.8 plus AI assurance planning committed; G0 artifact/executable preflight pending | No production code yet.**
+**Updated 2026-12-15 | P0.5–P0.8 planned; G0 conditional go for a bounded P0.9 scaffold | No production-ready release.**
 
 ## P0 — Foundation
 
@@ -14,11 +14,11 @@
 | P0.6 | System architecture, stack, trust boundaries and architecture decisions | Draft completed, review pending | [Architecture and ADRs](docs/ARCHITECTURE.md): API-first modular monolith, OCSF 1.10.0 candidate pin, local synthetic fixture, PostgreSQL scoped evidence and jobs, deployment/responsibility boundaries, REG-01–REG-12 traceability. Approve decisions and verify exact artifacts before implementation. |
 | P0.7 | Engineering backlog and validation plan | Draft completed, review pending | [Engineering backlog](docs/ENGINEERING-BACKLOG.md), [validation plan](docs/VALIDATION-PLAN.md); 28 dependency-ordered packages, all 15 P1 requirements and REG-01–REG-12 traced, 16 functional/preflight and 12 security test groups. No tests executed. |
 | P0.8 | Threat model, security policies and AI assurance | Draft completed, review pending | [Threat model](docs/THREAT-MODEL.md), [security policies](docs/SECURITY-POLICIES.md), [AI governance](docs/AI-GOVERNANCE.md): AI-001–020, AI-T01–15, framework and telemetry model. All controls unverified. |
-| P0.9 | Implement first synthetic telemetry intelligence vertical slice | Next after G0 approval and artifact preflight | Review design and pins, then G1 secure foundation and G2 network-fixture end-to-end slice. G3 full P1 remains separate. No code before G0. |
+| P0.9 | Implement first synthetic telemetry intelligence vertical slice | In progress: bounded G1 scaffold only | Python/API package, deterministic policy/configuration boundary, model-disabled AI contract, dependency locks, SBOM and 15 local tests. PostgreSQL/RLS, audit, connectors, normalization and G2 remain blocked/not started. [Verification](docs/evidence/G1-SCAFFOLD-VERIFICATION.md). |
 
 ## Readiness gates
 
-[G0 readiness](docs/G0-READINESS.md): design direction recorded, blocking artifact/source/dependency verification still open; G1 secure implementation foundation; G2 first working synthetic vertical slice (P0.9); G3 complete P1; G4 separately authorized non-production live adapter; G5 scoped regulated production. Gate requirements, blockers and evidence are defined in the [validation plan](docs/VALIDATION-PLAN.md). All tests and implementation are not started; planning documentation is not acceptance evidence.
+[G0 readiness](docs/G0-READINESS.md): **conditional go** for ENG-002, the tested subset of ENG-004, and the model-disabled contract subset of ENG-029 only. G1 secure foundation is not complete. PostgreSQL/RLS work cannot begin until its executable preflight is available; G2 is not authorized. G3 is complete P1; G4 is a separately authorized non-production live adapter; G5 is scoped regulated production. Gate requirements, blockers and evidence are defined in the [validation plan](docs/VALIDATION-PLAN.md).
 
 ## P1 — Telemetry Intelligence MVP
 - Versioned vendor source registry/profile lifecycle and official standards ingestion.

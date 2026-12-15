@@ -4,7 +4,10 @@
 
 CDOS is a community-driven project to unify security telemetry, organizational context, defensive knowledge, detection engineering, and governed AI agents across heterogeneous security environments.
 
-> **Project status: Foundational design and early development.** The capabilities below describe the planned architecture, not a production-ready release. No installation or deployment is available yet.
+> **Project status: Foundational design and controlled scaffold development.** A local,
+> synthetic-only backend scaffold now exercises deterministic policy and AI-assurance contracts.
+> It is not a production-ready release. Database isolation, container execution, connectors,
+> normalization, audit persistence, UI and model execution are not implemented or verified.
 
 ## Regulated enterprise and government readiness
 
@@ -132,8 +135,20 @@ The first major capability is an expected-versus-observed telemetry assessment e
 
 ## Initial development focus
 
-The first milestone is a read-only, evidence-backed telemetry and detection coverage assessment engine. P0.7 and P0.8 define planned build tasks, threat scenarios and test criteria. Design approval and artifact verification (G0) precede source implementation; no tests or production controls are claimed as verified.
+The first milestone is a read-only, evidence-backed telemetry and detection coverage assessment engine. P0.7 and P0.8 define planned build tasks, threat scenarios and test criteria. G0 currently grants a conditional go only for the bounded scaffold and deterministic contracts. Local unit/API checks do not establish database, container, tenant-isolation, regulatory or production readiness.
 
+The current scaffold requires Python 3.13.18 and the pinned `uv.lock`:
+
+```bash
+uv sync --locked --all-groups
+uv run ruff check .
+uv run mypy src
+uv run pytest
+```
+
+See the [dependency baseline](docs/DEPENDENCY-BASELINE.md), [G1 scaffold verification record](docs/evidence/G1-SCAFFOLD-VERIFICATION.md), and [security policy](SECURITY.md). The Compose file is an unverified local evaluation candidate and requires a generated bootstrap password; it must not be treated as a supported deployment.
+
+- [x] Establish the package, deterministic policy boundary and model-disabled AI assurance contract scaffold.
 - [ ] Define connector capability contracts and normalized evidence records.
 - [ ] Implement schema mapping, versioning and validation for selected OCSF event classes.
 - [ ] Build synthetic network, authentication, cloud audit and AI-operation telemetry fixtures plus a reference connector.

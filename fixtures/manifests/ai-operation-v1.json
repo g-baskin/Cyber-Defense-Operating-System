@@ -1,0 +1,26 @@
+{
+  "fixture_id": "F14-ai-operation-v1",
+  "status": "design_approved_records_not_implemented",
+  "tenant_id": "synthetic-tenant-a",
+  "event_family": "ai_operation_agent_activity",
+  "model_execution": false,
+  "external_provider": false,
+  "semantic_requirements": [
+    "AI system, use case, agent, model, tool and memory are separate versioned assets",
+    "model request is not authorization",
+    "policy and approval decisions are independently identifiable",
+    "raw prompts, secrets and private reasoning are not required evidence",
+    "unknown provider or model revision remains explicit"
+  ],
+  "negative_cases": [
+    "unknown tool",
+    "unapproved target",
+    "unexpected argument",
+    "stale approval",
+    "cross-tenant memory reference",
+    "retrieved instruction remains inert",
+    "external model request denied"
+  ],
+  "test_ids": ["V16", "V17", "V18", "V19", "A01", "A03", "A04", "A05", "A06"],
+  "contains_real_data": false
+}

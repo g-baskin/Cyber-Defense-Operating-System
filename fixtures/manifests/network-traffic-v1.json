@@ -1,0 +1,30 @@
+{
+  "fixture_id": "F01-network-traffic-v1",
+  "status": "design_approved_records_not_implemented",
+  "tenant_id": "synthetic-tenant-a",
+  "event_family": "network_traffic",
+  "format": "json",
+  "window": {
+    "start": "2026-01-15T12:00:00Z",
+    "end": "2026-01-15T12:15:00Z"
+  },
+  "reserved_networks_only": true,
+  "semantic_requirements": [
+    "observer identity is distinct from source and destination participants",
+    "storage/source metadata is not treated as source IP",
+    "event, receipt and query time are separate",
+    "original and translated addresses remain separate when present"
+  ],
+  "negative_cases": [
+    "invalid timestamp",
+    "missing required participant",
+    "optional null",
+    "unmapped field",
+    "complete zero result",
+    "partial result",
+    "access denied",
+    "cross-tenant request"
+  ],
+  "test_ids": ["V04", "V05", "V06", "V07", "V08", "S01", "S07"],
+  "contains_real_data": false
+}

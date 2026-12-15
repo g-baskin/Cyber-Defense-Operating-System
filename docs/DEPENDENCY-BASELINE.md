@@ -1,0 +1,54 @@
+# Dependency and artifact baseline
+
+**Captured 2026-12-15 | P0.9 G0/G1 scaffold | Exact lock: `uv.lock`.**
+
+This is build provenance for the initial synthetic evaluation scaffold, not a long-term support
+promise or production approval. Runtime and development dependencies are resolved with uv and
+locked with hashes. Changes require review, a new lock, tests, vulnerability review and updated
+SBOM. Runtime dependency downloads are not permitted.
+
+## Runtime and schema artifacts
+
+| Component | Pin / identity | Source and status | Decision |
+| --- | --- | --- | --- |
+| Python | 3.13.18 | Python.org security release; source-only security support through October 2028 | Initial runtime; exact uv-managed interpreter used for verification |
+| Python OCI base | `python:3.13.18-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3` | Docker Hub OCI index digest verified 2026-12-15 | Build candidate; container execution not tested in this environment |
+| PostgreSQL | 16.16 | Supported major through November 2028 | Initial persistence target |
+| PostgreSQL OCI | `postgres:16.16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37` | Docker Hub OCI index digest verified 2026-12-15 | Compose candidate; DB/RLS integration still blocked until container runtime is available |
+| OCSF | tag `1.10`, commit `2d209039d9c476ab76e83fb58b6f99374d40a994` | Official `ocsf/ocsf-schema`, Apache-2.0 | Metadata pinned; archive SHA-256 `59d2ca6f6419fb92d0521e9c188350ace7a9819e1d757854bc17352930f4f8db`; targeted schema import pending |
+| uv | 0.13.15 | Installed execution tool | Lock/sync/export tool; CI action pinned separately |
+
+OCI values are multi-platform image-index digests. Platform-specific child manifests are selected
+by the container runtime and must be captured in deployment evidence. A digest identifies bytes;
+it does not establish vulnerability-free or approved status.
+
+## Direct Python dependency bounds and resolved versions
+
+| Purpose | Declared bound | Resolved in initial lock |
+| --- | --- | --- |
+| API | FastAPI `>=0.168,<0.169` | 0.168.1 |
+| Validation | Pydantic `>=2.12,<3` | 2.14.4 |
+| Settings | pydantic-settings `>=2.12,<3` | 2.16.4 |
+| Persistence contracts | SQLAlchemy `>=2.0,<2.1` | 2.0.59 |
+| Migrations | Alembic `>=1.17,<2` | 1.20.1 |
+| PostgreSQL driver | psycopg binary `>=3.3,<4` | 3.3.10 |
+| Evaluation server | Uvicorn standard `>=0.38,<0.39` | 0.38.0 |
+| Tests | pytest `>=9,<10`, pytest-asyncio `>=1.3,<2`, HTTPX `>=0.28,<0.29` | 9.2.0, 1.5.0, 0.28.1 |
+| Quality/security | Ruff, mypy, pip-audit, CycloneDX BOM | 0.14.14, 1.20.2, 2.10.1, 7.6.0 |
+
+Transitive versions and artifact hashes are authoritative in `uv.lock` and `requirements.lock`.
+The generated CycloneDX SBOM is at `artifacts/public/sbom.cdx.json`. The initial `pip-audit`
+execution found no known vulnerabilities on 2026-12-15; this is a time-bound tool result, not a
+guarantee. License and notice review remains required before external binary distribution.
+
+## Build and CI provenance
+
+- GitHub Actions permissions are read-only; checkout and setup-uv actions are pinned to full
+  commit SHAs. The workflow has no deployment or customer secrets.
+- Build inputs are `pyproject.toml`, `uv.lock`, `requirements.lock`, source and the pinned Python
+  runtime. Docker installs hash-locked runtime requirements, then the local package without
+  resolving additional dependencies.
+- The local environment had no Docker daemon. The Dockerfile and Compose configuration are
+  unexecuted and must not be described as tested. PostgreSQL role/RLS tests remain blocked.
+- The current scaffold makes no external model or vendor connection and does not implement a
+  live connector, database schema or source write.

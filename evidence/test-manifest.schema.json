@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdos.example/schemas/test-manifest-v1.json",
+  "title": "CDOS test evidence manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "test_id",
+    "status",
+    "requirement_ids",
+    "engineering_task_ids",
+    "expected_outcome",
+    "actual_outcome",
+    "commit",
+    "executed_at"
+  ],
+  "properties": {
+    "test_id": { "type": "string", "pattern": "^(V|S|A)[0-9]{2}[a-z]?$" },
+    "status": {
+      "enum": ["not_run", "blocked", "pass", "fail", "not_applicable"]
+    },
+    "requirement_ids": { "type": "array", "items": { "type": "string" } },
+    "threat_ids": { "type": "array", "items": { "type": "string" } },
+    "engineering_task_ids": { "type": "array", "items": { "type": "string" } },
+    "expected_outcome": { "type": "string", "minLength": 1 },
+    "actual_outcome": { "type": ["string", "null"] },
+    "commit": { "type": ["string", "null"] },
+    "artifact_digests": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "fixture_revision": { "type": ["string", "null"] },
+    "environment": { "type": "string" },
+    "executed_at": { "type": ["string", "null"], "format": "date-time" },
+    "reviewer_role": { "type": ["string", "null"] },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "exception_id": { "type": ["string", "null"] }
+  }
+}

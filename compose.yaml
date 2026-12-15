@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16.16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    environment:
+      POSTGRES_DB: cdos
+      POSTGRES_USER: cdos_bootstrap
+      POSTGRES_PASSWORD: ${CDOS_POSTGRES_BOOTSTRAP_PASSWORD:?set a generated local bootstrap password}
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cdos_bootstrap -d cdos"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: "no"
+    volumes:
+      - cdos-postgres:/var/lib/postgresql/data
+
+volumes:
+  cdos-postgres:

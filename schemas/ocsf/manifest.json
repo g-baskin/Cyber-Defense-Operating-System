@@ -1,0 +1,11 @@
+{
+  "name": "Open Cybersecurity Schema Framework",
+  "repository": "https://github.com/ocsf/ocsf-schema",
+  "tag": "1.10",
+  "commit": "2d209039d9c476ab76e83fb58b6f99374d40a994",
+  "archive_sha256": "59d2ca6f6419fb92d0521e9c188350ace7a9819e1d757854bc17352930f4f8db",
+  "license": "Apache-2.0",
+  "retrieved_on": "2026-12-15",
+  "vendored": false,
+  "status": "verified metadata only; targeted schema import pending review"
+}
