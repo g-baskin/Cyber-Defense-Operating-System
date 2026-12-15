@@ -73,7 +73,7 @@ This diagram expresses logical interfaces, not a deployment claim. Each operatio
 | ADR-011 Connector execution | Trusted reviewed fixture adapter initially, separate least-privilege worker; live adapter sandbox and tenant-bound credentials as P2 gates | No dynamic untrusted plugin loading, arbitrary SQL/shell/network, or live customer credentials in P1. |
 | ADR-012 Deployment | Self-hosted first, hybrid optional later, shared SaaS only after independent isolation and operating-control validation | Avoid tying software to a single cloud, proprietary SIEM, AI provider, or paid services; do not equate hosting provider assurance with CDOS assurance. |
 
-These are proposed choices, not installed or tested components. Dependency licenses and maintenance/security status must be approved before locking; preserve Apache-2.0 for original application code and notices for permitted dependencies and standards. In P0.7 create lockfiles with exact versions, hashes, base image digests, compatibility test and SBOM procedure.
+These are proposed choices, not installed or tested components. Dependency licenses and maintenance/security status must be approved before locking; preserve Apache-2.0 for original application code and notices for permitted dependencies and standards. P0.7 defines verification tasks and acceptance gates; before functional product coding resolve exact approved versions, artifact hashes, base image digests, lockfile and compatibility/SBOM procedure in a controlled preflight. No resolved locks or test evidence is claimed by the architecture.
 
 ## 4. Planned repository structure
 
@@ -187,8 +187,8 @@ Framework-to-control mapping is never proof. NIST OSCAL target import/export onl
 ## 11. P0.6 acceptance / next gates
 
 - Review the architecture and ADRs with maintainer; approve scope, candidate stack, deployment and storage boundaries. No live customer telemetry or secrets.
-- P0.7 convert all in-scope TEL/KNOW/DET/UI/OPS and REG requirements to ordered engineering tasks, migration plan, tests and evidence IDs. Pin verified dependency/schema versions plus artifact digests and track license/provenance. Decide API schema and exact resource/cost defaults from fixture baseline and risk. Do not silently drop full P1 requirements.
-- P0.8 threat model begins alongside backlog: dataflow/trust boundary diagrams, attack surface, misuse scenarios, control owner and negative tests (BOLA, RLS bypass, job lease replay, injection, SSRF, egress, secret exposure, audit integrity, resource exhaustion and malicious dependencies). Design production identity and privacy/retention policies; record unresolved risk.
+- P0.7 planning draft: [engineering backlog](ENGINEERING-BACKLOG.md) and [validation plan](VALIDATION-PLAN.md) trace in-scope TEL/KNOW/DET/UI/OPS and REG requirements to tasks/tests. G0 exact artifact/source verification and maintainer approval remain outstanding; no functional code before G0. Test provisional resource limits and refine from actual fixture baseline.
+- P0.8 planning draft: [threat model](THREAT-MODEL.md) and [security policies](SECURITY-POLICIES.md) establish boundaries, attack surface, risk register, planned mitigations, verification and staged production limits. All risk mitigations remain unverified pending implementation/testing.
 - P0.9 implement repository scaffold and first end-to-end synthetic slice; deterministic reproducible demo and redacted evidence export. Run test suites and show actual behavior. P1 completion is distinct from P0.9 slice completion. No production readiness claim.
 
 ## 12. Authoritative technical references
