@@ -119,11 +119,13 @@ The first major capability is an expected-versus-observed telemetry assessment e
 - [Telemetry knowledge and documentation lifecycle](docs/TELEMETRY-KNOWLEDGE.md)
 - [Official vendor documentation registry](docs/VENDOR-DOCUMENTATION-REGISTRY.md)
 - [P0.6 architecture and proposed technology decisions](docs/ARCHITECTURE.md)
+- [P0.7 engineering backlog](docs/ENGINEERING-BACKLOG.md) and [validation plan](docs/VALIDATION-PLAN.md)
+- [P0.8 threat model](docs/THREAT-MODEL.md) and [security policies](docs/SECURITY-POLICIES.md)
 - [Development roadmap](ROADMAP.md)
 
 ## Initial development focus
 
-The first milestone is a read-only, evidence-backed telemetry and detection coverage assessment engine.
+The first milestone is a read-only, evidence-backed telemetry and detection coverage assessment engine. P0.7 and P0.8 define planned build tasks, threat scenarios and test criteria. Design approval and artifact verification (G0) precede source implementation; no tests or production controls are claimed as verified.
 
 - [ ] Define connector capability contracts and normalized evidence records.
 - [ ] Implement schema mapping, versioning and validation for selected OCSF event classes.
