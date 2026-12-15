@@ -106,7 +106,7 @@ Early contribution opportunities include:
 - Threat modeling, isolation and authorization design
 - Architecture decisions, documentation and usability
 
-Open an issue to discuss proposals before starting substantial work. Use sanitized or synthetic data; never submit real customer telemetry, credentials, confidential configuration or restricted material. The contribution and licensing policy will be finalized before accepting code contributions.
+Open an issue to discuss proposals before starting substantial work. Use sanitized or synthetic data; never submit real customer telemetry, credentials, confidential configuration or restricted material. Contributions are welcome under the Apache License 2.0. Discuss substantial changes in an issue first and follow the [contribution guidelines](CONTRIBUTING.md).
 
 ## Security and responsible use
 
@@ -116,5 +116,5 @@ This project is independent and is not affiliated with or endorsed by any standa
 
 ## License
 
-The project's software license is pending maintainer confirmation. Until it is published, public visibility alone does not grant an open-source license to the repository's contents.
+CDOS is licensed under the [Apache License 2.0](LICENSE). Third-party code and external content retain their respective licenses.
 
