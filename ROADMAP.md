@@ -10,10 +10,10 @@
 | P0.2 | Separate private research location | Completed | Maintainer's private research, not in public repository |
 | P0.3 | Initial comparative research and lessons | Completed | Private only; no external application code copied |
 | P0.4 | Independent development guidance | Completed | [AGENTS](AGENTS.md), [CONTRIBUTING](CONTRIBUTING.md) |
-| P0.5 | Product requirements + telemetry/vendor knowledge | Draft completed, review pending | [PRD](PRD.md), [Telemetry Knowledge](docs/TELEMETRY-KNOWLEDGE.md), [Vendor Registry](docs/VENDOR-DOCUMENTATION-REGISTRY.md); evaluate self-hosted-first/managed-hybrid recommendation |
-| P0.6 | System architecture, stack, trust boundaries and architecture decisions | Next | Choose independently authored contracts, pinned OCSF version, first connector, deployment packaging, evidence and catalog storage, identity and budget controls |
-| P0.7 | Engineering backlog and validation plan | Pending | Requirements traceability, task sizing, dependencies, acceptance tests |
-| P0.8 | Threat model and security policies | Pending; starts concurrently with architecture | Malicious docs/events, tenant/worker isolation, credential access, egress, query-cost DoS, agent action governance |
+| P0.5 | Product requirements + telemetry/vendor knowledge | Draft completed, review pending | [PRD](PRD.md), [Telemetry Knowledge](docs/TELEMETRY-KNOWLEDGE.md), [Vendor Registry](docs/VENDOR-DOCUMENTATION-REGISTRY.md); [Regulated enterprise assurance baseline](docs/REGULATED-ENTERPRISE-REQUIREMENTS.md); evaluate self-hosted-first/managed-hybrid recommendation |
+| P0.6 | System architecture, stack, trust boundaries and architecture decisions | Next | Choose independently authored contracts, pinned OCSF version, first connector, deployment packaging, evidence and catalog storage, identity and budget controls; define REG-01–REG-12 trust boundaries, control owners and deployment responsibility matrix |
+| P0.7 | Engineering backlog and validation plan | Pending | Requirements traceability, task sizing, dependencies, acceptance tests including regulated assurance gates and evidence |
+| P0.8 | Threat model and security policies | Pending; starts concurrently with architecture | Malicious docs/events, tenant/worker isolation, credential access, egress, query-cost DoS, agent action governance, evidence tampering, regulated data residency and supply-chain risks |
 | P0.9 | Implement telemetry intelligence baseline | Pending | Begins after approved scope/contracts; delivered through P1 |
 
 ## P1 — Telemetry Intelligence MVP
@@ -23,14 +23,18 @@
 - Expected/configured/accessible/observed/adequate/tested telemetry states, field completeness, time quality and evidence.
 - Initial source owner inventory, evidence-backed gaps and report export.
 - Self-hosted demo; no mandatory paid service; proposed Splunk read-only adapter and PAN-OS test profile.
-- Validation and security gates in PRD; no production deployment claims.
+- Validation and security gates in PRD and regulated assurance requirements: synthetic-only, read-only, authorization, provenance, audit, redaction and failure tests. No regulated production workload or production deployment claims.
 
 ## Subsequent milestones (proposed)
 | Phase | Deliverable |
 | --- | --- |
-| P2 | Connector SDK, federated query plan, enterprise context graph, detection validation, framework evidence and hybrid worker prototype |
-| P3 | Governed specialized agents, threat intelligence/hunt, workflows and human-approved response |
+| P2 | Connector SDK, federated query plan, enterprise context graph, detection validation, framework evidence and hybrid worker prototype; enterprise identity, retention, crypto, isolation and recovery tests |
+| P3 | Governed specialized agents, threat intelligence/hunt, workflows and human-approved response; regulated production gate requires scoped assessment, evidence, customer approval and applicable authorization/attestation |
 | P4 | Expanded exposure and continuous security control assessment, optional managed deployment and contributor ecosystem |
 | P5 | Further native storage optionality, enterprise hardening and extension marketplace only after proof and security review |
 
 Maintain explicit status for documented profile vs reviewed mapping vs implemented connector vs verified support. No schedule, budget or production commitments without maintainer decisions. Public requirements never include private comparative analysis or client data.
+
+## Regulated deployment gate
+
+The [assurance baseline](docs/REGULATED-ENTERPRISE-REQUIREMENTS.md) is a cross-cutting requirement, not a separate postponed compliance feature. No formal approval or readiness status may be claimed before verification for the particular operating boundary. Maintain scoped control-register, test evidence, responsibility matrix and independent review where required.
