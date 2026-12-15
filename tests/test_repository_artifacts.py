@@ -16,7 +16,7 @@ def load_json(path: Path) -> dict[str, Any]:
 
 def test_evidence_sample_matches_schema() -> None:
     schema = load_json(REPOSITORY_ROOT / "evidence/test-manifest.schema.json")
-    sample = load_json(REPOSITORY_ROOT / "evidence/manifests/V01-not-run.json")
+    sample = load_json(REPOSITORY_ROOT / "evidence/manifests/S01c-not-run.json")
 
     Draft202012Validator.check_schema(schema)
     Draft202012Validator(schema).validate(sample)

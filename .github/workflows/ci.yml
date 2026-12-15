@@ -12,6 +12,21 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16.16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+        env:
+          POSTGRES_DB: cdos
+          POSTGRES_PASSWORD: cdos-ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d cdos"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      CDOS_DATABASE_ADMIN_URL: postgresql://postgres:cdos-ci-${{ github.run_id }}-${{ github.run_attempt }}@127.0.0.1:5432/cdos
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -25,6 +40,13 @@ jobs:
 
       - name: Sync locked dependencies
         run: uv sync --locked --all-groups
+
+      - name: Verify pinned PostgreSQL execution preflight
+        env:
+          POSTGRES_IMAGE: postgres:16.16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+        run: |
+          docker image inspect "$POSTGRES_IMAGE" --format 'image_id={{.Id}} os={{.Os}} architecture={{.Architecture}} repo_digests={{json .RepoDigests}}'
+          uv run python scripts/database_preflight.py
 
       - name: Lint
         run: uv run ruff check .
