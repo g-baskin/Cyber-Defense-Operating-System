@@ -6,6 +6,12 @@ CDOS is a community-driven project to unify security telemetry, organizational c
 
 > **Project status: Foundational design and early development.** The capabilities below describe the planned architecture, not a production-ready release. No installation or deployment is available yet.
 
+## Regulated enterprise and government readiness
+
+CDOS is being designed for regulated financial institutions, securities firms and government environments. The cross-cutting **Governance, Risk, Compliance and Assurance** capability covers telemetry, detections, agent workflows, control assessment and platform operations. Requirements include customer-controlled data boundaries, least-privilege enterprise identity, verifiable audit evidence, records governance, human approval, secure software supply chain, resilience and machine-readable scoped control evidence.
+
+The [regulated enterprise and government assurance baseline](docs/REGULATED-ENTERPRISE-REQUIREMENTS.md) documents target profiles, authoritative sources, testable requirements and release gates. These are design requirements, not a claim of FINRA approval, SOC 2 attestation, FedRAMP certification or any government authorization. Applicability and assessment depend on the customer, deployment, operating organization and scope.
+
 ## Why CDOS?
 
 Security teams operate across fragmented tools, inconsistent event schemas, isolated data stores, incomplete asset inventories, and disconnected control frameworks. Knowing that a data source is connected does not prove that it supports effective detection. A configured rule does not prove that it works.
