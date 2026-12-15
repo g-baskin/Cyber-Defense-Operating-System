@@ -2,7 +2,7 @@
 
 **Version 0.1 | 2026-12-15 | Proposed mandatory engineering baseline; not an operating policy attestation.** Policies apply to development and evaluation planning. Implementation, enforcement validation, production approval, specific legal obligations and control ownership must be established separately.
 
-Read [AGENTS](../AGENTS.md), [architecture](ARCHITECTURE.md), [regulated enterprise requirements](REGULATED-ENTERPRISE-REQUIREMENTS.md), [engineering backlog](ENGINEERING-BACKLOG.md), [validation plan](VALIDATION-PLAN.md), [threat model](THREAT-MODEL.md). A design requirement cannot be waived merely to improve demo convenience. If a policy cannot be enforced, document blocker and stop affected operation; do not bypass or silently claim success.
+Read [AGENTS](../AGENTS.md), [architecture](ARCHITECTURE.md), [regulated enterprise requirements](REGULATED-ENTERPRISE-REQUIREMENTS.md), [AI governance baseline](AI-GOVERNANCE.md), [engineering backlog](ENGINEERING-BACKLOG.md), [validation plan](VALIDATION-PLAN.md), [threat model](THREAT-MODEL.md). A design requirement cannot be waived merely to improve demo convenience. If a policy cannot be enforced, document blocker and stop affected operation; do not bypass or silently claim success.
 
 ## 1. Scope, responsibility and operating modes
 
@@ -36,7 +36,7 @@ All POL IDs are design requirements. S test groups verify selected P1 primitives
 | POL-11 Secure development and supply chain | Independent CDOS code/tests; no private or external competitor source copied/ported. Approved dependency/source provenance, licenses, lock/digest, SBOM, scan/review, least privilege CI, separate environments, signed release/provenance as applicable; no high/critical blocking risk or unsafe artifacts. | S08/S10; TM-15; REG-08/10 |
 | POL-12 Vulnerability and incident response | Coordinated private vulnerability intake, triage/owners/severity, remediation/verification before affected release gates. Protect evidence, revoke authorized compromised scope, restrict boundary, recover and review. Customer/contract/legal reporting clocks determined for actual scope, not universal. | S09d/S12c; TM-07/09/15/16; REG-08/09/10/12 |
 | POL-13 Resilience and recovery | Fail closed on sensitive operations, bounded job retries and tenant-scoped backup/restore test, redacted operational health and recovery logs. Measure performance and documented limitations; production RTO/RPO/SLO based on actual BIA and verification. | S09; TM-04/11/16/17/18; REG-09 |
-| POL-14 Model and workflow governance (future) | Model never authority; no P1 model invocation or writes. Future provider and instructions/model/tool versions approved, opt-in destinations, data-use/review/retention constraints, tool allowlists and deterministic policy; independently rechecked actor, tenant, target, args, approval and expiry for action, verification/recovery. Never store private model reasoning; record evidence, action rationale and decisions. | S06 (disabled-mode checks); TM-08/22/23; REG-06/12 |
+| POL-14 Model, AI inventory and workflow governance | AI systems/use cases/providers/models/agents/tools/memory/evaluations are versioned tenant assets from P1; model never authority; no P1 model invocation or writes. Future provider and instructions/model/tool versions approved, opt-in destinations, data-use/review/retention constraints, tool allowlists and deterministic policy; independently rechecked actor, tenant, target, args, approval and expiry for action, verification/recovery. Never store private model reasoning; record evidence, action rationale and decisions. | S06 (disabled-mode checks); TM-08/22/23; REG-06/12 |
 | POL-15 Supplier and deployment oversight | Inventory approved software/standard/data/model sources, vendor/subprocessor scope, versions/rights, permission, geography and data handling; review contracts and exits for actual deployment; no inferred CDOS approval from underlying provider. | S10; TM-06/15/21/24/25/26; REG-10 |
 | POL-16 Independent assurance and change control | Versioned requirements, test/evidence and gap/exception owner; distinguish plan, implementation, testing and independently assessed. Control scope/applicability and approval, evidence/POA&M, no blanket SOC 2/FINRA/FedRAMP/FIPS/etc. claim. Reassess material change and gate. | S11, V00; TM-12/19/20/25/26; REG-11 |
 
@@ -97,10 +97,12 @@ Production responsibilities and SLA/RTO/RPO are defined by actual operating boun
 
 ## 7. Exceptions, risk acceptance and nonwaivable release blockers
 
+AI-specific policy: inventory and telemetry governance begins in P1 even though invocation is disabled. Apply AI-001–AI-006, V16–V19 and A01–A08. Future AI-007–AI-020 requires separate provider/model/use-case evaluation and G4/G5 approval. Unknown/shadow AI, mutable model labels, retrieved content, tool definitions and agent messages are untrusted; no transitive trust or self-approval.
+
 Risk exception record: unique ID, requirement/POL/TM IDs, gate/boundary, owner, rationale, verified impact, compensating controls and test evidence, independent reviewer, maintaining authority, expiration/review date, rollback/termination trigger and approval reference. Statuses pending/approved-for-scope/expired/revoked; expired or unapproved exception cannot authorize operation. No indefinite waiver. Later customer risk acceptance remains additional and scoped; no blanket regulatory approval.
 
 Nonwaivable P1 go/no-go blockers:
-- Real customer/restricted data or live connector/model in evaluation; unsanctioned external egress, public runtime binding or arbitrary external request.
+- Real customer/restricted data or live connector/model in evaluation; unregistered AI asset/provider/tool or agent execution; unsanctioned external egress, public runtime binding or arbitrary external request.
 - Unauthorized tenant/object/role access, privilege bypass, revoked authority continuing execution, known cross-tenant leak or insecure default/dev identity promoted to production.
 - External source mutation or unrestricted execution (shell/query/file/network/model tools).
 - Secret leakage, unapproved dependency/source provenance/material copying, unsafe release artifact, or critical/high unresolved in-scope security threat.
