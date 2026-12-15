@@ -1,15 +1,15 @@
 # G1 scaffold verification record
 
 **Execution date:** 2026-12-15  
-**Scope:** ENG-002 foundation subset, ENG-004 configuration boundary subset, ENG-029 AI contract
-subset. This is not G1 completion.
+**Scope:** ENG-002 foundation, ENG-003 database boundary, ENG-004 configuration boundary subset,
+and ENG-029 AI contract subset. This is not G1 completion.
 
 ## Environment and artifacts
 
 - Python 3.13.18 installed and selected by `.python-version`.
 - uv 0.13.15 resolved 89 packages and created `uv.lock` with artifact hashes.
-- PostgreSQL and Python OCI index digests were retrieved from Docker Hub; no container runtime
-  was present, so images were not executed.
+- PostgreSQL and Python OCI index digests were retrieved from Docker Hub. PostgreSQL executed in
+  hosted CI on Linux/amd64; neither image was executed in the local workspace.
 - OCSF tag `1.10` resolved to commit `2d209039d9c476ab76e83fb58b6f99374d40a994`.
   The downloaded tag archive SHA-256 was
   `59d2ca6f6419fb92d0521e9c188350ace7a9819e1d757854bc17352930f4f8db` and its license header was
@@ -26,9 +26,10 @@ subset. This is not G1 completion.
 | `uv run pip-audit --skip-editable` | Pass: no known vulnerabilities reported | Time-bound advisory database result; editable CDOS package skipped |
 | `uv build` | Pass | Built wheel and source archive locally; `dist/` is ignored and not released |
 | CycloneDX environment SBOM generation/validation | Pass | Includes development environment components; not a production image SBOM |
-| GitHub Actions `ci` run 1 on `d8ffaf8` | Pass | Repeated lock sync, lint, type, tests, audit, build and SBOM generation; no container/database test |
+| GitHub Actions `ci` run 6 on `034ab55` | Pass: 23 tests | Repeated lock sync, lint, type, audit, build and SBOM; included eight PostgreSQL role/RLS/isolation tests |
 
-Local build artifact SHA-256 values (not released):
+Initial scaffold build artifact SHA-256 values from the earlier `d8ffaf8` verification (not the
+current tree and not released):
 
 - wheel: `538465af0e7af4d2143849d385f93fc8dadc6dd543f02c533ecdf4892ef4463e`
 - source archive: `d4bdf4aef1656bc1663e94aca5c5109e1dc0c65c2e1bc8402293d26ba73c0aef`
@@ -47,11 +48,14 @@ Local build artifact SHA-256 values (not released):
 - AI inventory records preserve unknowns without fabricating provider/model components.
 - AI operation evidence rejects unexpected raw prompt fields and contains no private reasoning
   field.
+- PostgreSQL runtime is a non-owner, non-superuser role without `BYPASSRLS`, DDL or `TRUNCATE`.
+- Forced RLS, composite tenant keys, missing/wrong context, pool reuse, rollback and concurrent
+  tenant isolation passed against PostgreSQL 16.16.
 
 ## Not executed / not verified
 
-- PostgreSQL migrations, database roles, RLS, pool context and tenant restore isolation.
-- Docker/Compose build, non-root runtime, healthcheck and network enforcement.
+- Local Docker/Compose build, non-root runtime, healthcheck and network enforcement.
+- Tenant backup/restore isolation and production database operations.
 - Audit persistence/failure behavior, durable jobs, evidence storage, fixtures, normalization,
   OCSF schema validation, reports, backup/restore and browser/UI.
 - Live connectors, vendor credentials, model providers, model/agent execution or regulated data.

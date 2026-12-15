@@ -1,6 +1,6 @@
 # G0 — Implementation Readiness Decision Record
 
-**Version 0.2 | 2026-12-15 | Status: conditional go for a bounded scaffold; G1 and G2 not approved complete.**
+**Version 0.3 | 2026-12-15 | Status: conditional go through tested ENG-003 boundary; G1 and G2 not approved complete.**
 
 The maintainer directed the project to proceed beyond P0.7/P0.8 planning and placed AI/agentic governance at the forefront. This record converts that direction into a controlled pre-implementation gate. It is not a production approval, security acceptance, procurement decision or regulated deployment authorization.
 
@@ -8,7 +8,7 @@ G0 documents: [PRD](../PRD.md), [architecture](ARCHITECTURE.md), [regulated requ
 
 ## 1. Decision
 
-**Decision:** proceed only with ENG-002, the tested configuration/policy subset of ENG-004, and the model-disabled contract subset of ENG-029. P0.9 remains synthetic, local and non-production. Do not begin persistence, RLS, audit, connectors, normalization or G2 until their dependent preflight and tests are available. No live vendor or model provider, customer data, external runtime egress, source-system writes, public deployment or regulatory claim is authorized.
+**Decision:** ENG-002 and the ENG-003 PostgreSQL tenant-isolation boundary may proceed as tested foundation work, together with the tested configuration/policy subset of ENG-004 and model-disabled contract subset of ENG-029. P0.9 remains synthetic and non-production. Audit, connectors, normalization and G2 require their own dependent controls and tests. No live vendor or model provider, customer data, external runtime egress, source-system writes, public deployment or regulatory claim is authorized.
 
 Approved design direction for implementation planning:
 
@@ -48,13 +48,13 @@ Every item needs artifact/evidence in the repository before dependent functional
 | --- | --- | --- | --- |
 | G0-01 | Select exact Python runtime patch and supported platform; verify lifecycle | Official source URL, exact version, installer/base artifact digest, supported architectures and verification record | Closed for scaffold: Python 3.13.18 and OCI index digest recorded; platform child digest remains deployment-specific |
 | G0-02 | Resolve exact FastAPI/Pydantic/SQLAlchemy/Alembic/pytest and tooling set | Lockfile with hashes, licenses, dependency review, minimal import/test and SBOM output | Closed for scaffold: exact lock, hash export, audit, build and SBOM verified locally; distribution license review remains before release |
-| G0-03 | Select exact supported PostgreSQL 16 patch/container artifact | Official image/source, immutable digest, license, supported status; DB/RLS/role integration smoke test | Partially closed: 16.16 OCI index pinned; executable DB/RLS/role proof blocked because no container runtime was available. ENG-003 not authorized |
+| G0-03 | Select exact supported PostgreSQL 16 patch/container artifact | Official image/source, immutable digest, license, supported status; DB/RLS/role integration smoke test | Closed for ENG-003 CI boundary: pinned 16.16 Linux/amd64 image executed; migrations, roles, forced RLS and tenant isolation passed. Local Compose remains unexecuted |
 | G0-04 | Select exact frontend runtime/package manager/React/TypeScript versions or formally defer UI scaffold | Lockfile, integrity/provenance, license and build test; no UI dependency required for first backend slice if deferred | Deferred until UI authorization; no frontend introduced |
 | G0-05 | Verify OCSF 1.10.0 release artifact | Official tag/commit and authorized artifact digest/license/notices; selected class/profile validation, stored metadata; no unreviewed full redistribution | Metadata closed: tag, commit, archive digest and Apache-2.0 verified; targeted schema import/validation remains before mapping work |
 | G0-06 | Select limited ATT&CK data artifact only when ENG-020 begins | Official STIX/release/version/license/digest and approved identifiers; not required for G1/G2 | Deferred to G3 |
 | G0-07 | Pin AI framework register | Exact final/community/draft status and dates for NIST AI RMF/600-1/218A/AI 100-2, MITRE ATLAS, OWASP 2026; ISO link-only restriction; OMB/FINRA/OCC applicability note | Prepared for contract scaffold; artifact digests/version metadata remain before framework ingestion |
 | G0-08 | Define repository scaffold and license/notice locations | Reviewed tree, module responsibilities, LICENSE retained, NOTICE/third-party inventory process and no external app code | Closed for scaffold; Apache-2.0 retained and original module boundaries documented |
-| G0-09 | Define local network/secret/test boundary | Compose/network diagram, loopback binding, generated secret mechanism, no runtime external egress, two synthetic tenants, approved fixture directory and startup refusal | Partially closed: loopback/secret/config refusal defined and unit tested; Compose/network enforcement unexecuted |
+| G0-09 | Define local network/secret/test boundary | Compose/network diagram, loopback binding, generated secret mechanism, no runtime external egress, two synthetic tenants, approved fixture directory and startup refusal | Partially closed: CI PostgreSQL bound to loopback with run-scoped role credentials and two-tenant isolation tests; local Compose and complete runtime egress enforcement remain unexecuted |
 | G0-10 | Establish CI/review/security baseline | Minimal permissions, untrusted PR isolation, secret/SAST/SCA/license/container checks selected, branch/release policy documented | Partial: first read-only pinned workflow passed on commit `d8ffaf8`; secret scanning, license, container and branch/release controls remain open |
 | G0-11 | Assign first task ownership/review | ENG-001–ENG-009 owners/reviewers or maintainer acting roles with explicit independent security review point | Maintainer acting owner; independent security reviewer remains required before G1 completion |
 | G0-12 | Approve first fixture design | Independent synthetic F01 network record/profile/mapping expectation, fixed clock and negative cases, no proprietary/customer data | Design closed; record generation and mapping tests not implemented |
@@ -111,4 +111,4 @@ User direction on 2026-12-15 authorizes preparation of this gate and movement to
 - **CONDITIONAL GO:** only named nonblocking items deferred with owner/expiry and no weakened trust boundary.
 - **NO-GO:** unapproved source/license, unresolved isolation/secret/egress concern, incompatible dependency, missing test boundary or other nonwaivable blocker.
 
-Current result: **CONDITIONAL GO — only for the bounded scaffold named above.** Local checks and the first hosted CI run support those narrow claims. G1 is incomplete; PostgreSQL/RLS and container enforcement are `blocked`/`not_run`, additional supply-chain controls remain open, and G2 is not authorized. This prevents scaffold success from being misrepresented as engineering, isolation, regulatory or production readiness.
+Current result: **CONDITIONAL GO — through the tested ENG-003 database boundary only.** Local checks and hosted CI run 6 support those narrow claims. G1 remains incomplete: development identity, audit, jobs, evidence, complete fixture controls, local Compose, failure recovery, additional supply-chain controls and independent review remain open. G2 is not authorized. This prevents a synthetic CI isolation result from being misrepresented as complete engineering, regulatory or production readiness.

@@ -14,7 +14,7 @@ SBOM. Runtime dependency downloads are not permitted.
 | Python | 3.13.18 | Python.org security release; source-only security support through October 2028 | Initial runtime; exact uv-managed interpreter used for verification |
 | Python OCI base | `python:3.13.18-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3` | Docker Hub OCI index digest verified 2026-12-15 | Build candidate; container execution not tested in this environment |
 | PostgreSQL | 16.16 | Supported major through November 2028 | Initial persistence target |
-| PostgreSQL OCI | `postgres:16.16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37` | Docker Hub OCI index digest verified 2026-12-15 | Compose candidate; DB/RLS integration still blocked until container runtime is available |
+| PostgreSQL OCI | `postgres:16.16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37` | Docker Hub OCI index digest verified 2026-12-15 | Executed on Linux/amd64 in hosted CI; DB role/RLS suite passed. Local Compose remains unexecuted |
 | OCSF | tag `1.10`, commit `2d209039d9c476ab76e83fb58b6f99374d40a994` | Official `ocsf/ocsf-schema`, Apache-2.0 | Metadata pinned; archive SHA-256 `59d2ca6f6419fb92d0521e9c188350ace7a9819e1d757854bc17352930f4f8db`; targeted schema import pending |
 | uv | 0.13.15 | Installed execution tool | Lock/sync/export tool; CI action pinned separately |
 
@@ -49,6 +49,7 @@ guarantee. License and notice review remains required before external binary dis
   runtime. Docker installs hash-locked runtime requirements, then the local package without
   resolving additional dependencies.
 - The local environment had no Docker daemon. The Dockerfile and Compose configuration are
-  unexecuted and must not be described as tested. PostgreSQL role/RLS tests remain blocked.
+  unexecuted and must not be described as tested. The pinned PostgreSQL service, migrations,
+  separated roles and RLS tests executed in hosted CI only.
 - The current scaffold makes no external model or vendor connection and does not implement a
   live connector, database schema or source write.

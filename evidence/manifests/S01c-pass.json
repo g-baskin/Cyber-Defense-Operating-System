@@ -1,0 +1,23 @@
+{
+  "test_id": "S01c",
+  "status": "pass",
+  "requirement_ids": ["REG-01", "REG-02"],
+  "threat_ids": ["TM-03"],
+  "engineering_task_ids": ["ENG-003"],
+  "expected_outcome": "PostgreSQL tenant context, composite constraints, restricted roles, forced row-level security, and pooled connection reuse deny cross-tenant access.",
+  "actual_outcome": "Eight integration tests passed against pinned PostgreSQL 16.16 on Linux amd64. Missing and wrong tenant context, cross-tenant writes and references, pooled reuse, rollback leakage, concurrent tenants, DDL, and TRUNCATE were denied or isolated as expected.",
+  "commit": "034ab5548e00805124448d9e8fb0be7752b53855",
+  "artifact_digests": {
+    "postgres_oci_index": "sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+  },
+  "fixture_revision": "20261215_0001",
+  "environment": "GitHub Actions ubuntu-26.04, Docker, PostgreSQL 16.16, linux/amd64, loopback port binding",
+  "executed_at": "2026-12-15T23:40:49Z",
+  "reviewer_role": "automated-ci",
+  "limitations": [
+    "Independent security review remains required before G1 acceptance.",
+    "The repository Compose path was not executable in the local workspace and remains unverified.",
+    "This synthetic CI result is not production or regulated deployment assurance."
+  ],
+  "exception_id": null
+}
