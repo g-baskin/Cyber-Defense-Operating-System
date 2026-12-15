@@ -19,7 +19,7 @@ jobs:
           POSTGRES_DB: cdos
           POSTGRES_PASSWORD: cdos-ci-${{ github.run_id }}-${{ github.run_attempt }}
         ports:
-          - 5432:5432
+          - 127.0.0.1:5432:5432
         options: >-
           --health-cmd "pg_isready -U postgres -d cdos"
           --health-interval 5s
