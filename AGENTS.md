@@ -29,7 +29,7 @@
 
 ## Workflow
 
-1. Start with the README and approved requirements. Identify a small, testable scope.
+1. Start with the README, approved requirements and [P0.6 architecture](docs/ARCHITECTURE.md). Proposed ADRs require maintainer review; do not invent upstream versions, dependencies or security guarantees. Identify a small, testable scope.
 2. Propose a design with a clear data contract, trust boundary and failure semantics.
 3. Implement original source and synthetic tests; do not use externally reviewed source as an implementation prompt.
 4. Run available tests and document limitations. Review dependencies and provenance.
