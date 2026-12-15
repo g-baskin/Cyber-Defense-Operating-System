@@ -1,6 +1,6 @@
 # CDOS Development Roadmap
 
-**Updated 2026-12-15 | P0.5 requirements draft completed; pending maintainer review | No production code yet.**
+**Updated 2026-12-15 | P0.5 requirements and P0.6 architecture drafts completed; pending maintainer review | No production code yet.**
 
 ## P0 — Foundation
 
@@ -11,10 +11,10 @@
 | P0.3 | Initial comparative research and lessons | Completed | Private only; no external application code copied |
 | P0.4 | Independent development guidance | Completed | [AGENTS](AGENTS.md), [CONTRIBUTING](CONTRIBUTING.md) |
 | P0.5 | Product requirements + telemetry/vendor knowledge | Draft completed, review pending | [PRD](PRD.md), [Telemetry Knowledge](docs/TELEMETRY-KNOWLEDGE.md), [Vendor Registry](docs/VENDOR-DOCUMENTATION-REGISTRY.md); [Regulated enterprise assurance baseline](docs/REGULATED-ENTERPRISE-REQUIREMENTS.md); evaluate self-hosted-first/managed-hybrid recommendation |
-| P0.6 | System architecture, stack, trust boundaries and architecture decisions | Next | Choose independently authored contracts, pinned OCSF version, first connector, deployment packaging, evidence and catalog storage, identity and budget controls; define REG-01–REG-12 trust boundaries, control owners and deployment responsibility matrix |
-| P0.7 | Engineering backlog and validation plan | Pending | Requirements traceability, task sizing, dependencies, acceptance tests including regulated assurance gates and evidence |
+| P0.6 | System architecture, stack, trust boundaries and architecture decisions | Draft completed, review pending | [Architecture and ADRs](docs/ARCHITECTURE.md): API-first modular monolith, OCSF 1.10.0 candidate pin, local synthetic fixture, PostgreSQL scoped evidence and jobs, deployment/responsibility boundaries, REG-01–REG-12 traceability. Approve decisions and verify exact artifacts before implementation. |
+| P0.7 | Engineering backlog and validation plan | Next after architecture review | Requirements traceability, task sizing, dependencies, acceptance tests including regulated assurance gates and evidence |
 | P0.8 | Threat model and security policies | Pending; starts concurrently with architecture | Malicious docs/events, tenant/worker isolation, credential access, egress, query-cost DoS, agent action governance, evidence tampering, regulated data residency and supply-chain risks |
-| P0.9 | Implement telemetry intelligence baseline | Pending | Begins after approved scope/contracts; delivered through P1 |
+| P0.9 | Implement first synthetic telemetry intelligence vertical slice | Pending | Begins after approved scope/contracts; delivered through P1 |
 
 ## P1 — Telemetry Intelligence MVP
 - Versioned vendor source registry/profile lifecycle and official standards ingestion.
