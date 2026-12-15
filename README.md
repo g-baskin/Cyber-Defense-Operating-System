@@ -55,6 +55,33 @@ flowchart TD
 | Governed response | Explicit authorization, scoped tools, approval gates, action verification and recovery planning. |
 | Continuous control assessment | Map verified observations to applicable security controls; distinguish evidence from control effectiveness and certification. |
 
+## CDOS capability model
+
+CDOS is designed as a cross-domain cyber defense operating layer, not a replacement for every security product. Each capability can be enabled independently through documented interfaces, with shared context, evidence, identity, policy, and audit services.
+
+| Capability domain | Purpose | Planned CDOS responsibility |
+| --- | --- | --- |
+| Cyber Asset Attack Surface Management (CAASM) | Asset visibility and ownership | Correlate authorized asset, application, identity, and owner records; identify inventory and telemetry gaps. |
+| Security Information and Event Management (SIEM) | Security-event access and analytics | Federated queries, OCSF normalization, telemetry validation, evidence provenance, optional native collection. |
+| Security Orchestration, Automation and Response (SOAR) | Repeatable defensive workflows | Policy-scoped actions, approvals, execution records, verification, and recovery planning. |
+| Threat Intelligence Platform (TIP) | Threat knowledge and enrichment | Versioned intelligence, indicators, adversary techniques, defensive countermeasures, and source attribution. |
+| Continuous Threat Exposure Management (CTEM) | Exposure discovery and prioritization | Relate assets, applicable vulnerabilities, observed exposure, defensive gaps, and validated mitigation evidence. |
+| Governance, Risk and Compliance (GRC) | Control assessment and risk evidence | Map observations to applicable control requirements with explicit uncertainty, freshness, and assessment scope. |
+| User and Entity Behavior Analytics (UEBA) | Identity and behavioral risk context | Use source-derived baselines, asset context, and corroborating evidence to evaluate unusual activity. |
+| Agentic cyber defense | Specialized investigation and coordination | Compose task-specific agents and versioned skills with defined permissions, budgets, evidence requirements, and human escalation. |
+| Enterprise security knowledge graph | Shared organizational context | Maintain typed, versioned relationships among assets, identities, services, owners, events, findings, threats, and controls. |
+
+### Shared foundation
+
+- **Universal connector contract:** Declare supported operations, data types, query semantics, access boundaries, and health.
+- **Evidence contract:** Preserve the source, native record reference, query scope, normalization version, observation time, and confidence or limitations.
+- **Standards knowledge:** Import authorized, versioned standards and intelligence independently of organizational telemetry.
+- **Execution governance:** Enforce access policy outside the model, with least privilege, isolation, approved actions, and a durable audit trail.
+- **Capability states:** Distinguish unavailable, not configured, not observed, inferred, and independently validated. Do not treat missing evidence as proof of safety.
+- **Extensibility:** Support independently developed connectors, agent skills, and workflows through stable public contracts.
+
+The public project will implement its own application architecture and source code. External standards and intentionally selected dependencies may be integrated through their published interfaces after licensing and provenance review; third-party application source is not to be copied or mechanically translated into CDOS.
+
 ## Open standards and authoritative knowledge
 
 CDOS intends to support structured, versioned sources, prioritizing machine-readable formats and official publications.
