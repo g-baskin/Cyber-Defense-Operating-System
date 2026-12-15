@@ -105,6 +105,15 @@ CDOS intends to support structured, versioned sources, prioritizing machine-read
 
 Availability, licensing, provenance and permitted redistribution must be reviewed for each external dataset. Standards are not certifications; framework coverage is not a guarantee of compliance.
 
+## Product requirements and telemetry intelligence
+
+The first major capability is an expected-versus-observed telemetry assessment engine, with versioned vendor documentation, native field semantics, and OCSF-based normalization. The proposed first deployment is a self-hosted community evaluation, with a later optional managed control plane/customer-side data plane. No service or connector is production-ready yet.
+
+- [Product requirements — P0.5](PRD.md)
+- [Telemetry knowledge and documentation lifecycle](docs/TELEMETRY-KNOWLEDGE.md)
+- [Official vendor documentation registry](docs/VENDOR-DOCUMENTATION-REGISTRY.md)
+- [Development roadmap](ROADMAP.md)
+
 ## Initial development focus
 
 The first milestone is a read-only, evidence-backed telemetry and detection coverage assessment engine.
