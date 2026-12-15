@@ -19,6 +19,14 @@
 - Document implemented behavior separately from proposed features; verify claims against tests and actual implementation.
 - Preserve the approved Apache 2.0 license and existing files. Do not change licensing or delete repositories.
 
+## Regulated assurance requirements (mandatory)
+
+- Read [regulated enterprise and government assurance requirements](docs/REGULATED-ENTERPRISE-REQUIREMENTS.md) before architecture or code changes; trace applicable REG IDs to design, tests and evidence. Do not postpone core security boundaries until enterprise packaging.
+- Default deny cross-tenant access, unauthorized egress and unauthorized tool execution. Policy enforcement and human approval must not depend on an AI model; agents cannot approve themselves. No live regulated customer workloads in the synthetic read-only MVP.
+- Treat telemetry, prompts, embeddings, retrieved documentation and model outputs as potentially sensitive/untrusted. Enforce approved retention, classification, minimization, evidence integrity and record scope. Do not expose restricted data or private assessment artifacts in the public repository.
+- Record versioned authoritative source references, applicability, control owners, tests and evidence; never mark mapped controls as verified without a test. Require scoped independent review where applicable; do not claim FINRA, SOC 2, FedRAMP, FIPS or government approval based on design intent or provider credentials.
+- Require secure SDLC, review gates, dependency provenance, SBOM, signed release evidence and vulnerability remediation before applicable release gates. Document exceptions and unresolved limitations; do not bypass requirements for demo convenience.
+
 ## Workflow
 
 1. Start with the README and approved requirements. Identify a small, testable scope.
