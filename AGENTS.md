@@ -27,6 +27,12 @@
 - Record versioned authoritative source references, applicability, control owners, tests and evidence; never mark mapped controls as verified without a test. Require scoped independent review where applicable; do not claim FINRA, SOC 2, FedRAMP, FIPS or government approval based on design intent or provider credentials.
 - Require secure SDLC, review gates, dependency provenance, SBOM, signed release evidence and vulnerability remediation before applicable release gates. Document exceptions and unresolved limitations; do not bypass requirements for demo convenience.
 
+## Implementation readiness and gates
+
+- Follow the [P0.7 engineering backlog](docs/ENGINEERING-BACKLOG.md), [validation plan](docs/VALIDATION-PLAN.md), [P0.8 threat model](docs/THREAT-MODEL.md) and [security policies](docs/SECURITY-POLICIES.md). Trace task, requirement, threat, policy and test IDs to every relevant change. Record actual tests/evidence and scope; unrun/blocked tests are not pass.
+- G0 requires maintainer design approval and controlled artifact/source verification before product code. G1 tests foundational boundaries; G2 is a separate P0.9 synthetic network fixture slice; G3 is full P1. G4/G5 require distinct approvals before live adapters or regulated production. Do not proceed past an unfulfilled release blocker; stop affected change and request review. No real data, source writes, external AI or runtime external connection in P1.
+- Every risk/exception needs responsible ownership and evidence; critical/high in-scope security risks and nonwaivable release blockers cannot be excepted to pass P1. Reassess on changed boundary, schema, dependency, identity/policy or data scope. No actual credentials or confidential evidence in commits, issues or pull requests.
+
 ## Workflow
 
 1. Start with the README, approved requirements and [P0.6 architecture](docs/ARCHITECTURE.md). Proposed ADRs require maintainer review; do not invent upstream versions, dependencies or security guarantees. Identify a small, testable scope.
