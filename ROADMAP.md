@@ -1,6 +1,6 @@
 # CDOS Development Roadmap
 
-**Updated 2026-12-15 | P0.5 requirements and P0.6 architecture drafts completed; pending maintainer review | No production code yet.**
+**Updated 2026-12-15 | P0.5–P0.8 planning drafts completed; G0 approval and artifact preflight pending | No production code yet.**
 
 ## P0 — Foundation
 
@@ -12,9 +12,13 @@
 | P0.4 | Independent development guidance | Completed | [AGENTS](AGENTS.md), [CONTRIBUTING](CONTRIBUTING.md) |
 | P0.5 | Product requirements + telemetry/vendor knowledge | Draft completed, review pending | [PRD](PRD.md), [Telemetry Knowledge](docs/TELEMETRY-KNOWLEDGE.md), [Vendor Registry](docs/VENDOR-DOCUMENTATION-REGISTRY.md); [Regulated enterprise assurance baseline](docs/REGULATED-ENTERPRISE-REQUIREMENTS.md); evaluate self-hosted-first/managed-hybrid recommendation |
 | P0.6 | System architecture, stack, trust boundaries and architecture decisions | Draft completed, review pending | [Architecture and ADRs](docs/ARCHITECTURE.md): API-first modular monolith, OCSF 1.10.0 candidate pin, local synthetic fixture, PostgreSQL scoped evidence and jobs, deployment/responsibility boundaries, REG-01–REG-12 traceability. Approve decisions and verify exact artifacts before implementation. |
-| P0.7 | Engineering backlog and validation plan | Next after architecture review | Requirements traceability, task sizing, dependencies, acceptance tests including regulated assurance gates and evidence |
-| P0.8 | Threat model and security policies | Pending; starts concurrently with architecture | Malicious docs/events, tenant/worker isolation, credential access, egress, query-cost DoS, agent action governance, evidence tampering, regulated data residency and supply-chain risks |
-| P0.9 | Implement first synthetic telemetry intelligence vertical slice | Pending | Begins after approved scope/contracts; delivered through P1 |
+| P0.7 | Engineering backlog and validation plan | Draft completed, review pending | [Engineering backlog](docs/ENGINEERING-BACKLOG.md), [validation plan](docs/VALIDATION-PLAN.md); 28 dependency-ordered packages, all 15 P1 requirements and REG-01–REG-12 traced, 16 functional/preflight and 12 security test groups. No tests executed. |
+| P0.8 | Threat model and security policies | Draft completed, review pending | [Threat model](docs/THREAT-MODEL.md): 8 trust boundaries, 26 risk scenarios (20 P1, 6 future), unverified mitigations and test links; [security policies](docs/SECURITY-POLICIES.md): 16 policy areas and nonwaivable gates. |
+| P0.9 | Implement first synthetic telemetry intelligence vertical slice | Next after G0 approval and artifact preflight | Review design and pins, then G1 secure foundation and G2 network-fixture end-to-end slice. G3 full P1 remains separate. No code before G0. |
+
+## Readiness gates
+
+G0 design approval + artifact/source verification; G1 secure implementation foundation; G2 first working synthetic vertical slice (P0.9); G3 complete P1; G4 separately authorized non-production live adapter; G5 scoped regulated production. Gate requirements, blockers and evidence are defined in the [validation plan](docs/VALIDATION-PLAN.md). All tests and implementation are not started; planning documentation is not acceptance evidence.
 
 ## P1 — Telemetry Intelligence MVP
 - Versioned vendor source registry/profile lifecycle and official standards ingestion.
