@@ -2,7 +2,7 @@
 
 **Version 0.1 | 2026-12-15 | Design-stage, unverified.** This threat model covers the proposed P1 local synthetic evaluation, the logical architecture and identified future deployment differences. No penetration tests, controls or residual risk have been verified. Do not re-use P1 scope as production assurance.
 
-Baseline: [architecture](ARCHITECTURE.md), [PRD](../PRD.md), [regulated enterprise requirements](REGULATED-ENTERPRISE-REQUIREMENTS.md), [engineering backlog](ENGINEERING-BACKLOG.md), [validation plan](VALIDATION-PLAN.md), [security policies](SECURITY-POLICIES.md).
+Baseline: [architecture](ARCHITECTURE.md), [AI governance and agent security baseline](AI-GOVERNANCE.md), [PRD](../PRD.md), [regulated enterprise requirements](REGULATED-ENTERPRISE-REQUIREMENTS.md), [engineering backlog](ENGINEERING-BACKLOG.md), [validation plan](VALIDATION-PLAN.md), [security policies](SECURITY-POLICIES.md).
 
 ## 1. Scope, goals and assumptions
 
@@ -105,6 +105,10 @@ STRIDE tags: S spoofing, T tampering, R repudiation, I information disclosure, D
 | TM-26 | TB-01/02/08 I/E/D | C | Shared SaaS or privileged support layer mixes tenant compute/storage/model context, outage or unsafe admin access | Separate tenant isolation architecture and independently tested scope/cache/queues/storage/worker/restore/identity; purpose-bound support access and break-glass, provider operational controls, risk review and customer approval | REG-01/02/03/04/09/10/12; platform/customer/security |
 
 These future risks remain open and disabled with no residual rating. Reassess the trust boundaries, actual cloud/service/data scope, provider responsibilities, legal basis, controls and environment before live integrations, AI, hybrid or any regulated production. Future availability and vendor-specific assertions are not accepted on the basis of P1 tests. No exploit instructions, external target testing, or permission to attack third-party infrastructure.
+
+### AI and agentic threat extension
+
+[AI-GOVERNANCE.md](AI-GOVERNANCE.md) defines AI-T01–AI-T15 covering shadow AI, model/provider drift, prompt/goal hijack, tool and non-human identity abuse, memory poisoning, inference leakage, unsafe output consumption, hallucination/overreliance, denial/cost cascade, agent supply chain, evaluation manipulation, human trust exploitation, inter-agent trust, privacy attacks and decommission residue. P1 validates only inventory/evidence schemas and model-disabled controls through V16–V19 and A01–A08. Actual model/provider/agent risks remain open and disabled until G4/G5-specific testing. AI framework mapping is not mitigation evidence.
 
 ## 7. Risk review process and residual evidence
 
