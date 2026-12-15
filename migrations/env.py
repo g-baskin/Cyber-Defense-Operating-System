@@ -31,7 +31,7 @@ def run_migrations_online() -> None:
     engine = create_engine(migration_url(), poolclass=NullPool)
     with engine.connect() as connection:
         connection.execute(text("SET ROLE cdos_schema_owner"))
-        connection.execute(text("SET search_path TO pg_catalog, public"))
+        connection.execute(text("SET search_path TO public, pg_catalog"))
         connection.commit()
         context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
         with context.begin_transaction():

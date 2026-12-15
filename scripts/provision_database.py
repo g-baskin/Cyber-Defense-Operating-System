@@ -77,9 +77,9 @@ def provision() -> None:
                 "cdos_migrator, cdos_runtime, cdos_audit_append"
             )
             cursor.execute("GRANT USAGE ON SCHEMA public TO cdos_runtime, cdos_audit_append")
-            cursor.execute("ALTER ROLE cdos_migrator SET search_path = pg_catalog, public")
-            cursor.execute("ALTER ROLE cdos_runtime SET search_path = pg_catalog, public")
-            cursor.execute("ALTER ROLE cdos_audit_append SET search_path = pg_catalog, public")
+            cursor.execute("ALTER ROLE cdos_migrator SET search_path = public, pg_catalog")
+            cursor.execute("ALTER ROLE cdos_runtime SET search_path = public, pg_catalog")
+            cursor.execute("ALTER ROLE cdos_audit_append SET search_path = public, pg_catalog")
 
 
 if __name__ == "__main__":
