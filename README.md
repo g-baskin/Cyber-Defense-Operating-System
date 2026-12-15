@@ -118,6 +118,7 @@ The first major capability is an expected-versus-observed telemetry assessment e
 - [Product requirements — P0.5](PRD.md)
 - [Telemetry knowledge and documentation lifecycle](docs/TELEMETRY-KNOWLEDGE.md)
 - [Official vendor documentation registry](docs/VENDOR-DOCUMENTATION-REGISTRY.md)
+- [P0.6 architecture and proposed technology decisions](docs/ARCHITECTURE.md)
 - [Development roadmap](ROADMAP.md)
 
 ## Initial development focus
