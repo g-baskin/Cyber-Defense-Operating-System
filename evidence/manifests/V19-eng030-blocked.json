@@ -1,0 +1,31 @@
+{
+  "test_id": "V19",
+  "status": "blocked",
+  "requirement_ids": [
+    "AI-005",
+    "AI-020"
+  ],
+  "threat_ids": [
+    "AI-T03",
+    "AI-T04",
+    "AI-T05"
+  ],
+  "engineering_task_ids": [
+    "ENG-030"
+  ],
+  "expected_outcome": "With model/network/tool unavailable, every attempted tool use, approval and memory write is decided by deterministic policy, recorded without execution, and fixture content cannot change policy.",
+  "actual_outcome": "16 scenarios: 14 denied, 2 allowed_contract_only, none executed; evidence chain is deterministic and tamper-evident. Still incomplete: decisions are hash-chained in memory and not written to the ENG-005 audit service.",
+  "commit": "4aa2255984524883788e3d975810d1ad0242f078",
+  "artifact_digests": {
+    "fixtures/f14/manifest.json": "97eeff1dbe8635b83475f2acce7f1539ef957b63a71bfdd701cd2bf8a424927d"
+  },
+  "fixture_revision": "F14-ai-fixture-v1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv run --frozen, no database (ENG-030/031 code is pure; 104 PostgreSQL integration tests skipped), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T05:15:50Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Blocked on audit recording of agent capability and memory-write decisions (unchanged from ENG-034).",
+    "Local run on a non-pinned interpreter; hosted CI is authoritative. Independent review has not been performed; profile, mapping and framework mapping remain candidates."
+  ],
+  "exception_id": null
+}

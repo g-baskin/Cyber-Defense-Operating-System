@@ -1,0 +1,32 @@
+{
+  "test_id": "V18",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-003",
+    "AI-004",
+    "AI-006"
+  ],
+  "threat_ids": [
+    "AI-T01",
+    "AI-T06"
+  ],
+  "engineering_task_ids": [
+    "ENG-031"
+  ],
+  "expected_outcome": "Synthetic AI gateway profile and OCSF 1.10.0 api_activity mapping with ai_operation profile validate against the pinned subset; prompt/response/secret content rejected without retention; unknown agent and missing approval reference quarantined; coverage per identity/model/tool/memory/approval with inventory denominators and explicit unknowns.",
+  "actual_outcome": "16 records: tenant A 4 accepted / 3 quarantined / 3 rejected, tenant B 3 / 2 / 1; accepted events conform to api_activity; canary strings absent from results; coverage matches expected/coverage-v1.json; partial inventory yields unknown denominators.",
+  "commit": "4aa2255984524883788e3d975810d1ad0242f078",
+  "artifact_digests": {
+    "fixtures/f14/manifest.json": "97eeff1dbe8635b83475f2acce7f1539ef957b63a71bfdd701cd2bf8a424927d"
+  },
+  "fixture_revision": "F14-ai-fixture-v1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv run --frozen, no database (ENG-030/031 code is pure; 104 PostgreSQL integration tests skipped), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T05:15:50Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Approval and memory fields have no scalar api_activity target and are preserved natively only.",
+    "Coverage is observation coverage; it does not claim adequacy or tested detection.",
+    "Local run on a non-pinned interpreter; hosted CI is authoritative. Independent review has not been performed; profile, mapping and framework mapping remain candidates."
+  ],
+  "exception_id": null
+}
