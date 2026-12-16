@@ -1,0 +1,28 @@
+{
+  "test_id": "S12",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-12"
+  ],
+  "threat_ids": [
+    "TM-13"
+  ],
+  "engineering_task_ids": [
+    "ENG-025"
+  ],
+  "expected_outcome": "Health, errors and metrics reveal no internals; metrics restricted.",
+  "actual_outcome": "Readiness returns only ready/not_ready; unhandled errors return a fixed body without stack trace, type, SQL or secret sentinel; metrics carry route templates only and are served to direct loopback clients only (404 otherwise).",
+  "commit": "344cdebdeeb42718a2eaaf791f1be6a683cc57a8",
+  "artifact_digests": {},
+  "fixture_revision": "Constructed synthetic evidence and retention audit rows; development identities for tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only; full suite verified by CI on the pull request",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Full suite verified by CI on the pull request; locally ruff, mypy and the ENG-025 test files ran.",
+    "Synthetic local evaluation only; not a supported deployment.",
+    "Metrics have no authentication beyond the loopback check."
+  ],
+  "exception_id": null
+}
