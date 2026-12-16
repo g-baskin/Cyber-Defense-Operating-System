@@ -13,6 +13,7 @@ from cdos.inventory.models import (
     OwnerHistoryEntry,
     OwnerRecord,
     Resolution,
+    SourceFilter,
     SourceRecord,
     display_name_key,
 )
@@ -106,10 +107,17 @@ class SourceInventoryRepository:
             raise RuntimeError("concurrent source update")
         return updated
 
-    def page(self, after: UUID | None, limit: int) -> list[SourceRecord]:
+    def page(
+        self, after: UUID | None, limit: int, filters: SourceFilter | None = None
+    ) -> list[SourceRecord]:
         statement = select(*_SOURCE_COLUMNS).order_by(source_instance.c.source_id).limit(limit)
         if after is not None:
             statement = statement.where(source_instance.c.source_id > after)
+        if filters is not None:
+            for name in ("eligibility", "owner_status", "resolution", "source_format"):
+                value = getattr(filters, name)
+                if value is not None:
+                    statement = statement.where(source_instance.c[name] == value.value)
         return [
             SourceRecord.model_validate(dict(row._mapping))
             for row in self._connection.execute(statement)

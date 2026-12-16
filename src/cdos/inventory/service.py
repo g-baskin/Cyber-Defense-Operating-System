@@ -49,6 +49,7 @@ from cdos.inventory.models import (
     Resolution,
     SkippedCandidate,
     SourceDeclaration,
+    SourceFilter,
     SourcePage,
     SourceRecord,
 )
@@ -360,12 +361,17 @@ class SourceInventoryService:
         return self._read(principal, Operation.READ, source_id, work)
 
     def list(
-        self, principal: PrincipalContext, *, limit: int = 50, after: UUID | None = None
+        self,
+        principal: PrincipalContext,
+        *,
+        limit: int = 50,
+        after: UUID | None = None,
+        filters: SourceFilter | None = None,
     ) -> SourcePage:
         bounded = max(1, min(limit, MAX_PAGE_SIZE))
 
         def work(repo: SourceInventoryRepository) -> SourcePage:
-            rows = repo.page(after, bounded + 1)
+            rows = repo.page(after, bounded + 1, filters)
             items = tuple(rows[:bounded])
             next_after = items[-1].source_id if len(rows) > bounded else None
             return SourcePage(items=items, next_after=next_after)

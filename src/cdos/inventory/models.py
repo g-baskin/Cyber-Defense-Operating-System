@@ -197,6 +197,15 @@ class OwnerHistoryEntry(_Frozen):
         return self
 
 
+class SourceFilter(_Frozen):
+    """Bounded list filter: closed enumerations only, combined with AND; no free-form text."""
+
+    eligibility: Eligibility | None = None
+    owner_status: OwnerStatus | None = None
+    resolution: Resolution | None = None
+    source_format: SourceFormat | None = None
+
+
 class SourcePage(_Frozen):
     items: tuple[SourceRecord, ...]
     next_after: UUID | None = None
