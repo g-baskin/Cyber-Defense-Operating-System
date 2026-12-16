@@ -228,7 +228,10 @@ def create_app(
         not_ready = identity_provider is None or audit_service is None or audit_service.degraded
         if not not_ready and database_probe is not None:
             # Bounded probe (statement timeout); the response never says why.
-            not_ready = not database_probe()
+            try:
+                not_ready = not database_probe()
+            except Exception:
+                not_ready = True
         if not_ready:
             response.status_code = 503
             return HealthResponse(status="not_ready")
