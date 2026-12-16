@@ -1,0 +1,25 @@
+{
+  "test_id": "S05",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-05"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-015"
+  ],
+  "expected_outcome": "Report sealed with retention class and redaction record; export uses the ENG-008 manifest.",
+  "actual_outcome": "Report evidence sealed eval_90d; export manifest plus content returned for the requester tenant only.",
+  "commit": "334bd23b533b8a0ad59c980cfeaf34c3bc6bdaaf",
+  "artifact_digests": {},
+  "fixture_revision": "F05 time-quality-v1; constructed query states; harness catalog r1 candidates promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Not a regulatory recordkeeping system; retention/deletion is ENG-024."
+  ],
+  "exception_id": null
+}
