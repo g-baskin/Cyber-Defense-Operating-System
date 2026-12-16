@@ -116,10 +116,14 @@ def pred(field: str, operator: str, value: Any = None, values: Any = ()) -> dict
 
 
 def count_of(filter_node: dict[str, Any]) -> int:
+    """Matches among records with a valid source time (lower bound when partial)."""
     result = run(query(operation="aggregate", fields=[], group_by=[], filter=filter_node))
-    assert result.state is QueryState.COMPLETE
-    assert result.matched_count is not None
-    return result.matched_count
+    if result.state is QueryState.PARTIAL:
+        assert result.partial_reasons == {PartialReason.SOURCE_PARTIAL}
+        assert result.matched_count is None and not result.supports_no_matches
+    else:
+        assert result.state is QueryState.COMPLETE
+    return sum(bucket.count for bucket in result.buckets)
 
 
 # ------------------------------------------------------------------ catalog boundary (S02a)
@@ -234,11 +238,19 @@ def test_cross_tenant_fixture_access_is_denied_for_tenant_b() -> None:
 def test_time_window_is_half_open_and_enforced() -> None:
     window = {"start": "2026-01-15T12:00:00Z", "end": "2026-01-15T12:30:00Z"}
     result = run(query(interval=window, fields=["time"]))
-    assert result.matched_count == 11  # 12 in range, one record has no source time
+    # 12 in range plus one record with no source time whose membership is unknown.
+    assert result.state is QueryState.PARTIAL and len(result.rows) == 11
+    assert result.partial_reasons == {PartialReason.SOURCE_PARTIAL}
+    assert result.matched_count is None
     assert max(str(row.values["time"]) for row in result.rows) < "2026-01-15T12:30"
     assert ResultWarning.SOURCE_TIME_INCOMPLETE in result.warnings
-    empty = run(query(interval={"start": "2026-02-01T00:00:00Z", "end": "2026-02-02T00:00:00Z"}))
-    assert empty.state is QueryState.COMPLETE and empty.matched_count == 0
+    february = {"start": "2026-02-01T00:00:00Z", "end": "2026-02-02T00:00:00Z"}
+    # The undated record could belong to any window, so an unfiltered query is not absence.
+    unknown = run(query(interval=february))
+    assert unknown.state is QueryState.PARTIAL and not unknown.rows
+    assert not unknown.supports_no_matches
+    dated_only = run(query(interval=february, filter=pred("time", "exists")))
+    assert dated_only.state is QueryState.COMPLETE and dated_only.supports_no_matches
 
 
 def test_row_cap_1000_is_enforced_and_population_not_claimed() -> None:
@@ -252,7 +264,8 @@ def test_row_cap_1000_is_enforced_and_population_not_claimed() -> None:
 def test_capability_limit_tighter_than_budget_is_enforced() -> None:
     tight = FIXTURE_CAPABILITY.model_copy(update={"limits": QueryLimits(max_sample_rows=5)})
     result = run(query(capability=tight), capability=tight)
-    assert len(result.rows) == 5 and result.partial_reasons == {PartialReason.ROW_LIMIT}
+    assert len(result.rows) == 5
+    assert result.partial_reasons == {PartialReason.ROW_LIMIT, PartialReason.SOURCE_PARTIAL}
 
 
 def test_byte_cap_2mib_is_enforced() -> None:
@@ -263,7 +276,8 @@ def test_byte_cap_2mib_is_enforced() -> None:
     assert 0 < len(result.rows) < 1000
     assert result.returned_bytes <= P1_MAX_RESULT_BYTES
     small = run(query(budget={"max_rows": 100, "max_bytes": 200, "deadline_seconds": 5}))
-    assert small.partial_reasons == {PartialReason.BYTE_LIMIT} and small.returned_bytes <= 200
+    assert small.partial_reasons == {PartialReason.BYTE_LIMIT, PartialReason.SOURCE_PARTIAL}
+    assert small.returned_bytes <= 200
 
 
 def test_deadline_from_injected_clock_yields_partial_unknown_count() -> None:
@@ -285,19 +299,23 @@ def test_deadline_from_injected_clock_yields_partial_unknown_count() -> None:
 
 
 def test_aggregate_buckets_are_sorted_and_capped() -> None:
-    result = run(query(operation="aggregate", fields=[], group_by=["disposition"]))
-    assert [(b.group, b.count) for b in result.buckets] == [(("allowed",), 15), (("denied",), 8)]
-    assert result.state is QueryState.COMPLETE and result.matched_count == 23
+    result = run(
+        query("src-b", tenant=TENANT_B, operation="aggregate", fields=[], group_by=["disposition"])
+    )
+    assert [(b.group, b.count) for b in result.buckets] == [(("allowed",), 8), (("denied",), 4)]
+    assert result.state is QueryState.COMPLETE and result.matched_count == 12
     capped = run(
         query(
+            "src-b",
+            tenant=TENANT_B,
             operation="aggregate",
             fields=[],
             group_by=["disposition"],
             budget={"max_rows": 1, "max_bytes": 1024, "deadline_seconds": 5},
         )
     )
-    assert capped.state is QueryState.PARTIAL and capped.matched_count == 23
-    assert [b.count for b in capped.buckets] == [15]
+    assert capped.state is QueryState.PARTIAL and capped.matched_count == 12
+    assert [b.count for b in capped.buckets] == [8]
 
 
 # ------------------------------------------------------------------ filter semantics
@@ -369,3 +387,40 @@ def test_results_and_summaries_are_deterministic() -> None:
     assert one == two and one.returned_count == 23
     dumped = one.model_dump_json()
     assert "192.0.2" not in dumped and "fw-edge" not in dumped
+
+
+# ------------------------------------------------------------------ unknown source time (PR #15)
+
+
+def test_record_without_source_time_never_yields_verified_absence() -> None:
+    """Record a-7 (src port 50007) has no source time: its window membership is unknown."""
+    no_time = pred("src_endpoint.port", "eq", 50007)
+    for operation, extra in (
+        ("sample", {"fields": ["time", "src_endpoint.port"]}),
+        ("aggregate", {"fields": [], "group_by": []}),
+        ("aggregate", {"fields": [], "group_by": ["disposition"]}),
+    ):
+        result = run(query(operation=operation, filter=no_time, **extra))
+        assert result.state is QueryState.PARTIAL, operation
+        assert result.partial_reasons == {PartialReason.SOURCE_PARTIAL}
+        assert result.matched_count is None and not result.supports_no_matches
+        assert not result.rows and not result.buckets
+        assert {ResultWarning.SOURCE_TIME_INCOMPLETE, ResultWarning.MATCH_COUNT_UNKNOWN} <= (
+            result.warnings
+        )
+        summary = QueryResultSummary.from_result(result)
+        assert summary.state is QueryState.PARTIAL and not summary.supports_no_matches
+
+
+def test_unknown_time_makes_aggregate_partial_with_lower_bound_buckets() -> None:
+    result = run(query(operation="aggregate", fields=[], group_by=["disposition"]))
+    assert result.state is QueryState.PARTIAL
+    assert result.partial_reasons == {PartialReason.SOURCE_PARTIAL}
+    assert result.matched_count is None
+    assert [(b.group, b.count) for b in result.buckets] == [(("allowed",), 15), (("denied",), 8)]
+
+
+def test_unknown_time_record_excluded_by_filter_keeps_complete_zero() -> None:
+    """A record whose fields rule it out cannot be a match whatever its time."""
+    result = run(query(filter=pred("dst_endpoint.port", "eq", 9999)))
+    assert result.state is QueryState.COMPLETE and result.supports_no_matches

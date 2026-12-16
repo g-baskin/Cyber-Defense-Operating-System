@@ -264,11 +264,13 @@ def test_end_to_end_fixture_job_completes_with_bounded_audited_summary(
     assert done.status is JobStatus.SUCCEEDED and done.error_code is None
     summary = done.result_summary
     assert summary is not None
+    # Record a-7 has no source time and matches (no filter): count unknown, partial.
     assert (summary.state.value, summary.matched_count, summary.returned_count) == (
-        "complete",
-        23,
+        "partial",
+        None,
         2,
     )
+    assert [reason.value for reason in summary.partial_reasons] == ["source_partial"]
     assert not summary.supports_no_matches
     (row,) = admin("SELECT result_summary FROM job_run WHERE job_id = %s", done.job_id)
     stored = json.dumps(row["result_summary"])

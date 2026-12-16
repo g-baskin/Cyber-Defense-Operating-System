@@ -7,7 +7,9 @@ no file system access outside the packaged resources named here and no network a
 Execution enforces the authorized time window, field allowlist, row cap (P1 1,000), byte cap
 (P1 2 MiB) and a deadline read from an injected clock, and returns an explicit state:
 complete, partial, denied, unavailable, invalid, cancelled or failed. Only a complete
-sample/aggregate result with a known zero count supports "no matches in this scope".
+sample/aggregate result with a known zero count supports "no matches in this scope". A record
+without a valid source time that satisfies the filter makes window membership unknown, so the
+result is partial (``source_partial``) with an unknown count, never complete.
 
 Trace: ENG-012; V04, S02a, S06a/S06d, S09a, F06.
 """
@@ -375,6 +377,8 @@ class _Scan:
     earliest: datetime | None = None
     latest: datetime | None = None
     time_incomplete: bool = False
+    # Records with no valid source time that satisfy the filter: window membership unknown.
+    unknown_time_matches: int = 0
     field_absent: bool = False
     deadline: bool = False
     page_unavailable: bool = False
@@ -501,6 +505,8 @@ class FixtureAdapter:
             event_time = _event_time(record)
             if event_time is None:
                 scan.time_incomplete = True
+                if spec.operation is not QueryOperation.METADATA and matches(spec.filter, record):
+                    scan.unknown_time_matches += 1
                 continue
             if not spec.interval.start <= event_time < spec.interval.end:
                 continue
@@ -592,7 +598,11 @@ class FixtureAdapter:
             warnings.add(ResultWarning.SOURCE_TIME_INCOMPLETE)
         if scan.field_absent:
             warnings.add(ResultWarning.FIELD_ABSENT_IN_SOURCE)
-        count_known = not (scan.deadline or scan.page_unavailable)
+        if scan.unknown_time_matches:
+            # A matching record may or may not lie in the window: never claim verified
+            # absence or an exact count (the ENG-006 contract forbids complete-unknown).
+            reasons.add(PartialReason.SOURCE_PARTIAL)
+        count_known = not (scan.deadline or scan.page_unavailable or scan.unknown_time_matches)
         matched: int | None = None
         if operation is not QueryOperation.METADATA:
             if count_known:
