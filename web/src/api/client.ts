@@ -8,6 +8,17 @@
 
 import { hasShape, isObject as isPlainObject, SPECS, type Spec } from "./shape";
 import type {
+  AssetView,
+  CaseDetailView,
+  CaseSummaryView,
+  CoverageView,
+  DimensionCoverage,
+  FrameworkEvidenceView,
+  FrameworkRegisterView,
+  FrameworkSourceView,
+  InventoryView,
+  RequirementEvidenceView,
+  TimelineItemView,
   ControlView,
   DefinitionView,
   EvidenceView,
@@ -41,6 +52,8 @@ export const KNOWN_ERROR_CODES = [
   "invalid_cursor",
   "invalid_page_size",
   "service_unavailable",
+  "request_too_large",
+  "unsupported_media_type",
 ] as const;
 
 /** Codes produced by the client itself when no valid server error body exists. */
@@ -70,6 +83,8 @@ const ERROR_SUMMARIES: Record<ApiErrorCode, string> = {
   invalid_cursor: "The page position is no longer valid. Start again from the first page.",
   invalid_page_size: "The page size was not accepted.",
   service_unavailable: "This service is not available in this deployment.",
+  request_too_large: "The request was too large.",
+  unsupported_media_type: "The request format was not accepted.",
   network_error: "The API could not be reached.",
   invalid_response: "The API returned an unexpected response.",
   unknown_error: "The API returned an unrecognised error.",
@@ -310,6 +325,141 @@ function parseJob(value: unknown): JobSummaryView | null {
   };
 }
 
+/* ENG-032 AI assurance and ENG-036b cases. */
+
+const nullable = <T,>(value: unknown): T | null => (value === undefined || value === null ? null : (value as T));
+
+/** Every AI framework view must say "not_assessed" (or omit it, which defaults to that). */
+function notAssessed(value: Record<string, unknown>): boolean {
+  return value.conformance === undefined || value.conformance === "not_assessed";
+}
+
+function stringMap(value: unknown): Record<string, string> | null {
+  if (!isPlainObject(value)) return null;
+  return Object.values(value).every((item) => typeof item === "string") ? (value as Record<string, string>) : null;
+}
+
+function list<T>(values: unknown, parse: (value: unknown) => T | null): T[] | null {
+  if (!Array.isArray(values)) return null;
+  const out: T[] = [];
+  for (const value of values) {
+    const parsed = parse(value);
+    if (parsed === null) return null;
+    out.push(parsed);
+  }
+  return out;
+}
+
+function parseFrameworkSource(value: unknown): FrameworkSourceView | null {
+  if (!hasShape(value, SPECS.frameworkSource) || !notAssessed(value)) return null;
+  return { ...(value as unknown as FrameworkSourceView), conformance: "not_assessed" };
+}
+
+function parseFrameworkRegister(value: unknown): FrameworkRegisterView | null {
+  if (!hasShape(value, SPECS.frameworkRegister) || !notAssessed(value)) return null;
+  const items = list(value.items, parseFrameworkSource);
+  if (items === null) return null;
+  return {
+    register_version: value.register_version as string,
+    retrieved_on: value.retrieved_on as string,
+    items,
+    statement: nullable<string>(value.statement),
+    conformance: "not_assessed",
+  };
+}
+
+function parseAsset(value: unknown): AssetView | null {
+  if (!hasShape(value, SPECS.asset)) return null;
+  const relations = list(value.relations, stringMap);
+  if (relations === null) return null;
+  return { ...(value as unknown as AssetView), owner_ref: nullable<string>(value.owner_ref), relations };
+}
+
+function parseInventory(value: unknown): InventoryView | null {
+  if (!hasShape(value, SPECS.inventory)) return null;
+  const assets = list(value.assets, parseAsset);
+  const agents = stringMap(value.agents);
+  const models = stringMap(value.models);
+  const memory = stringMap(value.memory_stores);
+  if (assets === null || agents === null || models === null || memory === null || !isPlainObject(value.agent_tools)) {
+    return null;
+  }
+  const agentTools: Record<string, Record<string, string>> = {};
+  for (const [key, tools] of Object.entries(value.agent_tools)) {
+    const parsed = stringMap(tools);
+    if (parsed === null) return null;
+    agentTools[key] = parsed;
+  }
+  return {
+    ...(value as unknown as InventoryView),
+    assets,
+    agents,
+    models,
+    memory_stores: memory,
+    agent_tools: agentTools,
+  };
+}
+
+function parseDimension(value: unknown): DimensionCoverage | null {
+  if (!hasShape(value, SPECS.dimension) || !hasShape(value.observed, SPECS.ratio)) return null;
+  const observed = value.observed as Record<string, unknown>;
+  return {
+    ...(value as unknown as DimensionCoverage),
+    expected: nullable<number>(value.expected),
+    observed: {
+      numerator: observed.numerator as number,
+      denominator: nullable<number>(observed.denominator),
+      percent: nullable<string>(observed.percent),
+    },
+  };
+}
+
+function parseCoverage(value: unknown): CoverageView | null {
+  if (!hasShape(value, SPECS.coverage)) return null;
+  const dimensions = list(value.dimensions, parseDimension);
+  if (dimensions === null) return null;
+  return { ...(value as unknown as CoverageView), dimensions, scope_note: nullable<string>(value.scope_note) };
+}
+
+function parseRequirementEvidence(value: unknown): RequirementEvidenceView | null {
+  if (!hasShape(value, SPECS.requirementEvidence) || !notAssessed(value)) return null;
+  return {
+    ...(value as unknown as RequirementEvidenceView),
+    not_assessed_reason: nullable<string>(value.not_assessed_reason),
+    conformance: "not_assessed",
+  };
+}
+
+function parseFrameworkEvidence(value: unknown): FrameworkEvidenceView | null {
+  if (!hasShape(value, SPECS.frameworkEvidence) || !notAssessed(value)) return null;
+  const requirements = list(value.requirements, parseRequirementEvidence);
+  if (requirements === null) return null;
+  return {
+    ...(value as unknown as FrameworkEvidenceView),
+    requirements,
+    statement: nullable<string>(value.statement),
+    conformance: "not_assessed",
+  };
+}
+
+const parseCaseSummary = shaped<CaseSummaryView>(SPECS.caseSummary);
+
+function parseCaseDetail(value: unknown): CaseDetailView | null {
+  if (!hasShape(value, SPECS.caseDetail)) return null;
+  return {
+    case_id: value.case_id as string,
+    redacted: value.redacted as boolean,
+    document: value.document as Record<string, unknown>,
+  };
+}
+
+const parseTimeline = shaped<TimelineItemView>(SPECS.timeline, (v) => ({
+  ...(v as unknown as TimelineItemView),
+  actor: nullable<string>(v.actor),
+  value: nullable<string>(v.value),
+  ref: nullable<string>(v.ref),
+}));
+
 function parseEvidence(value: unknown): EvidenceView | null {
   if (!hasShape(value, SPECS.evidence)) return null;
   const redactions: RedactionView[] = [];
@@ -448,5 +598,37 @@ export class ApiClient {
 
   agents(query: Query = {}): Promise<Page<DefinitionView>> {
     return this.#get("/agents", asPage(parseDefinition), query);
+  }
+
+  aiFrameworks(): Promise<FrameworkRegisterView> {
+    return this.#get("/ai/frameworks", parseFrameworkRegister);
+  }
+
+  aiInventory(): Promise<InventoryView> {
+    return this.#get("/ai/inventory", parseInventory);
+  }
+
+  async aiAsset(id: string): Promise<AssetView> {
+    return await this.#get(`/ai/inventory/assets/${segment(id)}`, parseAsset);
+  }
+
+  aiCoverage(): Promise<CoverageView> {
+    return this.#get("/ai/coverage", parseCoverage);
+  }
+
+  aiFrameworkEvidence(): Promise<FrameworkEvidenceView> {
+    return this.#get("/ai/framework-evidence", parseFrameworkEvidence);
+  }
+
+  cases(query: Query = {}): Promise<Page<CaseSummaryView>> {
+    return this.#get("/cases", asPage(parseCaseSummary), query);
+  }
+
+  async caseDetail(id: string): Promise<CaseDetailView> {
+    return await this.#get(`/cases/${segment(id)}`, parseCaseDetail);
+  }
+
+  async caseTimeline(id: string, query: Query = {}): Promise<Page<TimelineItemView>> {
+    return await this.#get(`/cases/${segment(id)}/timeline`, asPage(parseTimeline), query);
   }
 }
