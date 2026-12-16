@@ -34,11 +34,11 @@ from cdos.detection.coverage import TenantAttackAssurance
 from cdos.detection.usecases import UseCaseLibrary
 from cdos.domain.identity import PrincipalContext, TenantResource
 from cdos.evidence.models import EvidenceRef, SealedEvidence
+from cdos.evidence.service import EvidenceService
 from cdos.findings.generator import FindingScope
 from cdos.findings.models import FindingView
 from cdos.graph.service import GraphService
 from cdos.health.reader import SealedHealth
-from cdos.evidence.service import EvidenceService
 from cdos.inventory.models import OwnerHistoryEntry, SourceFilter, SourcePage, SourceRecord
 from cdos.jobs.models import JobRecord
 from cdos.knowledge.attack import AttackKnowledge
