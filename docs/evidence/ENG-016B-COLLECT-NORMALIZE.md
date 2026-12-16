@@ -7,24 +7,24 @@
 
 The hand-off has three steps:
 
-1. **Seal with the job.** For a sample result in a data state (complete or partial), the worker builds a `CollectionBatch` (`src/cdos/collection/batch.py`). `JobService.record_query_result` seals it as `collection_batch` evidence in the same transaction that finishes the job, and stores the reference (`batch_evidence_id`, `batch_digest`) on the job row. The job succeeds with its batch or not at all. The step is audited as the job transition `collection_batch_sealed`.
+1. **Seal with the job.** For a sample result in a data state (complete or partial), the worker hands the full verified result to `JobService.record_query_result` (a `BatchSource`, never a ready-made batch). The service derives the capped `CollectionBatch` itself (`src/cdos/collection/batch.py`) and seals it as `collection_batch` evidence in the same transaction that finishes the job, and stores the reference (`batch_evidence_id`, `batch_digest`) on the job row. The job succeeds with its batch or not at all. The step is audited as the job transition `collection_batch_sealed`.
 2. **Load by reference.** The normalizer receives a `BatchRef` (job ID, evidence ID, content digest), never rows. `load_batch` (`src/cdos/collection/consume.py`) reads through the audited ENG-008 read, which takes the tenant from the principal, checks clearance and verifies the seal. It then checks the kind, the job, the expected digest and the tenant named in the content. Any mismatch is `BatchRejected` with a stable reason, and nothing is normalized.
 3. **Normalize and cite.** The explicit bridge (`src/cdos/collection/bridge.py`) maps adapter rows to the harness native contract. The existing approved-mapping normalizer runs over them, producing one event per stored row. Health receives the batch as its result, and `result_ref` cites `collection-batch:<batch digest>:normalized:<normalized digest>`.
 
 ### Batch contract
 
 - **Bounds:** at most 100 rows and 16,384 canonical bytes (the ENG-008 caps).
-- **Truncation:** rows that do not fit are left out, and the batch is marked `partial` with `row_limit` or `byte_limit`. A truncated batch is never complete.
+- **Truncation:** rows that do not fit are left out, and the batch is marked `partial` with `row_limit` or `byte_limit`. A truncated batch is never complete. Admission measures the final partial envelope, including the truncation markers, so the kept prefix is the largest one that fits as sealed.
 - **Encoding:** dotted field names are listed once, and rows use positional keys (`f0`, `f1`, ...). A missing value is an absent key and an explicit null stays null. Floats are stored as tagged decimal strings, because evidence excludes floats.
 - **Labels:** classification `internal`, retention `eval_30d`.
-- **Binding checks at seal time:** the job service compares the batch with the job's own query scope (source, interval, fields, budget) and the summary counts. For an untruncated batch, it also recomputes the job's `result_sha256` from the batch rows. A mismatch is the audited denial `collection_batch_invalid`, and nothing is stored.
+- **Binding checks at seal time:** the job service requires the full result's scope to equal the job's own query scope. It recomputes the whole summary from that result and requires it to equal the stored summary: row digest over all returned rows, counts, state, partial reasons, retrieval time and both source-time bounds (both absent is accepted). Only then does it derive the batch, so truncated batches cannot carry substituted rows. A mismatch is the audited denial `collection_batch_invalid`, and nothing is stored.
 - **Generic seal refused:** `EvidenceService.seal` refuses the `collection_batch` kind (`collection_batch_job_only`).
 - **Failed, denied, cancelled or non-sample jobs** produce no batch. If a data result cannot be encoded, the job fails with `result_rejected` rather than succeeding without a batch.
 - **Storage** (migration `20261216_0016`):
   - one batch per job, through a partial unique index;
   - the job's batch reference is written only on the running → succeeded transition and is immutable afterwards (trigger);
   - the retention record class `evidence_collection_batch` is added.
-- **No foreign key:** the job reference has no FK to the evidence row, so that ENG-024 disposition of an expired batch stays possible. A disposed or missing batch reads as not found, and the caller treats it as no batch.
+- **No foreign key:** the job reference has no FK to the evidence row, so that ENG-024 disposition of an expired batch stays possible. A job that has a batch reference whose evidence was disposed or is missing does not read as "no batch": `load_batch` raises `EvidenceDenied` (`evidence_not_found`, audited), and the caller must handle that failure. "No batch" means only a job without a reference (`BatchRef.from_job` returns None).
 
 ### Datasets: mapped, not merged
 
@@ -94,7 +94,7 @@ The health input is now the collected rows, not the F01 sample, so the demo resu
 ## Limitations
 
 - **Tamper scope:** detection relies on the stored digests and the job's reference digest. A privileged actor who can rewrite both the batch and the job row is not addressed; that is a REG-04/07 later gate.
-- **Re-seal path:** a succeeded job whose batch was disposed (ENG-024) reads as no batch. There is no re-collection or re-seal path.
+- **Re-seal path:** loading a succeeded job's disposed (ENG-024) or missing batch raises `EvidenceDenied`; it is not reported as "no batch". There is no re-collection or re-seal path, and the demo does not handle this case.
 - **Sample only:** aggregate and metadata jobs produce no batch.
 - **Catalog:** the harness profile and mapping are still promoted in memory (ENG-016 Gap 2).
 - **Environment:** Python 3.13.9 locally (pin 3.13.18), development identities and synthetic data only.

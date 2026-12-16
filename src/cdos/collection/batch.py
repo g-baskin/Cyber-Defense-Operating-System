@@ -13,6 +13,7 @@ time, so the same fixture, query and reference clock give the same content diges
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Final, Literal
 from uuid import UUID
@@ -112,31 +113,28 @@ class CollectionBatch(BaseModel):
             source_times=result.source_times,
             rows=(),
         )
+        rows = result.rows
+        whole = base.model_copy(update={"rows": rows})
+        if len(rows) <= MAX_BATCH_ROWS and _fits(whole):
+            return whole
+        # Truncation is needed. Admission measures the final partial envelope (truncated,
+        # partial, with the limit reason), so the kept prefix always fits as sealed.
+        cap = PartialReason.ROW_LIMIT if len(rows) > MAX_BATCH_ROWS else PartialReason.BYTE_LIMIT
+        marked = _marked(base, cap)
         kept: list[SampleRow] = []
-        cap: PartialReason | None = None
-        for row in result.rows:
-            if len(kept) == MAX_BATCH_ROWS:
-                cap = PartialReason.ROW_LIMIT
-                break
-            trial = base.model_copy(update={"rows": (*kept, row)})
-            if len(canonical_json(trial.content())) > MAX_CONTENT_BYTES:
-                cap = PartialReason.BYTE_LIMIT
+        for row in rows[:MAX_BATCH_ROWS]:
+            if not _fits(marked.model_copy(update={"rows": (*kept, row)})):
+                if cap is PartialReason.ROW_LIMIT:
+                    marked = _marked(base, PartialReason.BYTE_LIMIT)
+                    cap = PartialReason.BYTE_LIMIT
+                    while kept and not _fits(marked.model_copy(update={"rows": tuple(kept)})):
+                        kept.pop()
                 break
             kept.append(row)
-        if cap is None:
-            return base.model_copy(update={"rows": tuple(kept)})
-        reasons = tuple(sorted({*base.partial_reasons, cap}))
-        marked = base.model_copy(
-            update={"truncated": True, "state": "partial", "partial_reasons": reasons}
-        )
-        # The partial markers add bytes; give back trailing rows until the marked batch fits.
-        while True:
-            batch = marked.model_copy(update={"rows": tuple(kept)})
-            if len(canonical_json(batch.content())) <= MAX_CONTENT_BYTES:
-                return batch
-            if not kept:
-                raise BatchContractError("batch_too_large")
-            kept.pop()
+        batch = marked.model_copy(update={"rows": tuple(kept)})
+        if not _fits(batch):
+            raise BatchContractError("batch_too_large")
+        return batch
 
     # -- evidence encoding ----------------------------------------------------------------
 
@@ -236,6 +234,29 @@ class CollectionBatch(BaseModel):
             retrieved_at=self.retrieved_at,
             source_times=self.source_times,
         )
+
+
+@dataclass(frozen=True)
+class BatchSource:
+    """What a worker hands to the job service: the full verified result and the capability.
+
+    The job service derives the capped batch itself from this result after binding it to the
+    job summary, so a caller cannot supply its own rows or truncation flag.
+    """
+
+    result: QueryResult
+    capability: ConnectorCapability
+
+
+def _fits(batch: CollectionBatch) -> bool:
+    return len(canonical_json(batch.content())) <= MAX_CONTENT_BYTES
+
+
+def _marked(base: CollectionBatch, cap: PartialReason) -> CollectionBatch:
+    reasons = tuple(sorted({*base.partial_reasons, cap}))
+    return base.model_copy(
+        update={"truncated": True, "state": "partial", "partial_reasons": reasons}
+    )
 
 
 def _label(artifact: str, version: str) -> str:

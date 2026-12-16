@@ -17,7 +17,7 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from cdos.adapters.fixture import FixtureAdapter
-from cdos.collection.batch import BatchContractError, CollectionBatch
+from cdos.collection.batch import BatchContractError, BatchSource, CollectionBatch
 from cdos.connectors.authorization import QueryDenialReason, QueryGrantSet, authorize_query
 from cdos.connectors.capabilities import CapabilityRegistry, QueryOperation
 from cdos.connectors.results import (
@@ -80,20 +80,21 @@ class FixtureQueryWorker:
             return self._jobs.fail(worker, lease, JobErrorCode.RESULT_REJECTED)
         except Exception:
             return self._jobs.fail(worker, lease, JobErrorCode.EXECUTOR_FAILED)
-        batch: CollectionBatch | None = None
+        collection: BatchSource | None = None
         if (
             result.state in (QueryState.COMPLETE, QueryState.PARTIAL)
             and result.scope is not None
             and result.scope.operation is QueryOperation.SAMPLE
         ):
-            try:
-                batch = CollectionBatch.from_result(
+            try:  # fail early when the result cannot be represented as a batch at all
+                CollectionBatch.from_result(
                     result, tenant_id=lease.tenant_id, capability=self._adapter.capability
                 )
             except BatchContractError:
                 return self._jobs.fail(worker, lease, JobErrorCode.RESULT_REJECTED)
+            collection = BatchSource(result=result, capability=self._adapter.capability)
         return self._jobs.record_query_result(
-            worker, lease, QueryResultSummary.from_result(result), batch=batch
+            worker, lease, QueryResultSummary.from_result(result), collection=collection
         )
 
     def _execute(

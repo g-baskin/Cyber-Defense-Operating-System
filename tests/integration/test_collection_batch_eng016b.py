@@ -11,6 +11,7 @@ from __future__ import annotations
 import importlib.util
 import os
 import sys
+from datetime import timedelta
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -22,11 +23,20 @@ from psycopg.rows import dict_row
 from sqlalchemy import create_engine, insert, text
 from sqlalchemy.engine import Engine
 
-from cdos.collection.batch import CollectionBatch
+from cdos.adapters.fixture import FIXTURE_CAPABILITY
+from cdos.collection.batch import BatchSource
 from cdos.collection.consume import BatchRef, BatchRejected, load_batch
+from cdos.connectors.results import (
+    PartialReason,
+    QueryResult,
+    QueryScope,
+    QueryState,
+    SampleRow,
+    SourceTimes,
+)
 from cdos.evidence.models import seal_unredacted
 from cdos.evidence.service import EvidenceDenied
-from cdos.jobs.models import JobStatus
+from cdos.jobs.models import JobStatus, QueryResultSummary
 from cdos.jobs.service import JobDenied
 from cdos.persistence.database import tenant_transaction
 from cdos.persistence.schema import evidence_record
@@ -262,30 +272,104 @@ def test_batches_are_job_sealed_only_one_per_job_and_immutable(full: Any) -> Non
             )
 
 
-def test_job_service_refuses_a_batch_that_does_not_match_the_job_result(
-    engines: tuple[Engine, Engine], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """S07, S09: a forged batch is an audited denial; no evidence and no success are stored."""
+def _running_lease(world: Any, key: str) -> Any:
+    run = world.sources["A"][0]
+    world.jobs.submit(world.p("a.analyst"), world.submission(str(run.record.source_id), key))
+    lease = world.jobs.lease(world.p("a.worker"), worker_id=uuid4())
+    return world.jobs.start(world.p("a.worker"), lease)
+
+
+def _wide_result(lease: Any, **overrides: Any) -> QueryResult:
+    """100 granted rows of ~240 bytes: within the job budget, over the 16 KB batch cap."""
+    rows = tuple(
+        SampleRow(
+            values={
+                "time": f"2026-01-15T12:{i // 60:02d}:{i % 60:02d}.000Z",
+                "src_endpoint.ip": "192.0.2.10",
+                "observer.name": f"{i:03d}" + "z" * 227,
+            }
+        )
+        for i in range(100)
+    )
+    values: dict[str, Any] = {
+        "query_ref": "eng016b-wide",
+        "state": QueryState.COMPLETE,
+        "scope": QueryScope.from_spec(lease.parameters.query),
+        "rows": rows,
+        "matched_count": len(rows),
+        "retrieved_at": demo.REFERENCE_TIME,
+    }
+    return QueryResult(**(values | overrides))
+
+
+def _denied(world: Any, lease: Any, summary: Any, result: QueryResult) -> str:
+    with pytest.raises(JobDenied) as caught:
+        world.jobs.record_query_result(
+            world.p("a.worker"),
+            lease,
+            summary,
+            collection=BatchSource(result=result, capability=FIXTURE_CAPABILITY),
+        )
+    return str(caught.value.reason)
+
+
+def test_job_service_derives_and_binds_the_batch_itself(engines: tuple[Engine, Engine]) -> None:
+    """S07, S09 (CodeRabbit #49): substituted rows in a truncated batch, a wrong retrieval
+    time or a wrong source-time bound are audited denials with nothing stored; the honest
+    result (both source times absent) seals a truncated, partial batch of its own rows."""
     world = demo.VerticalSlice(*engines)
     world.require_fresh()
     world.onboard()
-    world.build_worker()
-    original = CollectionBatch.from_result
-
-    def forged(result: Any, *, tenant_id: UUID, capability: Any) -> CollectionBatch:
-        batch = original(result, tenant_id=tenant_id, capability=capability)
-        return batch.model_copy(update={"rows": batch.rows[1:]})
-
-    monkeypatch.setattr("cdos.adapters.worker.CollectionBatch.from_result", staticmethod(forged))
-    with pytest.raises(JobDenied) as caught:
-        world.collect()
-    assert caught.value.reason == "collection_batch_invalid"
-    batches = admin_rows(
-        "SELECT count(*) AS n FROM evidence_record WHERE kind = %s", "collection_batch"
+    lease = _running_lease(world, "eng016b-bind-01")
+    honest = _wide_result(lease)
+    summary = QueryResultSummary.from_result(honest)
+    replaced = honest.model_copy(
+        update={"rows": (SampleRow(values={"time": "2026-01-15T12:00:00.000Z"}), *honest.rows[1:])}
     )
-    assert batches[0]["n"] == 0
-    statuses = admin_rows("SELECT status FROM job_run")
-    assert all(row["status"] != "succeeded" for row in statuses)
+    assert _denied(world, lease, summary, replaced) == "collection_batch_invalid"
+    later = summary.model_copy(update={"retrieved_at": demo.REFERENCE_TIME + timedelta(seconds=1)})
+    assert _denied(world, lease, later, honest) == "collection_batch_invalid"
+    timed = honest.model_copy(
+        update={
+            "source_times": SourceTimes(
+                earliest_event_at=demo.START, latest_event_at=demo.START + timedelta(minutes=1)
+            )
+        }
+    )
+    shifted = QueryResultSummary.from_result(timed).model_copy(
+        update={"latest_event_at": demo.START + timedelta(minutes=2)}
+    )
+    assert _denied(world, lease, shifted, timed) == "collection_batch_invalid"
+    counts = admin_rows(
+        "SELECT (SELECT count(*) FROM evidence_record) AS evidence, "
+        "(SELECT count(*) FROM job_run WHERE status = 'succeeded') AS succeeded"
+    )
+    assert counts == [{"evidence": 0, "succeeded": 0}]
+    denials = admin_rows(
+        "SELECT count(*) AS n FROM audit_event WHERE reason = 'collection_batch_invalid'"
+    )
+    assert denials[0]["n"] == 3
+    job = world.jobs.record_query_result(
+        world.p("a.worker"),
+        lease,
+        summary,
+        collection=BatchSource(result=honest, capability=FIXTURE_CAPABILITY),
+    )
+    ref = BatchRef.from_job(job)
+    assert ref is not None
+    batch = load_batch(world.evidence, world.p("a.analyst"), ref)
+    assert batch.truncated and batch.state == "partial"
+    assert batch.partial_reasons == (PartialReason.BYTE_LIMIT,)
+    assert batch.rows == honest.rows[: len(batch.rows)] and len(batch.rows) < 100
+    assert batch.retrieved_at == summary.retrieved_at and batch.source_times is None
+    # Storage: a batch reference always carries its digest (CHECK, even with triggers off).
+    assert ADMIN_URL is not None
+    with psycopg.connect(ADMIN_URL, autocommit=True) as connection:
+        connection.execute("SET session_replication_role = replica")
+        with pytest.raises(psycopg.errors.CheckViolation):
+            connection.execute(
+                "UPDATE job_run SET batch_digest = NULL WHERE job_id = %s", (job.job_id,)
+            )
 
 
 def test_chain_replays_deterministically(engines: tuple[Engine, Engine]) -> None:

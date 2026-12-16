@@ -306,3 +306,23 @@ def test_identical_source_rows_stay_duplicates_after_bridging() -> None:
     accepted = [e for e in events if e.status == "accepted"]
     assert len(accepted) == 3
     assert len({event_digest(e) for e in accepted}) == 2
+
+
+def test_admission_measures_the_final_partial_envelope() -> None:
+    """CodeRabbit #49: a near-limit prefix yields the largest partial batch that fits."""
+    widths = [230] * 65 + [82] + [230] * 4
+    rows = [
+        {"time": f"2026-01-15T12:{i // 60:02d}:{i % 60:02d}.000Z", "observer.name": "y" * w}
+        for i, w in enumerate(widths)
+    ]
+    batch = batch_of(result(rows, max_rows=1000))
+    assert batch.state == "partial" and batch.truncated
+    assert batch.partial_reasons == (PartialReason.BYTE_LIMIT,)
+    assert len(canonical_json(batch.content())) <= MAX_CONTENT_BYTES
+    kept = len(batch.rows)
+    assert 0 < kept < len(rows)
+    assert [r.values for r in batch.rows] == rows[:kept]
+    one_more = batch.model_copy(
+        update={"rows": tuple(SampleRow(values=r) for r in rows[: kept + 1])}
+    )
+    assert len(canonical_json(one_more.content())) > MAX_CONTENT_BYTES

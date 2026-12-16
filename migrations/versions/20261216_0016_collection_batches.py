@@ -66,7 +66,8 @@ def upgrade() -> None:
         "ck_job_run_collection_batch",
         "job_run",
         "(batch_evidence_id IS NULL AND batch_digest IS NULL) OR "
-        "(batch_evidence_id IS NOT NULL AND batch_digest ~ '^[0-9a-f]{64}$' "
+        "(batch_evidence_id IS NOT NULL AND batch_digest IS NOT NULL "
+        "AND batch_digest ~ '^[0-9a-f]{64}$' "
         "AND status = 'succeeded' AND job_type = 'fixture_query')",
     )
     op.execute(
