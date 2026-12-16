@@ -469,6 +469,9 @@ def _stale(
         return AxisState.UNKNOWN, "observation_incomplete"
     limit = cadence.expected_interval + cadence.grace
     if last_seen is not None:
+        if not window.start <= last_seen < window.end:
+            # A skewed or future source clock outside the assessed window cannot prove freshness.
+            return AxisState.UNKNOWN, "last_seen_outside_window"
         if window.reference_time - last_seen > limit:
             return AxisState.YES, "last_seen_beyond_cadence"
         return AxisState.NO, "last_seen_within_cadence"

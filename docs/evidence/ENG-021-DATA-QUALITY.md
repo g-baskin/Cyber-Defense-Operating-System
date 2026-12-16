@@ -19,7 +19,8 @@
   - Per field per record: `present_valid`, `missing_required`, `missing_conditional_applicable`, `missing_conditional_not_applicable`, `absent_optional`, `explicit_null`, `empty`, `redacted`, `invalid_type`, `invalid_value`, `unmapped_value`, `unknown`.
   - Per record for time: event time `valid`, `invalid` or `ambiguous_tz`, plus the flags `late`, `receipt_before_event`, `receipt_delay_unknown`, `ingestion_delay_unknown` and `duplicate`.
   - Staleness belongs to a source over a window and stays in `TimeQuality.stale`, using the existing cadence rule.
-- **Health evaluator** (`eng021-health-2`).
+- **Health evaluator** (`eng021-health-2`; `eng021-health-3` from 2026-12-16 adds the
+  `last_seen_outside_window` freshness reason, see [S04d timing](S04D-TIMING.md)).
   - A conditional field missing where its rule decides it applies now counts as a defect, so adequate becomes `no`.
   - The output carries per-field class counts, event-time class counts and time-flag counts.
   - `HealthAssessment.owner` (`OwnerReference`) states unassigned explicitly and is ready for ENG-015.

@@ -187,7 +187,7 @@ def finding(
         "facts": {},
         "limitations": ("Synthetic metric test record.",),
         "provenance": FindingProvenance(
-            evaluator="eng021-health-2",
+            evaluator="eng021-health-3",
             profile_id=None,
             profile_revision=None,
             profile_digest=None,

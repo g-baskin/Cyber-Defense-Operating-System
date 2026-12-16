@@ -38,7 +38,7 @@ Status meanings: `tested-pass` = the stated scope has evidence (remaining subcas
 | ENG-011 — Source inventory | G2 | Tested-pass | [Inventory evidence](docs/evidence/ENG-011-SOURCE-INVENTORY.md) |
 | ENG-012 — Local fixture adapter | G2 | Tested-pass | [Adapter evidence](docs/evidence/ENG-012-FIXTURE-ADAPTER.md); runtime egress denial (S02b) verified in [container launch](docs/evidence/ENG-025B-CONTAINER-LAUNCH.md) |
 | ENG-013 — OCSF network mapping | G2 | Tested-pass | [Mapping evidence](docs/evidence/ENG-013-OCSF-NETWORK-MAPPING.md); mappings remain candidates pending review |
-| ENG-014 — Telemetry health evaluation | G2 | Tested-pass | [Health evidence](docs/evidence/ENG-014-TELEMETRY-HEALTH.md) |
+| ENG-014 — Telemetry health evaluation | G2 | Tested-pass | [Health evidence](docs/evidence/ENG-014-TELEMETRY-HEALTH.md), [S04d timing](docs/evidence/S04D-TIMING.md) |
 | ENG-015 — Findings and redacted report | G2 | Tested-pass | [Findings evidence](docs/evidence/ENG-015-FINDINGS-REPORT.md), [findings/health API](docs/evidence/ENG-023D-FINDINGS-HEALTH-API.md) |
 | ENG-016 — Network vertical-slice demo | G2 | Tested-pass | [Demo and adversarial suite](docs/evidence/ENG-016-DEMO-ADVERSARIAL.md), [DEMO](docs/DEMO.md), [collection-to-normalization hand-off](docs/evidence/ENG-016B-COLLECT-NORMALIZE.md) (ENG-016b) |
 | ENG-017 — Authentication and cloud audit families | G3 | Tested-pass | [Families evidence](docs/evidence/ENG-017-AUTH-CLOUD-FAMILIES.md); candidates only |
