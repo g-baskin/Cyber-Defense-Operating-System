@@ -2,8 +2,9 @@
 
 Authorization is identical to the underlying reads: each area is an audited read of the same
 resource type and operation as the data it summarizes (ATT&CK view: ``assessment``/read, as
-``/api/v1/coverage``; source health: ``source``/list, as ``/api/v1/sources``; remediation:
-``finding``/list; cases: ``case``/list). A role denied the data is denied the metric. The summary
+``/api/v1/coverage``; source health: ``evidence``/list, as ``/api/v1/health/sources``, with the
+same evidence-clearance withholding; remediation: ``finding``/list, as ``/api/v1/findings``;
+cases: ``case``/list). A role denied the data is denied the metric. The summary
 performs the four area reads in order and stops at the first denial. The tenant comes only from
 the verified principal; another tenant's inputs answer the same ``not_found`` as none.
 """
@@ -16,12 +17,13 @@ from fastapi import APIRouter, Depends
 
 from cdos.api.routes.common import ERROR_RESPONSES, RouteContext, missing, not_found
 from cdos.domain.identity import PrincipalContext
+from cdos.evidence.models import clearance_for
 from cdos.metrics import Area, AreaMetrics, MetricsInputs, MetricsSummary, compute_area, summarize
 from cdos.policy.engine import Operation
 
 AREA_POLICY: Final[dict[Area, tuple[str, Operation]]] = {
     Area.ATTACK_TELEMETRY: ("assessment", Operation.READ),
-    Area.SOURCE_HEALTH: ("source", Operation.LIST),
+    Area.SOURCE_HEALTH: ("evidence", Operation.LIST),
     Area.REMEDIATION: ("finding", Operation.LIST),
     Area.CASES: ("case", Operation.LIST),
 }
@@ -47,7 +49,7 @@ def build(ctx: RouteContext) -> APIRouter:
             inputs = store.inputs_for(tenant_id)
             if inputs is None or inputs.tenant_id != tenant_id:
                 raise missing()
-            return inputs, compute_area(area, inputs)
+            return inputs, compute_area(area, inputs, clearance=clearance_for(principal.roles))
 
         resource_type, operation = AREA_POLICY[area]
         return ctx.audited_read(
@@ -68,7 +70,11 @@ def build(ctx: RouteContext) -> APIRouter:
         if any(i is not inputs and i != inputs for i, _ in results):
             # The store changed between area reads; never assemble a mixed summary.
             raise not_found(principal.request_id)
-        return summarize(inputs, [metrics for _, metrics in results])
+        return summarize(
+            inputs,
+            clearance=clearance_for(principal.roles),
+            areas=[metrics for _, metrics in results],
+        )
 
     def _area_route(area: Area) -> Callable[..., AreaMetrics]:
         def get_area(

@@ -1,10 +1,11 @@
 """ENG-042 deterministic management metrics (pure; no I/O, no wall clock).
 
 Inputs are recorded records only: the sealed ENG-038 per-technique view, ENG-014/021 health
-assessments (identified by their evidence content digest), ENG-015 finding views (content-
-addressed findings plus their status events) and ENG-036 case states. Every metric names its
-window and the digests of the records it was computed from, so recomputing from the same
-records gives the same digest.
+assessments as sealed ``assessment_output`` evidence (verified with the same parser as
+``/api/v1/health/sources`` and filtered by the caller's evidence clearance), ENG-015 finding
+views (content-addressed findings plus their status events) and ENG-036 case states. Every
+metric names its window and the digests of the records it was computed from, so recomputing
+from the same records gives the same digest.
 
 Unknowns stay visible. A ratio has a denominator only when the population is known: a partial
 inventory, an unknown member state or an unassessed eligible source makes the denominator
@@ -32,10 +33,10 @@ from cdos.detection.coverage import (
     TelemetryState,
     TenantAttackAssurance,
 )
-from cdos.evidence.models import sha256_hex
+from cdos.evidence.models import Classification, SealedEvidence, sha256_hex
 from cdos.findings.models import FindingStatus, FindingView
-from cdos.health.evidence import assessment_digest
-from cdos.health.models import AxisName, AxisState, HealthAssessment
+from cdos.health.models import AxisName, AxisState
+from cdos.health.reader import SealedHealth, parse_sealed_health
 
 EVALUATOR_VERSION: Final = "eng042-metrics-1"
 MAX_WINDOW: Final = timedelta(days=366)
@@ -55,7 +56,6 @@ class _Frozen(BaseModel):
 
 class MetricsErrorCode(StrEnum):
     INPUT_CROSS_TENANT = "input_cross_tenant"
-    DUPLICATE_ASSESSMENT = "duplicate_assessment"
 
 
 class MetricsError(ValueError):
@@ -144,6 +144,8 @@ class AreaMetrics(_Frozen):
     durations: tuple[DurationStat, ...] = ()
     distributions: tuple[Distribution, ...] = ()
     input_digests: tuple[str, ...] = ()
+    withheld_above_clearance: int = Field(default=0, ge=0)
+    """Records not used because they are above the caller's evidence clearance."""
 
 
 class MetricsInputs(_Frozen):
@@ -157,7 +159,8 @@ class MetricsInputs(_Frozen):
     window: MetricWindow
     coverage: TenantAttackAssurance | None = None
     eligible_source_ids: frozenset[UUID] | None = None
-    health: tuple[HealthAssessment, ...] = ()
+    health: tuple[SealedEvidence, ...] = ()
+    """Sealed ENG-014/021 ``assessment_output`` evidence; verified when used."""
     findings: tuple[FindingView, ...] = ()
     cases: tuple[CaseState, ...] = ()
 
@@ -165,7 +168,7 @@ class MetricsInputs(_Frozen):
     def _one_tenant(self) -> Self:
         tenants = {
             *([self.coverage.tenant_id] if self.coverage else []),
-            *(a.tenant_id for a in self.health),
+            *(e.tenant_id for e in self.health),
             *(f.finding.tenant_id for f in self.findings),
             *(e.tenant_id for f in self.findings for e in f.events),
             *(c.case.tenant_id for c in self.cases),
@@ -263,7 +266,19 @@ def _area(area: Area, **parts: object) -> AreaMetrics:
 
 
 def finding_digest(view: FindingView) -> str:
-    return sha256_hex(view.model_dump(mode="json"))
+    """Finding content plus its status path; no actor or note, so it is clearance-independent."""
+    return sha256_hex(
+        {
+            "finding": view.finding.model_dump(mode="json"),
+            "events": [
+                e.model_dump(
+                    mode="json",
+                    include={"sequence", "from_status", "to_status", "reason", "recorded_at"},
+                )
+                for e in view.events
+            ],
+        }
+    )
 
 
 def case_digest(state: CaseState) -> str:
@@ -336,34 +351,54 @@ def attack_telemetry_metrics(inputs: MetricsInputs) -> AreaMetrics:
     return _area(Area.ATTACK_TELEMETRY, ratios=tuple(ratios), distributions=(states, mapping))
 
 
-def source_health_metrics(inputs: MetricsInputs) -> AreaMetrics:
-    """Per assessment window inside the metric window: observed and adequate eligible sources."""
+def source_health_metrics(
+    inputs: MetricsInputs, *, clearance: Classification | None
+) -> AreaMetrics:
+    """Per assessment window inside the metric window: observed and adequate eligible sources.
+
+    Records are verified as sealed health (a record that fails verification fails the whole
+    computation closed). Only records at or below ``clearance`` are used, exactly as the health
+    read withholds them; a withheld record leaves its source unknown and is counted.
+    """
     window = inputs.window
+    tenant = inputs.tenant_id
     inside = [
-        a for a in inputs.health if window.start <= a.window_start and a.window_end <= window.end
+        h
+        for h in (parse_sealed_health(record, tenant) for record in inputs.health)
+        if window.start <= h.assessment.window_start and h.assessment.window_end <= window.end
     ]
     if not inside:
         return _empty(Area.SOURCE_HEALTH, "no_health_assessment_in_window")
-    by_window: dict[tuple[datetime, datetime], dict[UUID, HealthAssessment]] = {}
-    for assessment in inside:
-        bucket = by_window.setdefault((assessment.window_start, assessment.window_end), {})
-        if assessment.source_id in bucket:
-            raise MetricsError(MetricsErrorCode.DUPLICATE_ASSESSMENT)
-        bucket[assessment.source_id] = assessment
+    by_window: dict[tuple[datetime, datetime], dict[UUID, SealedHealth]] = {}
+    for item in sorted(inside, key=lambda h: (h.evidence.sealed_at, h.evidence.evidence_id)):
+        key = (item.assessment.window_start, item.assessment.window_end)
+        # Latest seal per source and window wins, as in the health read.
+        by_window.setdefault(key, {})[item.assessment.source_id] = item
     eligible = inputs.eligible_source_ids
     ratios: list[Metric] = []
-    for (start, end), bucket in sorted(by_window.items()):
+    withheld_total = 0
+    for (start, end), latest in sorted(by_window.items()):
         point = MetricWindow(start=start, end=end)
+        bucket = {
+            source_id: h
+            for source_id, h in latest.items()
+            if clearance is not None and h.evidence.classification.rank <= clearance.rank
+        }
+        withheld = len(latest) - len(bucket)
+        withheld_total += withheld
         population = sorted(eligible) if eligible is not None else sorted(bucket)
-        digests = [assessment_digest(bucket[s]) for s in population if s in bucket]
+        digests = [bucket[s].evidence.content_digest for s in population if s in bucket]
         unassessed = sum(s not in bucket for s in population)
         for axis in (AxisName.OBSERVED, AxisName.ADEQUATE):
             states = Counter(
-                bucket[s].axis(axis).state if s in bucket else AxisState.UNKNOWN for s in population
+                bucket[s].assessment.axis(axis).state if s in bucket else AxisState.UNKNOWN
+                for s in population
             )
             unknown = states[AxisState.UNKNOWN]
             if eligible is None:
                 reason: str | None = "inventory_partial"
+            elif withheld:
+                reason = "withheld_above_clearance"
             elif unassessed:
                 reason = "eligible_source_not_assessed"
             elif unknown:
@@ -382,7 +417,8 @@ def source_health_metrics(inputs: MetricsInputs) -> AreaMetrics:
                     excluded=states[AxisState.NOT_APPLICABLE],
                 )
             )
-    return _area(Area.SOURCE_HEALTH, ratios=tuple(ratios))
+    area = _area(Area.SOURCE_HEALTH, ratios=tuple(ratios))
+    return area.model_copy(update={"withheld_above_clearance": withheld_total})
 
 
 def _status_as_of(view: FindingView, as_of: datetime) -> tuple[FindingStatus, datetime | None]:
@@ -521,25 +557,35 @@ def case_metrics(inputs: MetricsInputs) -> AreaMetrics:
     )
 
 
-_AREAS: Final = {
-    Area.ATTACK_TELEMETRY: attack_telemetry_metrics,
-    Area.SOURCE_HEALTH: source_health_metrics,
-    Area.REMEDIATION: remediation_metrics,
-    Area.CASES: case_metrics,
-}
-
-
-def compute_area(area: Area, inputs: MetricsInputs) -> AreaMetrics:
-    return _AREAS[area](inputs)
+def compute_area(
+    area: Area, inputs: MetricsInputs, *, clearance: Classification | None
+) -> AreaMetrics:
+    """``clearance`` is the caller's evidence clearance (``clearance_for(principal.roles)``)."""
+    if area is Area.SOURCE_HEALTH:
+        return source_health_metrics(inputs, clearance=clearance)
+    if area is Area.ATTACK_TELEMETRY:
+        return attack_telemetry_metrics(inputs)
+    if area is Area.REMEDIATION:
+        return remediation_metrics(inputs)
+    return case_metrics(inputs)
 
 
 def summary_digest(summary: MetricsSummary) -> str:
     return sha256_hex(summary.model_dump(mode="json", exclude={"digest"}))
 
 
-def summarize(inputs: MetricsInputs, areas: Sequence[AreaMetrics] | None = None) -> MetricsSummary:
+def summarize(
+    inputs: MetricsInputs,
+    *,
+    clearance: Classification | None,
+    areas: Sequence[AreaMetrics] | None = None,
+) -> MetricsSummary:
     """All areas in fixed order; ``areas`` lets a caller pass areas it computed under audit."""
-    computed = tuple(areas) if areas is not None else tuple(compute_area(a, inputs) for a in Area)
+    computed = (
+        tuple(areas)
+        if areas is not None
+        else tuple(compute_area(a, inputs, clearance=clearance) for a in Area)
+    )
     if [a.area for a in computed] != list(Area):
         raise ValueError("summary needs every area in order")
     summary = MetricsSummary(tenant_id=inputs.tenant_id, window=inputs.window, areas=computed)
