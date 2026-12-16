@@ -1,0 +1,35 @@
+{
+  "test_id": "V14",
+  "status": "blocked",
+  "requirement_ids": [
+    "UI-001"
+  ],
+  "threat_ids": [
+    "S01",
+    "S12"
+  ],
+  "engineering_task_ids": [
+    "ENG-023"
+  ],
+  "expected_outcome": "Two principals query/filter/paginate workspace views with the same values and limitations as the authorized API; accessible keyboard navigation and labels; no inaccessible evidence via URL or hidden client state; untrusted text inert.",
+  "actual_outcome": "Real-browser scope passes: headless Chrome driven by key events only over the built workspace. Database mode (real inventory, evidence, jobs and persisted audit on loopback PostgreSQL) 21/21; stub mode 19/19. Keyboard sign-in for two tenants, skip link, 23 named focus stops with visible focus, labelled controls in 10 views, keyboard paging, inert hostile text, cross-tenant evidence and job IDs by URL shown as not found and audited as denied, own evidence redacted, per-tenant source rows (2 and 1), reload signs out, same-origin requests only. Blocked: screen reader run (human tester); source health, coverage and findings views reserved.",
+  "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+  "artifact_digests": {
+    "evidence/v14/20261216/database/audit-summary.json": "sha256:528f1390e933718d81c3d07b23b583704a58e439888bee9f5b8c7625361885ff",
+    "evidence/v14/20261216/database/v14-keyboard-run.json": "sha256:a6e2a1f1c786cd94e3fff2b27edea0173417476f2cf261651e1ed0da2c244907",
+    "evidence/v14/20261216/stub/v14-keyboard-run.json": "sha256:676733c9dee741a2f11f076cc558ee78abd7dda59db05d492d717b24b807c0e5"
+  },
+  "fixture_revision": null,
+  "environment": "Local macOS, Google Chrome 159.0.8154.59 (headless), Node 22.17.0, PostgreSQL 16.16 loopback container, Python 3.13.9 (deviation from pinned 3.13.18); synthetic only; hosted CI does not run this check",
+  "executed_at": "2026-12-16T16:47:49Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Commit field is the base commit; the change is on feature/v14-browser-run.",
+    "Schema has no partial status; recorded as blocked with the passing scope above.",
+    "No assistive-technology run.",
+    "Headless Chrome only; contrast not tool-measured.",
+    "V14-eng023c-blocked remains listed until superseded once the manifest supersedes field is merged.",
+    "Independent review pending."
+  ],
+  "exception_id": null
+}
