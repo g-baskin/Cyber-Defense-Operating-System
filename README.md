@@ -1,13 +1,19 @@
 # Cyber Defense Operating System (CDOS)
 
+![CDOS — Cyber Defense Operating System](assets/branding/cdos-readme-banner.png)
+
+[Project icon and visual identity](assets/branding/README.md)
+
 **An open, vendor-neutral foundation for continuous cyber defense.**
 
 CDOS is a community-driven project to unify security telemetry, organizational context, defensive knowledge, detection engineering, and governed AI agents across heterogeneous security environments.
 
-> **Project status: Foundational design and controlled scaffold development.** A local,
-> synthetic-only backend scaffold now exercises deterministic policy and AI-assurance contracts.
-> It is not a production-ready release. Database isolation, container execution, connectors,
-> normalization, audit persistence, UI and model execution are not implemented or verified.
+> **Project status: P0.9 / G1 secure foundation, with ENG-005 tested.** The synthetic-only
+> backend has bounded, hosted-CI-tested persistence, tenant isolation, development identity,
+> protected read-only audit and model-disabled AI contracts. ENG-006 (connector/query contracts)
+> is next. G1 is incomplete, G2 is not authorized, and local Compose, durable jobs, evidence,
+> adapters, normalization, UI and live model execution are not supported releases.
+> See the [current roadmap](ROADMAP.md) and [coding-agent handoff](docs/CLI-HANDOFF.md).
 
 ## Regulated enterprise and government readiness
 
@@ -131,7 +137,8 @@ The first major capability is an expected-versus-observed telemetry assessment e
 - [P0.7 engineering backlog](docs/ENGINEERING-BACKLOG.md) and [validation plan](docs/VALIDATION-PLAN.md)
 - [P0.8 threat model](docs/THREAT-MODEL.md), [security policies](docs/SECURITY-POLICIES.md), and [AI governance baseline](docs/AI-GOVERNANCE.md)
 - [G0 implementation readiness](docs/G0-READINESS.md)
-- [Development roadmap](ROADMAP.md)
+- [Development roadmap and current engineering checkpoint](ROADMAP.md)
+- [CLI coding-agent handoff and development session workflow](docs/CLI-HANDOFF.md)
 
 ## Initial development focus
 

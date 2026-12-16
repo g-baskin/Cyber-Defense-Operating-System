@@ -87,8 +87,9 @@ The first implementation change must remain reviewable and cannot silently inclu
 5. ENG-006/007 bounded connector/job contracts without live sources.
 6. ENG-008 evidence contract.
 7. ENG-009 synthetic harness.
-8. ENG-029 AI inventory/evidence/model-disabled policy contracts.
-9. Run G1 applicable S/A tests; only then move to G2 fixture mapping and assessment.
+8. ENG-010 offline approved catalog and immutable profile/mapping metadata after ENG-001 review and other dependencies.
+9. Complete ENG-029 AI inventory/evidence/model-disabled policy contracts after ENG-008 and relevant AI preflight.
+10. Reconcile all G1 packages, executed applicable V/S/A tests, risks, local operation and security controls. Obtain independent review and an explicit G1/gate decision before beginning G2 fixture mapping and assessment. See the [roadmap checkpoint](../ROADMAP.md) for current package status and [CLI handoff](CLI-HANDOFF.md) for work intake.
 
 Each commit/PR identifies task IDs, requirement IDs, tests, threat/policy impacts, exact artifacts and limitations. If a required test cannot run, mark blocked/not_run, not pass. No UI, AI provider, live Splunk/PAN-OS or real telemetry in first tranche.
 

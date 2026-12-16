@@ -51,5 +51,9 @@ guarantee. License and notice review remains required before external binary dis
 - The local environment had no Docker daemon. The Dockerfile and Compose configuration are
   unexecuted and must not be described as tested. The pinned PostgreSQL service, migrations,
   separated roles and RLS tests executed in hosted CI only.
-- The current scaffold makes no external model or vendor connection and does not implement a
-  live connector, database schema or source write.
+- The current foundation implements the initial PostgreSQL tenant/resource schema, development
+  identity boundary and protected audit storage (see [database isolation evidence](evidence/ENG-003-DATABASE-ISOLATION.md),
+  [identity evidence](evidence/ENG-004-IDENTITY-AUTHORIZATION.md) and [audit evidence](evidence/ENG-005-PROTECTED-AUDIT.md)).
+  It makes no external model or vendor connection and does not implement a live connector or source
+  write. Durable jobs, evidence/export integration, local container execution and independent
+  acceptance remain outstanding. The [roadmap](../ROADMAP.md) records the latest scoped CI checkpoint.

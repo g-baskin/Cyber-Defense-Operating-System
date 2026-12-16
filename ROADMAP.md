@@ -1,6 +1,63 @@
 # CDOS Development Roadmap
 
-**Updated 2026-12-16 UTC | P0.5–P0.8 design baseline; G0 conditional go through ENG-005 protected read-only audit | No production-ready release.**
+**Updated 2026-12-16 UTC | P0.9 / G1 secure foundation | Next: ENG-006 | No production-ready release.**
+
+## Start here — coding agent handoff
+
+1. Read [AGENTS.md](AGENTS.md) and the [CLI handoff guide](docs/CLI-HANDOFF.md).
+2. Reconcile the latest commit, CI evidence and worktree with the engineering checkpoint below.
+3. Read the [engineering backlog](docs/ENGINEERING-BACKLOG.md) for dependencies and acceptance IDs. Follow the [G0 decision](docs/G0-READINESS.md) and the [validation plan](docs/VALIDATION-PLAN.md) before starting a new work package.
+4. The next bounded task is ENG-006 (typed connector/query contracts); confirm scope and readiness before implementing. Do not begin G2 or any live integration.
+
+This roadmap is the authoritative mutable package-status register. Update it at each engineering checkpoint; the backlog defines scope, dependencies and acceptance criteria. Gate decisions and executed evidence remain in their linked records and cannot be overridden by this status table.
+
+## Current engineering checkpoint
+
+- **Last verified documentation commit:** [`a4b92954a218e0df00767c1d24e9c6fcd84138c7`](https://github.com/g-baskin/Cyber-Defense-Operating-System/commit/a4b92954a218e0df00767c1d24e9c6fcd84138c7).
+- **Latest baseline CI:** [run 11](https://github.com/g-baskin/Cyber-Defense-Operating-System/actions/runs/49688984330), 62 tests passed (46 software / 16 PostgreSQL integration); lint, strict type checking, build, SBOM and dependency audit also passed. The result is historical and scoped to that commit, not evidence for future code.
+- **G0:** Conditional go through ENG-005 and the model-disabled subset of ENG-029.
+- **G1:** Incomplete; independent acceptance, complete jobs/evidence/catalog/harness and security verification are outstanding.
+- **G2:** Not authorized. G3–G5 remain future gates.
+- **Progress:** 32 packages; 4 tested-pass (bounded), 1 review, 1 in progress, 2 ready, 10 blocked, 14 planned. Tested-pass is not accepted or production readiness.
+
+Status meanings: `tested-pass` = the stated scope has evidence (remaining subcases stay open); `review` = a maintainer/reviewer decision is pending; `in progress` = partial implementation or active work; `ready` = next eligible for scoped intake and preflight, not blanket coding authorization; `blocked` = unresolved prerequisite/gate in the current tranche; `planned` = later work not yet scheduled for intake. `tested-fail` and `accepted` may be used only with recorded evidence/review.
+
+| Work package | Gate | Status | Evidence or next action |
+| --- | --- | --- | --- |
+| ENG-001 — Architecture and readiness review | G0 | Review | [G0 decision](docs/G0-READINESS.md); finalize remaining owners, ADRs, source permissions, preflight and risk review |
+| ENG-002 — Repository scaffold and secure SDLC | G1 | Tested-pass | [Scaffold](docs/evidence/G1-SCAFFOLD-VERIFICATION.md); complete local Compose, remaining scans and review |
+| ENG-003 — PostgreSQL isolation and persistence | G1 | Tested-pass | [Isolation evidence](docs/evidence/ENG-003-DATABASE-ISOLATION.md); local Compose and independent review remain |
+| ENG-004 — Development identity and authorization | G1 | Tested-pass | [Identity evidence](docs/evidence/ENG-004-IDENTITY-AUTHORIZATION.md); expanded object/resource checks and worker revocation remain |
+| ENG-005 — Protected audit | G1 | Tested-pass | [Audit evidence](docs/evidence/ENG-005-PROTECTED-AUDIT.md); bounded protected reads only; durable job/export and source-time audit integration remain |
+| ENG-006 — Connector/query contracts | G1 | Ready (next) | Scope and authorization preflight; typed capability, bounded filter, explicit result state; [handoff criteria](docs/CLI-HANDOFF.md#3-next-work-package-eng-006) |
+| ENG-007 — Durable jobs and transactional audit | G1 | Blocked | ENG-006 and reviewed job/audit integration |
+| ENG-008 — Evidence and records contracts | G1 | Blocked | ENG-007, scoped evidence and export guards |
+| ENG-009 — Synthetic two-tenant harness | G1 | Ready | Confirm readiness against ENG-002–004; prepare deterministic, original fixture records |
+| ENG-010 — Offline approved catalog | G1 | Blocked | ENG-001 review, source rights and approved immutable profile/mapping metadata |
+| ENG-011 — Source inventory | G2 | Blocked | G2 approval; ENG-006/010 |
+| ENG-012 — Local fixture adapter | G2 | Blocked | G2 approval; ENG-006/007/009/011 |
+| ENG-013 — OCSF network mapping | G2 | Blocked | G2 approval; ENG-001/010/012 and targeted schema validation |
+| ENG-014 — Telemetry health evaluation | G2 | Blocked | G2 approval; ENG-007/011–013 |
+| ENG-015 — Findings and redacted report | G2 | Blocked | G2 approval; ENG-008/014 |
+| ENG-016 — Network vertical-slice demo | G2 | Blocked | G2 approval; ENG-009/015 and adversarial verification |
+| ENG-017 — Authentication and cloud audit families | G3 | Planned | After G2 and ENG-010/013/016 |
+| ENG-018 — Synthetic input format onboarding | G3 | Planned | ENG-017 and prior fixture/catalog/adapter dependencies |
+| ENG-019 — Documentation version lifecycle | G3 | Planned | ENG-010/013/017 |
+| ENG-020 — ATT&CK and OCSF knowledge | G3 | Planned | Approved artifact rights; ENG-001/010/017/019 |
+| ENG-021 — Data quality and source ownership | G3 | Planned | ENG-014/017/018 |
+| ENG-022 — Detection applicability | G3 | Planned | ENG-020/021 |
+| ENG-023 — Telemetry workspace | G3 | Planned | Reviewed frontend stack and stable authorized API; ENG-004/015/018/021/022 |
+| ENG-024 — Retention/hold and export | G3 | Planned | ENG-008/015 |
+| ENG-025 — Local operation and recovery | G3 | Planned | ENG-007/016/024 |
+| ENG-026 — Release assurance | G3 | Planned | Full P1 scope, including AI work, and independent verification |
+| ENG-027 — First live read-only lab connector | G4 | Planned | G3 acceptance and separate authorized synthetic lab gate |
+| ENG-028 — Regulated production readiness | G5 | Planned | Separate scoped approval, operating evidence and independent assessment |
+| ENG-029 — AI inventory and control contracts | G1 | In progress | Model-disabled subset tested; complete after ENG-008 with scoped AI evidence and framework metadata review |
+| ENG-030 — Synthetic AI inventory/control fixture | G2 | Blocked | G2 approval; ENG-009/010/029 and G0-13 preflight |
+| ENG-031 — AI operation and agent telemetry | G3 | Planned | ENG-013/014/017/029/030 |
+| ENG-032 — AI assurance registry/workspace | G3 | Planned | ENG-019/023/030/031; AI validation and scoped framework mapping |
+
+Engineering counts measure packages, not elapsed time, product completeness, compliance or acceptance. Code changes require fresh scoped tests and corresponding evidence. See [CLI end-of-session checklist](docs/CLI-HANDOFF.md#session-end-and-handoff).
 
 ## P0 — Foundation
 
@@ -14,7 +71,7 @@
 | P0.6 | System architecture, stack, trust boundaries and architecture decisions | Draft completed, review pending | [Architecture and ADRs](docs/ARCHITECTURE.md): API-first modular monolith, OCSF 1.10.0 candidate pin, local synthetic fixture, PostgreSQL scoped evidence and jobs, deployment/responsibility boundaries, REG-01–REG-12 traceability. Approve decisions and verify exact artifacts before implementation. |
 | P0.7 | Engineering backlog and validation plan | Active implementation baseline, review pending | [Engineering backlog](docs/ENGINEERING-BACKLOG.md), [validation plan](docs/VALIDATION-PLAN.md); 32 dependency-ordered packages including AI assurance. Traceability and bounded executed evidence recorded; remaining tests stay unverified. |
 | P0.8 | Threat model, security policies and AI assurance | Draft completed, review pending | [Threat model](docs/THREAT-MODEL.md), [security policies](docs/SECURITY-POLICIES.md), [AI governance](docs/AI-GOVERNANCE.md): AI-001–020, AI-T01–15, framework and telemetry model. Operating verification and independent assessment remain incomplete. |
-| P0.9 | Implement first synthetic telemetry intelligence vertical slice | In progress: G1 through ENG-005 tested read-only boundary | Scaffold, PostgreSQL tenant isolation, development identity/authorization, protected audit, model-disabled AI contract, locks and SBOM; 62 tests passed in hosted CI run 10. Next: ENG-006 connector/query contracts. Durable jobs, evidence, actual exports, normalization and G2 remain open. [Scaffold verification](docs/evidence/G1-SCAFFOLD-VERIFICATION.md); [database verification](docs/evidence/ENG-003-DATABASE-ISOLATION.md); [identity verification](docs/evidence/ENG-004-IDENTITY-AUTHORIZATION.md); [audit verification](docs/evidence/ENG-005-PROTECTED-AUDIT.md). |
+| P0.9 | Implement first synthetic telemetry intelligence vertical slice | In progress: G1 through ENG-005 tested read-only boundary | Scaffold, PostgreSQL tenant isolation, development identity/authorization, protected audit, model-disabled AI contract, locks and SBOM; 62 tests passed in hosted CI run 11. Next: ENG-006 connector/query contracts. Durable jobs, evidence, actual exports, normalization and G2 remain open. [Scaffold verification](docs/evidence/G1-SCAFFOLD-VERIFICATION.md); [database verification](docs/evidence/ENG-003-DATABASE-ISOLATION.md); [identity verification](docs/evidence/ENG-004-IDENTITY-AUTHORIZATION.md); [audit verification](docs/evidence/ENG-005-PROTECTED-AUDIT.md). |
 
 ## Readiness gates
 
@@ -26,7 +83,7 @@
 - Catalog-first and sample-first source onboarding, bounded metadata discovery.
 - Expected/configured/accessible/observed/adequate/tested telemetry states, field completeness, time quality and evidence.
 - Initial source owner inventory, evidence-backed gaps and report export.
-- Self-hosted demo; no mandatory paid service; proposed Splunk read-only adapter and PAN-OS test profile.
+- Self-hosted demo; no mandatory paid service; approved vendor documentation profiles and synthetic fixture only. Live read-only adapters require G4.
 - AI system/use-case inventory, AI framework evidence and model-disabled agent control contracts; no provider/model invocation.
 - Validation and security gates in PRD and regulated assurance requirements: synthetic-only, read-only, authorization, provenance, audit, redaction and failure tests. No regulated production workload or production deployment claims.
 

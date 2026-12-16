@@ -1,5 +1,7 @@
 # CDOS development instructions
 
+Resume every coding session from the [current roadmap and checkpoint](ROADMAP.md) and [CLI handoff guide](docs/CLI-HANDOFF.md). Reconcile the gate decision, dependencies, worktree and executed evidence before implementation. Maintain the roadmap status table and the session-end evidence record after each bounded work package. A roadmap entry marked ready is eligible for intake, not automatic permission to expand scope.
+
 ## Scope and provenance
 
 - Build the Cyber Defense Operating System using independently authored CDOS requirements, tests, and architecture.
