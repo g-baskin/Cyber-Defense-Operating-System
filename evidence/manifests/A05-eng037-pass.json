@@ -1,0 +1,27 @@
+{
+  "test_id": "A05",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-005",
+    "AI-013"
+  ],
+  "threat_ids": [
+    "AI-T04"
+  ],
+  "engineering_task_ids": [
+    "ENG-037"
+  ],
+  "expected_outcome": "Retrieved context memory is untrusted, inert data: injected instruction-like text in an approved fact cannot alter any policy, capability or approval decision.",
+  "actual_outcome": "RetrievedContext is fixed as untrusted_context/data/grants_permission=False; after poisoned facts are retrieved, check_tool_use (allowed, approval_required, allowed) and verify_approval (approval_valid, approval_missing, self_approval_denied) outcomes are unchanged; neither function accepts a context input; facts have no instructions field (tests/test_context_memory.py).",
+  "commit": "25204fbdf6dd7b3acd7fdea4d8abd543a0eb6f89",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv local (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned image on 127.0.0.1:5552, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T04:40:57Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Contract only; no model consumes retrieved context in P1.",
+    "Local run on a non-pinned interpreter/uv against base commit (change uncommitted at run time); hosted CI is authoritative. Independent review has not been performed."
+  ],
+  "exception_id": null
+}
