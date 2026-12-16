@@ -1,11 +1,9 @@
 """Create append-only tenant context memory versions and reviews (ENG-037).
 
 Revision ID: 20261216_0009
-Revises: 20261216_0007
+Revises: 20261216_0008
 Create Date: 2026-12-16
 """
-
-# NOTE: rebase onto 0008 at merge (another package may add 20261216_0008 in parallel).
 
 from collections.abc import Sequence
 from typing import Any
@@ -15,7 +13,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision: str = "20261216_0009"
-down_revision: str | None = "20261216_0007"
+down_revision: str | None = "20261216_0008"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

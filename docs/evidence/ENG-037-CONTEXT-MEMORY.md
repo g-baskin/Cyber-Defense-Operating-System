@@ -30,7 +30,7 @@
 - A review guard trigger rejects self-review and digest mismatches.
 - A definer audit function is limited to context-fact and redacted records for the transaction's own tenant.
 
-It chains to `20261216_0007` and **must be rebased onto 0008 at merge** if that lands first. Upgrade, downgrade to 0007 and re-upgrade were executed on a fresh pinned container.
+It chains to `20261216_0008` (rebased after ENG-029 0008 merged). Upgrade, downgrade to 0008 and re-upgrade were executed on a fresh pinned container.
 
 ## Executed checks (local, 2026-12-16 UTC)
 
