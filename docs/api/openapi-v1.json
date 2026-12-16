@@ -1333,7 +1333,8 @@
           "evidence_reviewer",
           "runtime_worker",
           "catalog_reviewer",
-          "action_approver"
+          "action_approver",
+          "context_steward"
         ],
         "title": "Role",
         "type": "string"
