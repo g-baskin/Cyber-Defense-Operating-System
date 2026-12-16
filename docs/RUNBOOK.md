@@ -23,9 +23,28 @@ Scope: one developer machine running the **synthetic evaluation** build. This is
    ```
 4. Optional synthetic data: `uv run --frozen python scripts/demo_vertical_slice.py --output build/demo` (see [DEMO.md](DEMO.md)).
 5. API on the host, bound to 127.0.0.1:8080: `uv run --frozen python -m cdos`.
-   - Optional no-egress container: `docker compose --profile app up -d app`. It sits only on the `internal: true` network and publishes no port, so it is reachable only from other containers on that network.
+   - Optional no-egress container:
+     - build it with `docker build -t cdos-local:evaluation .`;
+     - set `CDOS_APP_RUNTIME_DATABASE_URL` and `CDOS_APP_AUDIT_DATABASE_URL` to the runtime and audit roles at host `postgres:5432`;
+     - run `docker compose --profile app up -d --no-build app`.
+
+     It sits only on the `internal: true` network and publishes no port. Its HEALTHCHECK turns healthy only when readiness is `ready`. Without the two URLs it stays `not_ready`.
 
 When several people share one machine, start a container with a unique name and a random loopback port (`-p 127.0.0.1::5432`, then `docker port`) instead of compose, and remove it by exact ID.
+
+## 1a. Containerized launch check (V15/S02b)
+
+`uv run --frozen python scripts/launch_check.py --output build/launch-check` runs the whole local launch under a unique compose project, with generated credentials held only in memory. It:
+- builds the image from the pinned bases and lockfiles;
+- starts PostgreSQL on a random loopback port, then provisions and migrates from the host (section 1);
+- starts the app and waits for readiness;
+- runs `scripts/egress_probe.py` inside the app container (public TCP and DNS must fail, internal PostgreSQL must work);
+- runs the ENG-016 demo inside a container of the image, with the repository mounted read-only and `scripts/container_db_forward.py` relaying loopback 5432 to the internal `postgres` service;
+- stops and starts everything, and checks that the data and readiness survive;
+- backs up, drops, restores and verifies the database;
+- tears down with `down -v`, removes the built image by exact ID, and checks that no container, volume or network with the project label remains.
+
+It writes `launch-check.json` (no credentials or URLs) and exits 0 only if every step passed. On failure it removes its own project and image. When Docker's default address pools are exhausted, it picks two free `/28` subnets in 10.254.0.0/16 through a generated override file. It needs Docker and network access for the build stage, and is not wired into CI.
 
 ## 2. Health, errors and metrics
 
@@ -106,5 +125,5 @@ The backup writes `cdos-<UTC>.dump` (`pg_dump --format=custom --create`, made in
 - Local synthetic evaluation only.
 - No measured RTO/RPO, no high availability, no scheduled or off-host backups, and no backup encryption.
 - Metrics have no authentication beyond the loopback check; do not expose the port.
-- Container egress denial relies on Docker's `internal` network and is declared and parse-tested, not proven by a runtime probe.
+- Container egress denial relies on Docker's `internal` network; it is probed at runtime by the launch check, on Docker Desktop only.
 - Not a supported deployment.
