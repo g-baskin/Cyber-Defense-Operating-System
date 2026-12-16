@@ -1,0 +1,25 @@
+{
+  "test_id": "S10a",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-10"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-019"
+  ],
+  "expected_outcome": "Rights status recorded per documentation source; unknown rights refused before any revision; lifecycle module has no network, file or process access (no crawler).",
+  "actual_outcome": "tests/test_doc_lifecycle.py: 25 passed over F08 fixtures (local).",
+  "commit": null,
+  "artifact_digests": {},
+  "fixture_revision": "F08-profile-revision-v1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database, synthetic only",
+  "executed_at": "2026-12-15T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Approvals exercised in memory only; shipped catalog unchanged.",
+    "Commit of record is the ENG-019 PR head."
+  ],
+  "exception_id": null
+}
