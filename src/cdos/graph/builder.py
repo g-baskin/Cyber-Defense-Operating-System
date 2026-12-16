@@ -126,15 +126,14 @@ def build_graph(
         )
         for entry in control_mapping.entries:
             for ref in entry.controls:
-                node = batch.node(
-                    Node.build(
-                        tenant_id,
-                        NodeType.CONTROL,
-                        ref.key,
-                        ref.key,
-                        provenance,
-                        review_status=control_mapping.review.status.value,
-                    )
+                # Built now, added to the batch only when a source or finding links to it.
+                node = Node.build(
+                    tenant_id,
+                    NodeType.CONTROL,
+                    ref.key,
+                    ref.key,
+                    provenance,
+                    review_status=control_mapping.review.status.value,
                 )
                 controls.setdefault(entry.evidence_type, []).append((node, provenance))
 
@@ -147,15 +146,13 @@ def build_graph(
                 case.use_case_id, case.version, case.revision, case.content_digest
             )
             for technique_id in case.techniques:
-                node = batch.node(
-                    Node.build(
-                        tenant_id,
-                        NodeType.TECHNIQUE,
-                        technique_id,
-                        technique_id,
-                        provenance,
-                        review_status=case.review.status.value,
-                    )
+                node = Node.build(
+                    tenant_id,
+                    NodeType.TECHNIQUE,
+                    technique_id,
+                    technique_id,
+                    provenance,
+                    review_status=case.review.status.value,
                 )
                 for requirement in case.data:
                     techniques.setdefault(requirement.event_family, []).append((node, provenance))
@@ -192,10 +189,19 @@ def build_graph(
         family = _family(catalog, record)
         for technique, technique_provenance in techniques.get(family, []) if family else []:
             batch.edge(
-                connect(EdgeType.RELEVANT_TO_TECHNIQUE, source, technique, technique_provenance)
+                connect(
+                    EdgeType.RELEVANT_TO_TECHNIQUE,
+                    source,
+                    batch.node(technique),
+                    technique_provenance,
+                )
             )
         for control, control_provenance in controls.get(SOURCE_EVIDENCE, []):
-            batch.edge(connect(EdgeType.RELATES_TO_CONTROL, source, control, control_provenance))
+            batch.edge(
+                connect(
+                    EdgeType.RELATES_TO_CONTROL, source, batch.node(control), control_provenance
+                )
+            )
 
     for finding in sorted(findings, key=lambda f: str(f.finding_id)):
         provenance = digest_provenance(finding.model_dump(mode="json"))
@@ -214,9 +220,16 @@ def build_graph(
         if target is not None:
             batch.edge(connect(EdgeType.CONCERNS, node, target, provenance))
         for control, control_provenance in controls.get(FINDING_EVIDENCE, []):
-            batch.edge(connect(EdgeType.RELATES_TO_CONTROL, node, control, control_provenance))
+            batch.edge(
+                connect(EdgeType.RELATES_TO_CONTROL, node, batch.node(control), control_provenance)
+            )
 
-    for source_id, event in observations:
+    # Sorted by source and event digest so the first-seen provenance does not depend on order.
+    ordered = sorted(
+        ((source_id, event) for source_id, event in observations if event.ocsf_event is not None),
+        key=lambda item: (str(item[0]), sha256_hex(item[1].ocsf_event)),
+    )
+    for source_id, event in ordered:
         observed_in = source_nodes.get(source_id)
         if observed_in is None or event.status != "accepted" or event.ocsf_event is None:
             continue  # quarantined events and unknown sources contribute nothing
