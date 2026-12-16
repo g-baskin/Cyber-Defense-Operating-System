@@ -1,0 +1,27 @@
+{
+  "test_id": "S08a",
+  "status": "blocked",
+  "requirement_ids": [
+    "REG-08"
+  ],
+  "threat_ids": [
+    "TM-15"
+  ],
+  "engineering_task_ids": [
+    "ENG-026"
+  ],
+  "expected_outcome": "Exact dependency/artifact lock, rights and digest review; SBOM for the build candidate; secrets/SAST/SCA/dependency/license/container/IaC scans as applicable.",
+  "actual_outcome": "Partial. Done and tested: deterministic CycloneDX 1.6 SBOM from uv.lock and web/package-lock.json (300 components, lock hashes, purls, licenses only as the locks record them) validated against the vendored official schema; CI assurance job checks the SBOM is current and runs pip-audit (in the lock) and npm audit. Not done: secret scanning, SAST, license compliance review, container image and IaC scans.",
+  "commit": "8e4e35b5eea2704b9e32f69ef057a1f8844522b0",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.13.15, Node 22.17.0; synthetic and repository inputs only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Python licenses are unknown in the SBOM because uv.lock does not record them.",
+    "Scan results are produced in CI only, not locally recorded here.",
+    "Independent review pending."
+  ],
+  "exception_id": null
+}

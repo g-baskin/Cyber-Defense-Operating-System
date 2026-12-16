@@ -18,8 +18,8 @@
 
 - 9 critical and 11 high P1 risks. All 20 remain **open**: none has complete
   pass evidence for its named tests, and none is independently reviewed.
-- Weakest areas: TM-15 (release supply chain; S08 has no evidence manifest and signing is
-  planned only), TM-13 (UI export/rendering; V14 blocked without a real-browser run), TM-20
+- Weakest areas: TM-15 (release supply chain; only S08b passes, S08a/S08c are blocked and signing
+  is planned only), TM-13 (UI export/rendering; V14 blocked without a real-browser run), TM-20
   (exposure as production; V15 local demo blocked) and TM-05 (fixture/parser input; V03 blocked).
 - Future risks TM-21 to TM-26 stay disabled with no residual rating (live adapters, AI tool use,
   source writes, hybrid workers, regulated records, shared SaaS). AI-T01 to AI-T15 are tracked in
@@ -43,7 +43,7 @@
 | TM-12 | High | Missing/partial/denied telemetry represented as confirmed absence or compliance/detection effectiveness | S07 partial, S11 partial, V07 pass evidence, V13 pass evidence | Telemetry/detection | Open |
 | TM-13 | High | Export includes disallowed fields/scope or display treats untrusted text as active behavior | S01 partial, S12 partial, V14 blocked | UI/evidence | Open |
 | TM-14 | High | Premature deletion under hold, over-retention, unapproved reconstruction claim or export | S05 partial | Records/privacy | Open |
-| TM-15 | Critical | Unreviewed dependency/artifact, compromised build or secret leak via untrusted PR leads to insecure distribution | S08 no evidence, S10 partial | Release/security | Open |
+| TM-15 | Critical | Unreviewed dependency/artifact, compromised build or secret leak via untrusted PR leads to insecure distribution | S08 partial (S08b pass; S08a/S08c blocked; S08d not run), S10 partial | Release/security | Open |
 | TM-16 | High | Job/database/storage outage or backup/restore failure causes data loss/incorrect replays | S09 partial | Operations | Open |
 | TM-17 | High | Public health/status/diagnostic output or support logs disclose security-sensitive operational context | S01 partial, S03 partial, S12 partial | API/operations | Open |
 | TM-18 | High | Clock/timezone error, incorrect cadence or source-delay classification corrupts chronology and gap severity | S04 partial, S07 partial, V08 pass evidence | Telemetry/evidence | Open |
@@ -59,7 +59,7 @@
 | Real-browser and assistive-technology run of the workspace | TM-13, V14 | UI/evidence |
 | Close blocked or partial sub-cases in S01-S12 listed in the traceability matrix | TM-01 to TM-19 | Per risk owner |
 | Python dependency license review (uv.lock records no licenses; SBOM marks them unknown) | TM-15, S10a | Release/security |
-| Evidence for V00 (design and dependency preflight) and A08 (AI framework mapping) | ENG-001, AI-002 | Maintainer |
+| Evidence for V00 (design and dependency preflight) and A08 (AI framework mapping); manifests for ENG-002, ENG-025, ENG-032, ENG-038, ENG-040, ENG-041, ENG-042 | ENG-001, AI-002 | Maintainer |
 | Assign named accountable owners and an independent reviewer; independent review of each package | Section 7 | Maintainer |
 
 ## Reassessment triggers

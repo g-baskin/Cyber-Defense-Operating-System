@@ -1,0 +1,28 @@
+{
+  "test_id": "S11a",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-11"
+  ],
+  "threat_ids": [
+    "TM-12",
+    "TM-19"
+  ],
+  "engineering_task_ids": [
+    "ENG-026"
+  ],
+  "expected_outcome": "Evidence is mapped to scoped requirements as pending/untested versus test result, with no automatic pass from mapping.",
+  "actual_outcome": "scripts/build_traceability.py maps backlog requirements and tasks to V/S/A tests and manifests: no manifest is no_evidence, blocked/not_run stay so, a pass beside a blocked manifest or with uncovered planned sub-cases is partial, fail dominates, and no output says verified. Tests cover each rule, gap detection, unknown test/task references, invalid statuses, determinism and the --check drift detection; CI fails when the committed matrix is stale.",
+  "commit": "8e4e35b5eea2704b9e32f69ef057a1f8844522b0",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.13.15, Node 22.17.0; synthetic and repository inputs only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Relies on manifest status fields; it does not re-execute the underlying tests.",
+    "Sub-case coverage is inferred from the validation plan's sub-case letters.",
+    "Independent review pending."
+  ],
+  "exception_id": null
+}

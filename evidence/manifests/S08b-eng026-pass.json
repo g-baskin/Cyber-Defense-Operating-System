@@ -1,0 +1,27 @@
+{
+  "test_id": "S08b",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-08"
+  ],
+  "threat_ids": [
+    "TM-15"
+  ],
+  "engineering_task_ids": [
+    "ENG-026"
+  ],
+  "expected_outcome": "CI uses least privilege for untrusted pull requests and gives no repository secrets or customer resources to untrusted builds.",
+  "actual_outcome": "Static workflow test (tests/test_release_assurance.py::test_assurance_ci_job_is_read_only_and_pinned): top-level permissions contents: read, no ': write' permission anywhere, every action pinned to a full commit SHA, no secrets references, triggers are pull_request/push (no pull_request_target); the new assurance job is read-only.",
+  "commit": "8e4e35b5eea2704b9e32f69ef057a1f8844522b0",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.13.15, Node 22.17.0; synthetic and repository inputs only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Static analysis of the workflow file only; GitHub repository settings (fork PR approval, branch protection, Actions policy) were not inspected.",
+    "Database credentials in the verify job are per-run generated values, not repository secrets.",
+    "Independent review pending."
+  ],
+  "exception_id": null
+}

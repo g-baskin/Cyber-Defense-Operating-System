@@ -5,7 +5,6 @@
     "g1_g3_tasks_without_manifest": [
       "ENG-002",
       "ENG-025",
-      "ENG-026",
       "ENG-032",
       "ENG-038",
       "ENG-040",
@@ -18,7 +17,6 @@
     "tests_not_in_validation_plan": [],
     "tests_without_evidence": [
       "A08",
-      "S08",
       "V00"
     ]
   },
@@ -296,6 +294,22 @@
       "sha256": "c154f3b110ff2ee49c9ae0eb3a708e36a49d179757c81791c4625d60dc769afe"
     },
     {
+      "path": "evidence/manifests/S08a-eng026-blocked.json",
+      "sha256": "264c66210431a2a4abbe4e994e9d6deddeabac6be14604aa8a99adfdfca26a47"
+    },
+    {
+      "path": "evidence/manifests/S08b-eng026-pass.json",
+      "sha256": "83d218339f43857ed9f128eb24949b9892a66fd22d03e39cf30a51011bd57c97"
+    },
+    {
+      "path": "evidence/manifests/S08c-eng026-blocked.json",
+      "sha256": "920d7082f291bb639525142d8fa2e6f3ff72ef4a4b95b381ee854ff4158a0f8a"
+    },
+    {
+      "path": "evidence/manifests/S08d-eng026-not-run.json",
+      "sha256": "e59d7d4693a200c98803d5b8a3b28fc384e142f57c6db751a0bb8b450e1c2882"
+    },
+    {
       "path": "evidence/manifests/S09-eng016-pass.json",
       "sha256": "fcc725606fd4112c5e5527fafc3d9549f03a09f79fc6b76bbd920a7c919ac09a"
     },
@@ -328,6 +342,10 @@
       "sha256": "f271ff14da2a99b70447647e80c16a47186844d152447545c8813e30d9cab492"
     },
     {
+      "path": "evidence/manifests/S10a-eng026-blocked.json",
+      "sha256": "389e9e211eea1444842acc14d01d6458a2c4551bf98744fb7ba5000fbe02ff61"
+    },
+    {
       "path": "evidence/manifests/S10a-eng039-pass.json",
       "sha256": "6d6956fd7dcf5b13d35f993a84b67d4809601ee55bd7e1d8a61af1a34b9e7284"
     },
@@ -346,6 +364,10 @@
     {
       "path": "evidence/manifests/S11a-eng014-pass.json",
       "sha256": "e9867f9da80d33a7933225ae2afe7363b0fc49ef222b6ceb8f45504a19f7a1a0"
+    },
+    {
+      "path": "evidence/manifests/S11a-eng026-pass.json",
+      "sha256": "cdc7ac743812e869aea772d0b690024d7223c63d8d22bb8f5b247ec50af897ef"
     },
     {
       "path": "evidence/manifests/S12-eng015-pass.json",
@@ -810,7 +832,7 @@
     },
     {
       "id": "REG-08",
-      "status": "no_evidence",
+      "status": "partial_pass_evidence",
       "tasks": [
         "ENG-001",
         "ENG-002",
@@ -1029,25 +1051,25 @@
   ],
   "status_rules": "pass_evidence = at least one pass manifest for the stated scope; not independent verification, acceptance or certification",
   "summary": {
-    "manifests": 138,
+    "manifests": 144,
     "manifests_by_status": {
-      "blocked": 24,
-      "not_run": 1,
-      "pass": 113
+      "blocked": 27,
+      "not_run": 2,
+      "pass": 115
     },
     "requirements": 33,
     "requirements_by_status": {
       "blocked": 4,
-      "no_evidence": 2,
-      "partial_pass_evidence": 16,
+      "no_evidence": 1,
+      "partial_pass_evidence": 17,
       "pass_evidence": 11
     },
     "tasks": 42,
     "tests": 40,
     "tests_by_status": {
       "blocked": 4,
-      "no_evidence": 3,
-      "partial_pass_evidence": 17,
+      "no_evidence": 2,
+      "partial_pass_evidence": 18,
       "pass_evidence": 16
     }
   },
@@ -1406,7 +1428,11 @@
     {
       "gate": "G3",
       "id": "ENG-026",
-      "manifest_counts": {},
+      "manifest_counts": {
+        "blocked": 3,
+        "not_run": 1,
+        "pass": 2
+      },
       "tests": [
         "S01",
         "S02",
@@ -2177,18 +2203,41 @@
     {
       "id": "S08",
       "in_validation_plan": true,
-      "manifests": [],
+      "manifests": [
+        {
+          "file": "evidence/manifests/S08a-eng026-blocked.json",
+          "status": "blocked",
+          "test_id": "S08a"
+        },
+        {
+          "file": "evidence/manifests/S08b-eng026-pass.json",
+          "status": "pass",
+          "test_id": "S08b"
+        },
+        {
+          "file": "evidence/manifests/S08c-eng026-blocked.json",
+          "status": "blocked",
+          "test_id": "S08c"
+        },
+        {
+          "file": "evidence/manifests/S08d-eng026-not-run.json",
+          "status": "not_run",
+          "test_id": "S08d"
+        }
+      ],
       "requirements": [
         "REG-08"
       ],
-      "status": "no_evidence",
+      "status": "partial_pass_evidence",
       "subcases": [
         "S08a",
         "S08b",
         "S08c",
         "S08d"
       ],
-      "subcases_with_pass": []
+      "subcases_with_pass": [
+        "S08b"
+      ]
     },
     {
       "id": "S09",
@@ -2256,6 +2305,11 @@
           "test_id": "S10a"
         },
         {
+          "file": "evidence/manifests/S10a-eng026-blocked.json",
+          "status": "blocked",
+          "test_id": "S10a"
+        },
+        {
           "file": "evidence/manifests/S10a-eng039-pass.json",
           "status": "pass",
           "test_id": "S10a"
@@ -2294,6 +2348,11 @@
         },
         {
           "file": "evidence/manifests/S11a-eng014-pass.json",
+          "status": "pass",
+          "test_id": "S11a"
+        },
+        {
+          "file": "evidence/manifests/S11a-eng026-pass.json",
           "status": "pass",
           "test_id": "S11a"
         }
