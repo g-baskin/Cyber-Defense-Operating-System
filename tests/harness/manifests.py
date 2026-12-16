@@ -223,7 +223,9 @@ class FixtureCatalog:
         fixtures: dict[str, LoadedFixture] = {}
         design_only: list[str] = []
         for path in sorted((root / "manifests").glob("*.json")):
-            raw = json.loads(read_bounded(path).decode("utf-8"))
+            # Validate containment and reject symlinks before any manifest byte is read.
+            manifest_path = safe_fixture_path(root, f"manifests/{path.name}")
+            raw = json.loads(read_bounded(manifest_path).decode("utf-8"))
             if not isinstance(raw, dict):
                 raise FixtureManifestError("manifest must be a JSON object")
             if "manifest_version" not in raw:

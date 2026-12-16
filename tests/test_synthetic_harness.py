@@ -351,3 +351,23 @@ def test_loader_rejects_symlink_and_oversize_artifacts(fixture_copy: Path) -> No
     _rewrite(fixture_copy, records_file="records/f01/big.json")
     with pytest.raises(FixtureManifestError):
         FixtureCatalog.load(fixture_copy)
+
+
+def test_loader_rejects_symlinked_manifest_outside_fixture_tree(
+    fixture_copy: Path, tmp_path: Path
+) -> None:
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    external = outside / "external-manifest.json"
+    external.write_bytes(_manifest_path(fixture_copy).read_bytes())
+    (fixture_copy / "manifests" / "zz-external.json").symlink_to(external)
+    with pytest.raises(FixtureManifestError):
+        FixtureCatalog.load(fixture_copy)
+
+
+def test_loader_rejects_symlinked_manifests_directory(fixture_copy: Path, tmp_path: Path) -> None:
+    outside = tmp_path / "outside-manifests"
+    shutil.move(fixture_copy / "manifests", outside)
+    (fixture_copy / "manifests").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(FixtureManifestError):
+        FixtureCatalog.load(fixture_copy)
