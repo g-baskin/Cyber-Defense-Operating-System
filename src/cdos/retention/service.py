@@ -529,9 +529,21 @@ class RetentionService:
                 ctx.connection.execute(
                     text("SELECT cdos_dispose_evidence(CAST(:e AS uuid))"), {"e": evidence_id}
                 )
+                # Each deletion is its own audited decision/outcome pair (one outcome per
+                # decision), correlated to the run through run_id.
+                item_decision = uuid4()
                 self._audit(
                     ctx,
-                    ctx.decision_id or uuid4(),
+                    item_decision,
+                    AuditPhase.DECISION,
+                    AuditResult.ALLOWED,
+                    "authorized",
+                    evidence_id,
+                    "evidence",
+                )
+                self._audit(
+                    ctx,
+                    item_decision,
                     AuditPhase.OUTCOME,
                     AuditResult.SUCCEEDED,
                     RR.EVIDENCE_DISPOSED.value,
