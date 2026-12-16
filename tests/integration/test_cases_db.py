@@ -7,6 +7,7 @@ audit, append-only, rollback), S06 (agents propose only), S12 (redaction). Synth
 from __future__ import annotations
 
 import os
+import threading
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -93,7 +94,7 @@ def engines() -> Iterator[tuple[Engine, Engine]]:
     assert RUNTIME_URL and AUDIT_URL and ADMIN_URL
     with psycopg.connect(ADMIN_URL, autocommit=True) as connection:
         connection.execute(TRUNCATE)
-    runtime = create_engine(RUNTIME_URL, hide_parameters=True, pool_size=2, max_overflow=0)
+    runtime = create_engine(RUNTIME_URL, hide_parameters=True, pool_size=8, max_overflow=0)
     audit = create_engine(AUDIT_URL, hide_parameters=True, pool_size=1, max_overflow=0)
     yield runtime, audit
     runtime.dispose()
@@ -188,10 +189,11 @@ class Env:
         tenant: str = "a",
         content: dict[str, Any] | None = None,
         kind: EvidenceKind = EvidenceKind.QUERY_RESULT_SUMMARY,
+        classification: Classification = Classification.INTERNAL,
     ) -> SealedEvidence:
         draft = EvidenceDraft(
             kind=kind,
-            classification=Classification.INTERNAL,
+            classification=classification,
             job_id=self.job(tenant),
             profile_version="network-traffic-1",
             mapping_version="none",
@@ -527,3 +529,76 @@ def test_audit_failure_rolls_back_the_change(env: Env) -> None:
     with tenant_transaction(env.runtime, TA) as connection:
         assert connection.scalar(text("SELECT count(*) FROM investigation_case")) == 0
         assert connection.scalar(text("SELECT count(*) FROM case_timeline_event")) == 0
+
+
+def test_citations_above_clearance_look_unavailable(env: Env) -> None:
+    admin, analyst = env.p("a.admin"), env.p("a.analyst")
+    secret = env.seal(content={"row_count": 1}, classification=Classification.CONFIDENTIAL)
+    zero = env.seal(
+        content={
+            "event_family": "network_traffic",
+            "axes": [{"name": "observed", "state": "no", "reason": "complete_zero_in_scope"}],
+        },
+        kind=EvidenceKind.ASSESSMENT_OUTPUT,
+        classification=Classification.CONFIDENTIAL,
+    )
+    case = env.cases.open_case(
+        admin, CaseDraft(title="Synthetic clearance case", severity=Severity.LOW)
+    )
+    cid = case.case_id
+    assert denied(lambda: env.cases.propose_verdict(analyst, cid, verdict(secret))) == (
+        "evidence_not_verified"
+    )
+    missing = EvidenceCitation(evidence_id=uuid4(), content_digest=secret.content_digest)
+    assert (
+        denied(
+            lambda: env.cases.propose_verdict(analyst, cid, verdict(secret, evidence=(missing,)))
+        )
+        == "evidence_not_verified"
+    )  # identical response to a nonexistent record
+
+    def zero_answer(key: str) -> Any:
+        return env.cases.answer_question(
+            env.p(key),
+            cid,
+            AnswerDraft(
+                question_id="q-net-outbound-volume",
+                question_version="1.0.0",
+                outcome=AnswerOutcome.NO_MATCHING_ACTIVITY_COMPLETE_ZERO,
+                evidence=(cite(zero),),
+            ),
+        )
+
+    # Not complete_zero_required: the confidential content is never inspected for an analyst.
+    assert denied(lambda: zero_answer("a.analyst")) == "evidence_not_verified"
+    assert env.cases.propose_verdict(admin, cid, verdict(secret)).author_kind.value == "human"
+    assert zero_answer("a.admin").outcome is AnswerOutcome.NO_MATCHING_ACTIVITY_COMPLETE_ZERO
+
+
+def test_concurrent_mutations_get_sequential_timeline(env: Env) -> None:
+    admin = env.p("a.admin")
+    flows = env.seal()
+    case = env.cases.open_case(admin, CaseDraft(title="Synthetic race case", severity=Severity.LOW))
+    cid = case.case_id
+    workers = 6
+    barrier = threading.Barrier(workers)
+    errors: list[BaseException] = []
+
+    def mutate(index: int) -> None:
+        try:
+            barrier.wait(timeout=30)
+            if index % 2:
+                env.cases.assign_owner(admin, cid, f"team-race-{index}")
+            else:
+                env.cases.propose_verdict(env.p("a.analyst"), cid, verdict(flows))
+        except BaseException as error:  # noqa: BLE001 - collected and asserted below
+            errors.append(error)
+
+    threads = [threading.Thread(target=mutate, args=(i,)) for i in range(workers)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=120)
+    assert not errors
+    timeline = env.cases.load_case(admin, cid).document["timeline"]
+    assert [event["sequence"] for event in timeline] == list(range(1, workers + 2))

@@ -251,6 +251,26 @@ def upgrade() -> None:
             "FOR EACH ROW EXECUTE FUNCTION cdos_case_append_only()"
         )
 
+    # Serialize case mutations: the runtime role has SELECT/INSERT only (no FOR UPDATE), so a
+    # narrow definer function row-locks one case of the transaction's own tenant. It returns
+    # false when the case does not exist there; it reads and changes nothing else.
+    op.execute(
+        """
+        CREATE FUNCTION cdos_lock_case(p_case_id uuid) RETURNS boolean
+        LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $fn$
+        BEGIN
+          PERFORM 1 FROM public.investigation_case
+           WHERE tenant_id = NULLIF(current_setting('cdos.tenant_id', true), '')::uuid
+             AND case_id = p_case_id
+           FOR UPDATE;
+          RETURN FOUND;
+        END
+        $fn$
+        """
+    )
+    op.execute("REVOKE ALL ON FUNCTION cdos_lock_case(uuid) FROM PUBLIC")
+    op.execute("GRANT EXECUTE ON FUNCTION cdos_lock_case(uuid) TO cdos_runtime")
+
     # Same-transaction case audit (mirrors ENG-034): one narrow definer function limited to case
     # (or redacted) records for the transaction's own tenant.
     op.execute(
@@ -301,6 +321,7 @@ def downgrade() -> None:
     # Evaluation-only reversal; audit rows written for cases are retained.
     op.execute(f"DROP FUNCTION {_AUDIT_SIGNATURE}")
     op.execute("DROP POLICY audit_event_case_append ON audit_event")
+    op.execute("DROP FUNCTION cdos_lock_case(uuid)")
     for table in reversed(_TABLES):
         op.drop_table(table)
     op.execute("DROP FUNCTION cdos_case_review_guard()")

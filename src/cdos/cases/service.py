@@ -4,6 +4,7 @@ Trust boundary: tenant scope comes only from the server-derived principal and is
 by forced RLS. Every operation authorizes through the policy engine, then writes its decision
 and outcome through ``cdos_append_case_audit`` on the same connection, so a failed audit insert
 rolls the change back; denials are committed with their audit row. Records are append-only.
+Mutations take a row lock on the case (``cdos_lock_case``) before reading state.
 Verdicts start ``proposed``; only a human principal other than the author can confirm or
 reject one, and agent identities can only propose. No model, tool or response action runs.
 """
@@ -93,6 +94,7 @@ _AUDIT_SQL = text(
     "CAST(:resource_id AS uuid), :purpose, :policy_version, :reason, "
     "CAST(:event_at AS timestamptz), :classification, :record_digest)"
 )
+_LOCK_SQL = text("SELECT cdos_lock_case(CAST(:case_id AS uuid))")
 EXPORT_LIMITATIONS = (
     "Synthetic case record; verdicts are human-reviewed determinations over cited evidence.",
     "A proposed verdict is not a conclusion until a human reviewer confirms it.",
@@ -263,7 +265,7 @@ class CaseService:
         content_digest: str | None = None,
     ) -> CaseLink:
         def body(ctx: _Ctx) -> CaseLink:
-            state = self._state(ctx, case_id)
+            state = self._state(ctx, case_id, lock=True)
             if any(lk.kind is kind and lk.target_id == target_id for lk in state.links):
                 self._deny(ctx, CR.LINK_EXISTS)
             digest: str | None = None
@@ -309,7 +311,7 @@ class CaseService:
         self, principal: PrincipalContext, case_id: UUID, to_status: CaseStatus
     ) -> TimelineEvent:
         def body(ctx: _Ctx) -> TimelineEvent:
-            state = self._state(ctx, case_id)
+            state = self._state(ctx, case_id, lock=True)
             if to_status not in TRANSITIONS[state.status]:
                 self._deny(ctx, CR.INVALID_TRANSITION)
             if to_status is CaseStatus.CLOSED and not any(
@@ -326,7 +328,7 @@ class CaseService:
         self, principal: PrincipalContext, case_id: UUID, owner_label: OwnerLabel
     ) -> TimelineEvent:
         def body(ctx: _Ctx) -> TimelineEvent:
-            state = self._state(ctx, case_id)
+            state = self._state(ctx, case_id, lock=True)
             return self._timeline(
                 ctx, case_id, TimelineKind.OWNER_ASSIGNED, None, owner_label, state=state
             )
@@ -341,7 +343,7 @@ class CaseService:
         verdict_id = uuid4()
 
         def body(ctx: _Ctx) -> Verdict:
-            state = self._state(ctx, case_id)
+            state = self._state(ctx, case_id, lock=True)
             kind, agent_ref = self._author(ctx, draft.agent)
             self._verify_evidence(ctx, draft.evidence)
             verdict = Verdict(
@@ -383,7 +385,7 @@ class CaseService:
         def body(ctx: _Ctx) -> VerdictReview:
             if Role.RUNTIME_WORKER in ctx.principal.roles:
                 self._deny(ctx, CR.HUMAN_REVIEWER_REQUIRED)
-            state = self._state(ctx, case_id)
+            state = self._state(ctx, case_id, lock=True)
             verdict = next((v for v in state.verdicts if v.verdict_id == verdict_id), None)
             if verdict is None:
                 self._deny(ctx, CR.VERDICT_NOT_FOUND)
@@ -412,7 +414,7 @@ class CaseService:
         self, principal: PrincipalContext, case_id: UUID, draft: AnswerDraft
     ) -> QuestionAnswer:
         def body(ctx: _Ctx) -> QuestionAnswer:
-            state = self._state(ctx, case_id)
+            state = self._state(ctx, case_id, lock=True)
             kind, _ = self._author(ctx, draft.agent)
             question = self._questions.get(draft.question_id, draft.question_version)
             if question is None:
@@ -565,6 +567,7 @@ class CaseService:
         """Same tenant (RLS), sealed, unmodified and matching the cited digest."""
         if not citations:
             return ()
+        clearance = clearance_for(ctx.principal.roles)
         rows = ctx.connection.execute(
             select(evidence_record).where(
                 evidence_record.c.evidence_id.in_([c.evidence_id for c in citations])
@@ -574,8 +577,12 @@ class CaseService:
         verified: list[SealedEvidence] = []
         for citation in citations:
             record = records.get(citation.evidence_id)
+            # Clearance first: an above-clearance record is indistinguishable from a missing one,
+            # and its content (including any complete-zero state) is never inspected.
             if (
                 record is None
+                or clearance is None
+                or record.classification.rank > clearance.rank
                 or record.content_digest != citation.content_digest
                 or not verify_integrity(record)
             ):
@@ -619,8 +626,12 @@ class CaseService:
         ctx.connection.execute(case_timeline_event.insert().values(**values))
         return event
 
-    def _state(self, ctx: _Ctx, case_id: UUID) -> CaseState:
+    def _state(self, ctx: _Ctx, case_id: UUID, *, lock: bool = False) -> CaseState:
+        """Load a case. Mutations pass ``lock`` to serialize on the case row first, so state
+        checks and timeline sequence allocation see every earlier committed change."""
         conn = ctx.connection
+        if lock and not conn.scalar(_LOCK_SQL, {"case_id": str(case_id)}):
+            self._deny(ctx, CR.CASE_NOT_FOUND)
         row = conn.execute(
             select(investigation_case).where(investigation_case.c.case_id == case_id)
         ).first()
