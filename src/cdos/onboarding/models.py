@@ -34,6 +34,8 @@ class OnboardingErrorCode(StrEnum):
     FIELD_NAME_TOO_LONG = "field_name_too_long"
     MALFORMED_RECORD = "malformed_record"
     UNSUPPORTED_STRUCTURE = "unsupported_structure"
+    INVALID_UNICODE_ESCAPE = "invalid_unicode_escape"  # unpaired surrogate from a JSON escape
+    PARSER_ERROR = "parser_error"  # unexpected internal fault, mapped instead of raised
 
 
 # Hard limits reject the whole sample even when another format matched (priority order).

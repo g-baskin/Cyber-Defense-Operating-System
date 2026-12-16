@@ -11,6 +11,7 @@ Traceability: ENG-018; V03 (sample-first subset, blocked as a whole), S02a, S07b
   - Status is `classified` (top at least 0.8 and at least 0.2 ahead), `unknown` (`insufficient_evidence` or `ambiguous`, alternatives listed) or `rejected` with a stable `OnboardingErrorCode`.
   - Caps: 2 MiB, 1,000 lines, 8,192 characters per line, 50 fields per record, 200 distinct fields, nesting depth 8 (checked before parsing), 128-character field names. UTF-8 decoding is strict.
   - Inert handling: formula prefixes (= + - @), markup, control and bidi characters, BOM and unsafe field names are flagged by kind, count and first line. Values are never evaluated or copied into results; unsafe names are replaced by a hash.
+  - JSON keys or strings with unpaired surrogates (from `\ud800`-style escapes) are refused as `invalid_unicode_escape`. RFC 5424 STRUCTURED-DATA is validated against the SD-ID, PARAM-NAME and quoted PARAM-VALUE grammar (escapes `\"`, `\\`, `\]`; `-` for nil). Any unexpected parser or internal fault becomes a `parser_error` rejection, so `classify_sample` does not raise.
   - `decide(...)` returns a typed `OnboardingDecision` (confirm, override or reject) with actor, reason and UTC time. Only human actors may decide, and overrides must target a format with conforming evidence.
 - `fixtures/samples/f09/`: 6 positive and 7 negative samples with `manifest.json` (SHA-256 and expected result). Oversized, bad-UTF-8, too-many-lines and line-too-long cases are generated in memory.
 - `tests/harness/scanner.py`: `csv`, `log` and `ndjson` were added to the file-name suffixes exempt from the domain check, so manifest file references are not read as host names.
@@ -23,8 +24,8 @@ Python 3.13.9 (`UV_PYTHON=3.13.9`, deviation from pinned 3.13.18), `uv sync --fr
 | --- | --- |
 | `uv run --frozen ruff check .` | pass |
 | `uv run --frozen mypy src` | pass (46 source files) |
-| `uv run --frozen pytest -q tests/test_format_onboarding.py` | 78 passed |
-| `uv run --frozen pytest -q` | 356 passed, 18 skipped (PostgreSQL integration URLs not configured) |
+| `uv run --frozen pytest -q tests/test_format_onboarding.py` | 102 passed |
+| `uv run --frozen pytest -q` | 380 passed, 18 skipped (PostgreSQL integration URLs not configured) |
 
 `ruff format --check .` reports three files outside this change (migration, provisioning script, integration test); they are untouched.
 

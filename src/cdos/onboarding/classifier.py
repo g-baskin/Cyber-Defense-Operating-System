@@ -57,8 +57,18 @@ def _limit_rank(candidate: FormatCandidate) -> tuple[int, int]:
 
 
 def classify_sample(sample: bytes) -> ClassificationResult:
-    """Classify an in-memory sample. Accepts bytes only; paths, text and streams are refused."""
+    """Classify an in-memory sample. Accepts bytes only; paths, text and streams are refused.
 
+    Never raises: any unexpected internal fault becomes a ``parser_error`` rejection.
+    """
+
+    try:
+        return _classify(sample)
+    except Exception:  # noqa: BLE001 - final fail-safe guard; no detail is echoed
+        return _result(ClassificationStatus.REJECTED, None, code=OnboardingErrorCode.PARSER_ERROR)
+
+
+def _classify(sample: bytes) -> ClassificationResult:
     try:
         decoded = decode_sample(sample)
     except SampleError as exc:
@@ -70,7 +80,8 @@ def classify_sample(sample: bytes) -> ClassificationResult:
             outcome = parser(decoded.lines)
             confidence = outcome.confidence()
             inventory = build_inventory(outcome.records) if confidence > 0 else None
-        except FormatLimitError as exc:
+        except Exception as exc:  # noqa: BLE001 - limits and unexpected faults both fail safely
+            limit = exc if isinstance(exc, FormatLimitError) else None
             candidates.append(
                 FormatCandidate(
                     format=fmt,
@@ -80,8 +91,8 @@ def classify_sample(sample: bytes) -> ClassificationResult:
                     conforming=0,
                     nonconforming=0,
                     sniffed_failures=0,
-                    error_code=exc.code,
-                    error_line=exc.line,
+                    error_code=limit.code if limit else OnboardingErrorCode.PARSER_ERROR,
+                    error_line=limit.line if limit else None,
                 )
             )
             continue

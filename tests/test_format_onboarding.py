@@ -386,3 +386,106 @@ def test_decision_negatives(name: str, kwargs: dict[str, Any], code: DecisionErr
     with pytest.raises(DecisionError) as raised:
         decide(classify(name), **arguments)
     assert raised.value.code is code
+
+
+# --- PR #13 review fixes: unpaired surrogates, internal faults, RFC 5424 SD grammar ------------
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b'{"\\ud800": 1}',
+        b'{"ok": "\\udfff"}',
+        b'{"nested": {"list": ["\\ud800x"]}}',
+    ],
+)
+def test_unpaired_surrogates_are_rejected_not_raised(data: bytes) -> None:
+    result = classify_sample(data)
+    assert result.status is ClassificationStatus.REJECTED
+    assert result.error_code is OnboardingErrorCode.INVALID_UNICODE_ESCAPE
+    result.model_dump_json()  # serialisable
+
+
+def test_unpaired_surrogates_in_ndjson_lines_are_not_conforming() -> None:
+    result = classify_sample(b'{"a": "\\ud800"}\n{"b": "\\udc00"}\n')
+    # Rejected; the whole-document JSON candidate reports malformed first (format order).
+    assert result.status is ClassificationStatus.REJECTED
+    ndjson = next(c for c in result.candidates if c.format is SampleFormat.NDJSON)
+    assert ndjson.conforming == 0
+    assert ndjson.error_code is OnboardingErrorCode.INVALID_UNICODE_ESCAPE
+
+
+def test_paired_surrogate_escape_is_accepted() -> None:
+    result = classify_sample(b'{"\\ud83d\\ude00": 1, "ok": "\\ud83d\\ude00"}')
+    assert result.proposed_format is SampleFormat.JSON_OBJECT
+    assert flags(result, SampleFormat.JSON_OBJECT) == {InertFlagKind.UNSAFE_FIELD_NAME: 1}
+
+
+def test_unexpected_parser_fault_maps_to_parser_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    from cdos.onboarding import classifier
+
+    def broken(_lines: tuple[str, ...]) -> Any:
+        raise RuntimeError("synthetic fault")
+
+    monkeypatch.setattr(classifier, "PARSERS", ((SampleFormat.CSV, broken),) + classifier.PARSERS)
+    result = classify_sample(sample("positive/proxy-key-value.log"))
+    assert result.status is ClassificationStatus.REJECTED
+    assert result.error_code is OnboardingErrorCode.PARSER_ERROR
+    assert "synthetic fault" not in result.model_dump_json()
+
+
+def test_final_guard_maps_any_internal_fault(monkeypatch: pytest.MonkeyPatch) -> None:
+    from cdos.onboarding import classifier
+
+    def broken(_sample: object) -> Any:
+        raise MemoryError
+
+    monkeypatch.setattr(classifier, "decode_sample", broken)
+    result = classify_sample(b"a=1 b=2")
+    assert result.status is ClassificationStatus.REJECTED
+    assert result.error_code is OnboardingErrorCode.PARSER_ERROR
+
+
+SD_PREFIX = "<134>1 2026-01-15T12:00:01Z fw01.example.com cdosfw 4021 TRAFFIC "
+
+
+@pytest.mark.parametrize(
+    "sd",
+    [
+        "[]",
+        "[id key=unquoted]",
+        '[id key="unterminated]',
+        '[id key="a]b"]',
+        '[id ="value"]',
+        '[i=d key="v"]',
+        '[id key="v"',
+        "[" + "x" * 33 + "]",
+        '[id key="v"]junk',
+        '[id  key="v"]',
+    ],
+)
+def test_invalid_structured_data_is_not_rfc5424(sd: str) -> None:
+    lines = [f"{SD_PREFIX}{sd} message text"] * 3
+    result = classify_sample("\n".join(lines).encode())
+    assert result.proposed_format is not SampleFormat.SYSLOG_RFC5424
+    candidate = next(c for c in result.candidates if c.format is SampleFormat.SYSLOG_RFC5424)
+    assert candidate.conforming == 0
+    assert candidate.error_code is OnboardingErrorCode.MALFORMED_RECORD
+
+
+@pytest.mark.parametrize(
+    "sd",
+    [
+        "-",
+        "[id]",
+        '[id key="v"]',
+        '[meta@32473 a="1" b="x y"][origin ip="192.0.2.1"]',
+        '[id key="esc \\" \\\\ \\] ok"]',
+        '[id key=""]',
+        '[id key="back\\slash literal"]',
+    ],
+)
+def test_valid_structured_data_is_rfc5424(sd: str) -> None:
+    lines = [f"{SD_PREFIX}{sd} message text"] * 3
+    result = classify_sample("\n".join(lines).encode())
+    assert result.proposed_format is SampleFormat.SYSLOG_RFC5424

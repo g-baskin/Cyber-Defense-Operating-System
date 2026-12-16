@@ -166,9 +166,23 @@ def _observe_json(record: _Record, path: str, value: object) -> None:
         record.add_text(path, str(value), typed=True)
 
 
+def _has_surrogate(value: object) -> bool:
+    """True when a key or string holds an unpaired surrogate (only reachable via JSON escapes)."""
+
+    if isinstance(value, str):
+        return any(0xD800 <= ord(char) <= 0xDFFF for char in value)
+    if isinstance(value, dict):
+        return any(_has_surrogate(key) or _has_surrogate(item) for key, item in value.items())
+    if isinstance(value, list):
+        return any(_has_surrogate(item) for item in value)
+    return False
+
+
 def _json_record(out: FormatOutcome, value: object, line: int) -> None:
     if value is _INVALID:
         out.sniff_failure(OnboardingErrorCode.MALFORMED_RECORD, line)
+    elif _has_surrogate(value):
+        out.sniff_failure(OnboardingErrorCode.INVALID_UNICODE_ESCAPE, line)
     elif not isinstance(value, dict):
         out.sniff_failure(OnboardingErrorCode.UNSUPPORTED_STRUCTURE, line)
     else:
@@ -270,26 +284,49 @@ def _nil(value: str) -> str | None:
     return None if value == "-" else value
 
 
+def _sd_name(text: str, index: int) -> int | None:
+    """SD-NAME: 1-32 PRINTUSASCII characters except '=', SP, ']' and '"'. Returns the end index."""
+
+    cursor = index
+    while cursor < len(text) and 33 <= ord(text[cursor]) <= 126 and text[cursor] not in '="]':
+        cursor += 1
+    return cursor if 1 <= cursor - index <= 32 else None
+
+
 def _structured_data(rest: str) -> tuple[int, str] | None:
-    """Count SD elements and return the remainder, honouring quoted, escaped values."""
+    """Validate RFC 5424 STRUCTURED-DATA and return (element count, remainder) or None.
+
+    SD-ELEMENT = "[" SD-ID *(SP PARAM-NAME "=" DQUOTE PARAM-VALUE DQUOTE) "]"; inside a
+    PARAM-VALUE, '"', '\\' and ']' must be escaped with a backslash. '-' is the nil value.
+    """
 
     if rest == "-" or rest.startswith("- "):
         return 0, rest[1:]
     index = count = 0
-    while index < len(rest) and rest[index] == "[":
-        cursor, quoted, escaped = index + 1, False, False
-        while cursor < len(rest):
-            char = rest[cursor]
-            if escaped:
-                escaped = False
-            elif char == "\\" and quoted:
-                escaped = True
-            elif char == '"':
-                quoted = not quoted
-            elif char == "]" and not quoted:
-                break
+    length = len(rest)
+    while index < length and rest[index] == "[":
+        cursor = _sd_name(rest, index + 1)  # SD-ID
+        if cursor is None:
+            return None
+        while cursor < length and rest[cursor] == " ":
+            name_end = _sd_name(rest, cursor + 1)  # PARAM-NAME
+            if name_end is None or rest[name_end : name_end + 2] != '="':
+                return None
+            cursor = name_end + 2
+            while True:
+                if cursor >= length:
+                    return None
+                char = rest[cursor]
+                if char == "\\" and cursor + 1 < length and rest[cursor + 1] in '"\\]':
+                    cursor += 2
+                    continue
+                if char == '"':
+                    break
+                if char == "]":
+                    return None  # unescaped ']' inside a PARAM-VALUE
+                cursor += 1
             cursor += 1
-        else:
+        if cursor >= length or rest[cursor] != "]":
             return None
         count += 1
         index = cursor + 1
