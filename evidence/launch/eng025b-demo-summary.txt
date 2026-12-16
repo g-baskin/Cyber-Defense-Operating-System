@@ -1,0 +1,15 @@
+CDOS ENG-016 vertical-slice demo (synthetic, local, no outbound network)
+window 2026-01-15T12:00:00+00:00 .. 2026-01-15T12:30:00+00:00
+catalog cdos-harness.network-traffic@r2 / cdos-harness.network-traffic.ocsf-network-activity@r3 (promoted in memory for the demo (not a reviewed approval))
+tenant A (00000000-0000-4000-8000-00000000000a)
+  edge-fw-01: job succeeded x1; result partial matched=None returned=11; normalized 5/8 accepted; observed=yes adequate=no
+  edge-fw-02: job failed x2, retry retry_limit_reached; result unavailable/throttled matched=None returned=0; normalized 0/0 accepted; observed=unknown adequate=unknown
+  findings: coverage_gap(medium), field_required_missing(medium), field_required_missing(medium), ownership_unassigned(low), source_observation_unknown(medium), time_quality_defect(medium)
+  report: confidential sealed, digest 81e64d6c58319787; export 1 report(s), same tenant True
+tenant B (00000000-0000-4000-8000-00000000000b)
+  edge-fw-01: job succeeded x1; result complete matched=12 returned=12; normalized 3/5 accepted; observed=yes adequate=no
+  findings: field_required_missing(medium), field_required_missing(medium)
+  report: confidential sealed, digest ad23e62be548b249; export 1 report(s), same tenant True
+cross-tenant export probes: a_reads_b_named_other_tenant=denied, a_reads_b_own_tenant_label=denied, b_reads_a_named_other_tenant=denied, b_reads_a_own_tenant_label=denied
+summary digest f993b37b28d6a5ec1e9fba620089441ff0d2592afb8a8d5ae2056b4b782f7c0d
+run evidence: (container path /out/run-evidence.json)

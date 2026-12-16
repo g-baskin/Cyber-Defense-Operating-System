@@ -1,0 +1,28 @@
+{
+  "test_id": "S02b",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-02"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-025"
+  ],
+  "expected_outcome": "Runtime denies network beyond required local service connections, verified at an actual network boundary; no public binding.",
+  "actual_outcome": "Inside the running app container: TCP to 1.1.1.1:443 and 8.8.8.8:53 failed, DNS for example.com and pypi.org failed, TCP to postgres:5432 connected and an authenticated SELECT as cdos_runtime succeeded. App had no published port; Postgres published on 127.0.0.1 only. Report: evidence/launch/eng025b-launch-check.json.",
+  "commit": "84786a3e1dcee531f92f1500c340266b36b83698",
+  "artifact_digests": {
+    "app_image": "sha256:088d824ec6d08ae959457d92080ccb5007051df4177c70f0a1a6e5717c08a8b6",
+    "backup_dump": "sha256:045ed030f9b6fbd4699ea5086fb3ba7c9bd335c7e43c266413e8ac4143ae2155"
+  },
+  "fixture_revision": "ENG-016 demo fixtures (F01 tenant A/B, harness catalog r2/r3 promoted in memory)",
+  "environment": "Local macOS, Docker Desktop (linux/amd64 engine); image python:3.13.18-slim-bookworm@sha256:f0fa218d\u2026, PostgreSQL 16.16 pinned digest; host tooling Python 3.13.9; synthetic only; full suite verified by CI on the pull request",
+  "executed_at": "2026-12-16T06:45:05Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Probed on Docker Desktop's Linux VM only; Linux hosts and other runtimes not verified.",
+    "Synthetic local evaluation only."
+  ],
+  "exception_id": null
+}

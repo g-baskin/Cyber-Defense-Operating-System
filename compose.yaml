@@ -13,7 +13,7 @@ services:
       POSTGRES_USER: cdos_bootstrap
       POSTGRES_PASSWORD: ${CDOS_POSTGRES_BOOTSTRAP_PASSWORD:?set a generated local bootstrap password}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${CDOS_POSTGRES_HOST_PORT:-5432}:5432"
     networks:
       - cdos-host
       - cdos-internal
@@ -31,7 +31,7 @@ services:
   app:
     profiles: ["app"]
     build: .
-    image: cdos-local:evaluation
+    image: ${CDOS_APP_IMAGE:-cdos-local:evaluation}
     user: "10001:10001"
     read_only: true
     tmpfs:
@@ -46,6 +46,10 @@ services:
       CDOS_SOURCE_WRITE_ENABLED: "false"
       CDOS_LIVE_CONNECTORS_ENABLED: "false"
       CDOS_EXTERNAL_NETWORK_ENABLED: "false"
+      # Internal-network URLs for the runtime and audit roles (host "postgres"); supplied by
+      # the operator's environment, never written here. Unset means the app stays not_ready.
+      CDOS_RUNTIME_DATABASE_URL: ${CDOS_APP_RUNTIME_DATABASE_URL:-}
+      CDOS_AUDIT_DATABASE_URL: ${CDOS_APP_AUDIT_DATABASE_URL:-}
     networks:
       - cdos-internal
     depends_on:
@@ -56,7 +60,7 @@ services:
         - CMD
         - python
         - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/live', timeout=2)"
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/ready', timeout=2)"
       interval: 10s
       timeout: 3s
       retries: 5
