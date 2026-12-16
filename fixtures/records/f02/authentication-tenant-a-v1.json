@@ -1,0 +1,111 @@
+[
+  {
+    "record_id": "a-f02-0001",
+    "event_time": "2026-01-15T12:01:00.000Z",
+    "received_time": "2026-01-15T12:01:00.400Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ava-k@tenant-a.example",
+      "domain": "tenant-a.example"
+    },
+    "protocol": "oidc",
+    "result": "success",
+    "mfa": {
+      "used": true,
+      "factor": "push"
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "session_id": "s-a-0001",
+    "app_ref": "payroll-portal",
+    "pipeline": {
+      "collector": "collector-01.tenant-a.example"
+    }
+  },
+  {
+    "record_id": "a-f02-0002",
+    "event_time": "2026-01-15T12:03:10.250Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ben-r@tenant-a.example"
+    },
+    "protocol": "saml",
+    "result": "failure",
+    "failure_reason": "bad_credentials",
+    "mfa": {
+      "used": false
+    },
+    "client": {
+      "ip": "198.51.100.7"
+    },
+    "app_ref": "payroll-portal"
+  },
+  {
+    "record_id": "a-f02-0003",
+    "event_time": "2026-01-15T12:05:00.000Z",
+    "received_time": "2026-01-15T12:05:02.000Z",
+    "event_kind": "logon",
+    "actor": {
+      "user_id": "admin-ops@tenant-a.example"
+    },
+    "target": {
+      "user_id": "cara-m@tenant-a.example",
+      "domain": "tenant-a.example"
+    },
+    "protocol": "kerberos",
+    "result": "success",
+    "mfa": {
+      "used": true,
+      "factor": "webauthn"
+    },
+    "client": {
+      "ip": "192.0.2.40"
+    },
+    "session_id": "s-a-0003",
+    "app_ref": "hr-console"
+  },
+  {
+    "record_id": "a-f02-0004",
+    "event_time": "2026-01-15T12:07:30.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "dev-p@tenant-a.example"
+    },
+    "protocol": "oauth2",
+    "result": "unknown",
+    "app_ref": "payroll-portal"
+  },
+  {
+    "record_id": "a-f02-0005",
+    "event_time": "2026-01-15T12:09:45.500Z",
+    "received_time": "2026-01-15T12:09:45.900Z",
+    "event_kind": "step_up",
+    "target": {
+      "user_id": "ava-k@tenant-a.example"
+    },
+    "protocol": "oidc",
+    "result": "success",
+    "mfa": {
+      "used": true,
+      "factor": "totp"
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "session_id": "s-a-0001",
+    "app_ref": "finance-ledger"
+  },
+  {
+    "record_id": "a-f02-0006",
+    "event_time": "2026-01-15 12:11:00",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ava-k@tenant-a.example"
+    },
+    "protocol": "oidc",
+    "result": "success",
+    "session_id": "s-a-0006",
+    "app_ref": "payroll-portal"
+  }
+]

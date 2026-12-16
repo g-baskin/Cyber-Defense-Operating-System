@@ -1,0 +1,80 @@
+[
+  {
+    "record_id": "b-f02-0001",
+    "event_time": "2026-01-15T12:02:00.000Z",
+    "received_time": "2026-01-15T12:02:00.250Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "eli-s@tenant-b.test"
+    },
+    "protocol": "oidc",
+    "result": "success",
+    "client": {
+      "ip": "203.0.113.10"
+    },
+    "session_id": "s-b-0001",
+    "app_ref": "claims-portal"
+  },
+  {
+    "record_id": "b-f02-0002",
+    "event_time": "2026-01-15T12:04:00.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "fay-t@tenant-b.test"
+    },
+    "protocol": "kerberos",
+    "result": "failure",
+    "failure_reason": "account_locked",
+    "mfa": {
+      "used": false
+    },
+    "client": {
+      "ip": "203.0.113.11"
+    },
+    "app_ref": "claims-portal"
+  },
+  {
+    "record_id": "b-f02-0003",
+    "event_time": "2026-01-15T12:06:00.000Z",
+    "received_time": "2026-01-15T12:06:01.000Z",
+    "event_kind": "logon",
+    "actor": {
+      "user_id": "helpdesk-2@tenant-b.test"
+    },
+    "target": {
+      "user_id": "gus-w@tenant-b.test"
+    },
+    "protocol": "saml",
+    "result": "success",
+    "mfa": {
+      "used": true,
+      "factor": "push"
+    },
+    "client": {
+      "ip": "2001:db8::25"
+    },
+    "session_id": "s-b-0003",
+    "app_ref": "claims-portal"
+  },
+  {
+    "record_id": "b-f02-0004",
+    "event_time": "2026-01-15T12:08:00.000Z",
+    "event_kind": "logoff",
+    "target": {
+      "user_id": "eli-s@tenant-b.test"
+    },
+    "protocol": "oidc",
+    "result": "success",
+    "session_id": "s-b-0001",
+    "app_ref": "claims-portal"
+  },
+  {
+    "record_id": "b-f02-0005",
+    "event_time": "2026-01-15T12:10:00.000Z",
+    "event_kind": "logon",
+    "protocol": "oidc",
+    "result": "failure",
+    "failure_reason": "unknown_account",
+    "app_ref": "claims-portal"
+  }
+]

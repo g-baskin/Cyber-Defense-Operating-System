@@ -1,0 +1,32 @@
+{
+  "fixture_id": "F03-cloud-audit-v1",
+  "status": "design_candidate_records_in_tenant_manifests",
+  "event_family": "cloud_audit",
+  "format": "json",
+  "window": {
+    "start": "2026-01-15T12:00:00Z",
+    "end": "2026-01-15T12:15:00Z"
+  },
+  "reserved_networks_only": true,
+  "semantic_requirements": [
+    "principal, assumed role/session, service, operation, resource and region context",
+    "event, receipt and ingestion time separate",
+    "explicit unknown for absent or ambiguous context"
+  ],
+  "negative_cases": [
+    "invalid caller address",
+    "timezone conflict",
+    "missing required principal"
+  ],
+  "test_ids": [
+    "V01",
+    "V05",
+    "V06",
+    "V08",
+    "S07"
+  ],
+  "engineering_task_ids": [
+    "ENG-017"
+  ],
+  "contains_real_data": false
+}

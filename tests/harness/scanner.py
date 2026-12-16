@@ -64,6 +64,26 @@ def _allowed_domain(name: str) -> bool:
     return labels[-1] in RESERVED_TLDS or ".".join(labels[-2:]) in RESERVED_DOMAINS
 
 
+def catalog_tokens() -> frozenset[str]:
+    """Exact identifiers declared in the packaged CDOS catalog (ENG-017).
+
+    Profile IDs, mapping IDs and native field paths are dotted names such as ``mfa.factor`` that
+    are not host names. They are read from the digest-verified catalog, never typed by hand, and
+    only an exact match is exempt; every other dotted token is still checked.
+    """
+
+    from cdos.catalog import MappingVersion, ProfileVersion, load_approved_catalog
+
+    tokens: set[str] = set()
+    for record in load_approved_catalog()[1].records():
+        if isinstance(record, ProfileVersion):
+            tokens.add(record.profile_id)
+            tokens.update(field.path for field in record.fields)
+        elif isinstance(record, MappingVersion):
+            tokens.add(record.mapping_id)
+    return frozenset(tokens)
+
+
 def scan_text(
     text: str, path: str = "<text>", *, ignored_tokens: frozenset[str] = frozenset()
 ) -> list[Finding]:

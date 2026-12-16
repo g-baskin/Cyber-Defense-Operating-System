@@ -28,7 +28,7 @@ from harness import (
     build_identity_harness,
 )
 from harness.network_oracle import summarize
-from harness.scanner import scan_text, scan_tree
+from harness.scanner import catalog_tokens, scan_text, scan_tree
 from pydantic import ValidationError
 
 from cdos.audit.service import AuditService
@@ -38,6 +38,15 @@ from cdos.identity.development import IdentityError, IdentityErrorCode
 HARNESS_SOURCE = Path(__file__).parent / "harness"
 F01_A = "F01-network-traffic-tenant-a-v1"
 F01_B = "F01-network-traffic-tenant-b-v1"
+ENG017_FIXTURES = [
+    "F02-authentication-tenant-a-v1",
+    "F02-authentication-tenant-b-v1",
+    "F03-cloud-audit-tenant-a-v1",
+    "F03-cloud-audit-tenant-b-v1",
+    "F04-authentication-annotated-tenant-a-v1",
+    "F04-cloud-audit-annotated-tenant-a-v1",
+]
+ALL_FIXTURES = sorted([F01_A, F01_B, *ENG017_FIXTURES])
 
 
 # --- determinism -----------------------------------------------------------------------------
@@ -153,11 +162,17 @@ def test_forged_credential_and_duplicate_factory_are_rejected(
 def test_catalog_loads_both_tenants_and_keeps_design_manifests_separate(
     fixture_catalog: FixtureCatalog,
 ) -> None:
-    assert sorted(fixture_catalog.fixtures) == [F01_A, F01_B]
-    assert sorted(fixture_catalog.design_only) == ["F01-network-traffic-v1", "F14-ai-operation-v1"]
-    assert [f.manifest.fixture_id for f in fixture_catalog.for_tenant(TENANT_A.tenant_ref)] == [
-        F01_A
+    assert sorted(fixture_catalog.fixtures) == ALL_FIXTURES
+    assert sorted(fixture_catalog.design_only) == [
+        "F01-network-traffic-v1",
+        "F02-authentication-v1",
+        "F03-cloud-audit-v1",
+        "F04-annotated-fields-v1",
+        "F14-ai-operation-v1",
     ]
+    assert [
+        f.manifest.fixture_id for f in fixture_catalog.for_tenant(TENANT_A.tenant_ref, "F01")
+    ] == [F01_A]
     assert [
         f.manifest.fixture_id for f in fixture_catalog.for_tenant(TENANT_B.tenant_ref, "F01")
     ] == [F01_B]
@@ -220,7 +235,10 @@ def test_authorized_records_enforce_tenant_scope(synthetic_harness: SyntheticHar
 def test_record_windows_and_timestamps_are_fixed(fixture_catalog: FixtureCatalog) -> None:
     for fixture in fixture_catalog.fixtures.values():
         for record in fixture.records:
-            assert str(record["record_id"]).startswith(fixture.manifest.tenant_slug[-1] + "-f01-")
+            prefix = (
+                f"{fixture.manifest.tenant_slug[-1]}-{fixture.manifest.fixture_family.lower()}-"
+            )
+            assert str(record["record_id"]).startswith(prefix)
 
 
 # --- scanner ---------------------------------------------------------------------------------
@@ -231,7 +249,8 @@ def test_fixture_tree_has_no_real_addresses_domains_or_secrets(
 ) -> None:
     # Only the exact harness principal keys (for example "a.admin") are exempt from the
     # host-name check; every other dotted token must use a reserved domain.
-    findings, scanned = scan_tree(FIXTURES_ROOT, ignored_tokens=frozenset(identity_harness.specs))
+    ignored = frozenset(identity_harness.specs) | catalog_tokens()
+    findings, scanned = scan_tree(FIXTURES_ROOT, ignored_tokens=ignored)
     assert scanned >= 9
     assert findings == []
 
@@ -289,7 +308,7 @@ def _rewrite(root: Path, **changes: object) -> None:
 
 
 def test_copied_fixture_tree_loads(fixture_copy: Path) -> None:
-    assert sorted(FixtureCatalog.load(fixture_copy).fixtures) == [F01_A, F01_B]
+    assert sorted(FixtureCatalog.load(fixture_copy).fixtures) == ALL_FIXTURES
 
 
 @pytest.mark.parametrize(
@@ -371,3 +390,19 @@ def test_loader_rejects_symlinked_manifests_directory(fixture_copy: Path, tmp_pa
     (fixture_copy / "manifests").symlink_to(outside, target_is_directory=True)
     with pytest.raises(FixtureManifestError):
         FixtureCatalog.load(fixture_copy)
+
+
+def test_catalog_exemption_is_exact_and_real_domains_stay_flagged() -> None:
+    tokens = catalog_tokens()
+    assert {"mfa.factor", "synthetic-idp.authentication", "target.user_id"} <= tokens
+    assert (
+        scan_text("path mfa.factor profile synthetic-idp.authentication", ignored_tokens=tokens)
+        == []
+    )
+    for sample in (
+        "host mail.corp-bank.com",
+        "relay mfa.factor.com",
+        "idp login.identity-vendor.net",
+    ):
+        findings = scan_text(sample, ignored_tokens=tokens)
+        assert "non_reserved_domain" in {finding.kind for finding in findings}, sample

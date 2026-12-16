@@ -14,7 +14,7 @@ from typing import Any
 from cdos.catalog.models import DataType, MappingVersion, ProfileVersion, Transform
 from cdos.schema.ocsf import OCSF_VERSION, load_ocsf_schema
 
-SUPPORTED_CLASSES = frozenset({"network_activity"})
+SUPPORTED_CLASSES = frozenset({"api_activity", "authentication", "network_activity"})
 RESERVED_TARGETS = frozenset({"class_uid", "category_uid", "type_uid", "metadata.version"})
 """Set by the engine from the pinned class, never by a mapping."""
 

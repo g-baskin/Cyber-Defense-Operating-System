@@ -191,8 +191,12 @@ def test_unknown_mapping_revision_and_unsupported_edition_are_refused() -> None:
     ("change", "code"),
     [
         (
-            {"target_schema": {"class_ref": "authentication"}},
+            {"target_schema": {"class_ref": "process_activity"}},
             MappingSpecErrorCode.SCHEMA_PIN_MISMATCH,
+        ),
+        (
+            {"target_schema": {"class_ref": "authentication"}},
+            MappingSpecErrorCode.UNKNOWN_TARGET,
         ),
         ({"target_schema": {"version": "1.9.0"}}, MappingSpecErrorCode.SCHEMA_PIN_MISMATCH),
         (

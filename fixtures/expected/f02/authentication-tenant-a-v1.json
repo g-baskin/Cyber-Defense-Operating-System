@@ -1,0 +1,315 @@
+{
+  "fixture_id": "F02-authentication-tenant-a-v1",
+  "oracle_version": "eng017-hand-authored-v1",
+  "tenant_id": "00000000-0000-4000-8000-00000000000a",
+  "mapping_id": "synthetic-idp.authentication.ocsf-authentication",
+  "mapping_revision": 1,
+  "product_version": "2.0",
+  "edition": "standard",
+  "record_count": 6,
+  "status_counts": {
+    "accepted": 5,
+    "quarantined": 1
+  },
+  "records": [
+    {
+      "record_id": "a-f02-0001",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 1,
+        "type_uid": 300201,
+        "user": {
+          "uid": "ava-k@tenant-a.example",
+          "domain": "tenant-a.example"
+        },
+        "status_id": 1,
+        "auth_protocol_id": 4,
+        "is_mfa": true,
+        "src_endpoint": {
+          "ip": "192.0.2.21"
+        },
+        "session": {
+          "uid": "s-a-0001"
+        },
+        "service": {
+          "name": "payroll-portal"
+        },
+        "metadata": {
+          "original_event_uid": "a-f02-0001"
+        }
+      },
+      "absent_ocsf": [
+        [
+          "actor"
+        ],
+        [
+          "status_detail"
+        ]
+      ],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "ava-k@tenant-a.example",
+        "service": "payroll-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "success",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:01:00.000Z",
+        "receipt_delay_ms": 400,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "actor.user_id": "missing_conditional",
+        "failure_reason": "missing_conditional",
+        "mfa.factor": "not_projected"
+      },
+      "unmapped": [
+        [
+          "mfa.factor",
+          "declared_unmapped"
+        ],
+        [
+          "pipeline.collector",
+          "declared_unmapped"
+        ]
+      ]
+    },
+    {
+      "record_id": "a-f02-0002",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 1,
+        "user": {
+          "uid": "ben-r@tenant-a.example"
+        },
+        "status_id": 2,
+        "status_detail": "bad_credentials",
+        "auth_protocol_id": 5,
+        "is_mfa": false,
+        "src_endpoint": {
+          "ip": "198.51.100.7"
+        }
+      },
+      "absent_ocsf": [
+        [
+          "actor"
+        ],
+        [
+          "session"
+        ]
+      ],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "ben-r@tenant-a.example",
+        "service": "payroll-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "failure",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:03:10.250Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "session_id": "missing_conditional",
+        "mfa.factor": "missing_conditional",
+        "received_time": "absent_optional"
+      },
+      "unmapped": []
+    },
+    {
+      "record_id": "a-f02-0003",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 1,
+        "actor": {
+          "user": {
+            "uid": "admin-ops@tenant-a.example"
+          }
+        },
+        "user": {
+          "uid": "cara-m@tenant-a.example"
+        },
+        "status_id": 1,
+        "auth_protocol_id": 2,
+        "session": {
+          "uid": "s-a-0003"
+        },
+        "service": {
+          "name": "hr-console"
+        }
+      },
+      "absent_ocsf": [
+        [
+          "status_detail"
+        ]
+      ],
+      "subjects": {
+        "actor_user": "admin-ops@tenant-a.example",
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "cara-m@tenant-a.example",
+        "service": "hr-console",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "success",
+        "unknown": []
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:05:00.000Z",
+        "receipt_delay_ms": 2000,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "actor.user_id": "mapped",
+        "target.user_id": "mapped"
+      },
+      "unmapped": [
+        [
+          "mfa.factor",
+          "declared_unmapped"
+        ]
+      ]
+    },
+    {
+      "record_id": "a-f02-0004",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 1,
+        "user": {
+          "uid": "dev-p@tenant-a.example"
+        },
+        "status_id": 0,
+        "auth_protocol_id": 6
+      },
+      "absent_ocsf": [
+        [
+          "actor"
+        ],
+        [
+          "status_detail"
+        ],
+        [
+          "session"
+        ],
+        [
+          "is_mfa"
+        ],
+        [
+          "src_endpoint"
+        ]
+      ],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "dev-p@tenant-a.example",
+        "service": "payroll-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "unknown",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:07:30.000Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "failure_reason": "missing_conditional",
+        "session_id": "missing_conditional",
+        "mfa.used": "absent_optional",
+        "client.ip": "absent_optional"
+      },
+      "unmapped": []
+    },
+    {
+      "record_id": "a-f02-0005",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 99,
+        "type_uid": 300299,
+        "user": {
+          "uid": "ava-k@tenant-a.example"
+        },
+        "status_id": 1,
+        "is_mfa": true,
+        "service": {
+          "name": "finance-ledger"
+        }
+      },
+      "absent_ocsf": [
+        [
+          "actor"
+        ]
+      ],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "ava-k@tenant-a.example",
+        "service": "finance-ledger",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "success",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:09:45.500Z",
+        "receipt_delay_ms": 400,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {},
+      "unmapped": [
+        [
+          "mfa.factor",
+          "declared_unmapped"
+        ]
+      ]
+    },
+    {
+      "record_id": "a-f02-0006",
+      "status": "quarantined",
+      "quarantine": [
+        [
+          "invalid_timestamp",
+          "event_time"
+        ]
+      ],
+      "field_outcomes": {
+        "event_time": "invalid_value"
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "manifest_format": "cdos.catalog.manifest/v1",
-  "catalog_release": "2026.12.15-1",
-  "released_on": "2026-12-15",
+  "catalog_release": "2026.12.16-1",
+  "released_on": "2026-12-16",
   "contains_tenant_data": false,
   "license": "Apache-2.0",
   "entries": [
@@ -32,6 +32,34 @@
       "revision": 1,
       "path": "mappings/cdos-harness.network-traffic.ocsf-network-activity/r1.json",
       "sha256": "35f5d8ab94b919df72c2ca4a37bdf52015e75cc4d9f1a72d97b4ffb49c2dda73"
+    },
+    {
+      "kind": "profile",
+      "record_id": "synthetic-idp.authentication",
+      "revision": 1,
+      "path": "profiles/synthetic-idp.authentication/r1.json",
+      "sha256": "9b3a6c8dd687924adf2ee3329efc2ed2d512e07c7ed1220f4906f5abb0aefa1d"
+    },
+    {
+      "kind": "mapping",
+      "record_id": "synthetic-idp.authentication.ocsf-authentication",
+      "revision": 1,
+      "path": "mappings/synthetic-idp.authentication.ocsf-authentication/r1.json",
+      "sha256": "83c61fa0a62ae1cf782ac577ac49d095cd642c0734c8a92c26908aa3418b9cce"
+    },
+    {
+      "kind": "profile",
+      "record_id": "synthetic-cloud.audit",
+      "revision": 1,
+      "path": "profiles/synthetic-cloud.audit/r1.json",
+      "sha256": "76b1c2da422f6cab671f6a5a45ea580492389bad7c5d39e8f800fee443eae8de"
+    },
+    {
+      "kind": "mapping",
+      "record_id": "synthetic-cloud.audit.ocsf-api-activity",
+      "revision": 1,
+      "path": "mappings/synthetic-cloud.audit.ocsf-api-activity/r1.json",
+      "sha256": "ac063c30152833a8d2e97942bd2301ebf1fcd60e1014c0c5c0f2d018b5e9b869"
     }
   ]
 }

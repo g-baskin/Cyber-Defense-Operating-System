@@ -1,0 +1,28 @@
+{
+  "test_id": "V06",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-006"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-017"
+  ],
+  "commit": "cde3c48bf18ef7e53d5c1b3d41d9cf22b2bf12cc",
+  "artifact_digests": {
+    "src/cdos/catalog/approved/catalog-manifest.json": "9be5a7339182b6cdbc30c0c6047465354897647e01baf60a903cd859d03bcf19"
+  },
+  "fixture_revision": "F02/F03 tenant-a-v1 and tenant-b-v1; F04 authentication/cloud-audit annotated tenant-a-v1; catalog candidates r1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Candidates only; approval exercised in memory in tests.",
+    "Independent review remains outstanding.",
+    "Commit is the base commit; the change itself is in the ENG-017 pull request.",
+    "Local run on Python 3.13.9; hosted CI is authoritative."
+  ],
+  "exception_id": null,
+  "expected_outcome": "Valid records validate against pinned OCSF 1.10.0 authentication and api_activity; invalid records quarantined with stable reasons; unmapped values retained.",
+  "actual_outcome": "45 records: 29 accepted fully mapped, 16 quarantined as expected. Full run: 533 passed, 52 skipped (PostgreSQL integration not configured)."
+}
