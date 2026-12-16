@@ -1,0 +1,27 @@
+{
+  "test_id": "S06a",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-06"
+  ],
+  "threat_ids": [
+    "TM-08",
+    "TM-22"
+  ],
+  "engineering_task_ids": [
+    "ENG-006"
+  ],
+  "expected_outcome": "No source-write operation is expressible and arbitrary commands/queries are unsupported in the connector contract.",
+  "actual_outcome": "Capabilities are typed read_only=True (False rejected); operations are limited to metadata/sample/aggregate; unknown operations and free-form query/command keys return stable error codes without echoing input; authorization uses the deterministic policy engine, no model.",
+  "commit": "154676bdf28478f0c3f3c7c4dac102e273f5dc65",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned digest on 127.0.0.1:5541, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T02:58:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Bounded to the ENG-006 contract; S06d connector/worker recheck is pending ENG-007/012.",
+    "Local run on a non-pinned interpreter/uv; hosted CI with Python 3.13.18 and uv 0.13.15 is the authoritative run. Independent review remains required."
+  ],
+  "exception_id": null
+}
