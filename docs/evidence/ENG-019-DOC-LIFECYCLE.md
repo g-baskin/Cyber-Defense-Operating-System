@@ -30,13 +30,15 @@ bytes are passed in by the caller.
 - `stale_status(catalog, manifest, today)` reports these reasons: `no_approved_revision`,
   `source_newer` (the approved revision does not cite the manifest version and the manifest is
   newer), `snapshot_digest_changed` and `review_overdue`.
-- `mapping_impact` runs `verify_mapping` for the latest revision of every mapping chain pinned
-  to the profile, re-pinned to the candidate. For each mapping it reports `compatible` or
+- `mapping_impact` runs `verify_mapping`, re-pinned to the candidate, on the approved revision
+  in use of every mapping chain pinned to the profile. A newer pending candidate revision is
+  checked and reported separately (`role`), so it cannot hide breakage of the approved one. For each mapping it reports `compatible` or
   `breaks`, the error code, the affected native fields, the mapping author to notify (a report
   entry, not a sent message) and whether the old pin becomes replay-only once the candidate is
   approved.
 - `replay_catalog(catalog, mapping_id, revision, mapping_digest, profile_digest)` rebuilds the
-  catalog prefix an earlier assessment used, after checking the recorded digests. The ENG-013
+  catalog prefix an earlier assessment used, after checking the recorded digests. It includes the
+  profile revisions pinned by earlier mapping revisions, rejected candidates included. The ENG-013
   engine reproduces the original output from it. In the current catalog, the old mapping stays
   refused for new use.
 - `CatalogErrorCode` gains `snapshot_invalid` and `no_change`. The catalog models, the approved
@@ -57,7 +59,7 @@ There are 6 source manifests and 4 snapshots for the fictional Synthetic Firewal
 
 ## Executed checks (local macOS, Python 3.13.9, synthetic only)
 
-- `tests/test_doc_lifecycle.py`: 25 passed.
+- `tests/test_doc_lifecycle.py`: 27 passed.
 - Full `pytest`: 708 passed and 71 skipped. The skips are PostgreSQL integration tests, which
   are not configured locally. `ruff check .` and `mypy src` (76 files) are clean, and
   `ruff format --check` passes on the changed Python files.

@@ -28,6 +28,7 @@ from cdos.catalog import (
     RightsStatus,
     load_approved_catalog,
     promote,
+    reject,
     seal,
 )
 from cdos.catalog.changes import (
@@ -44,6 +45,7 @@ from cdos.catalog.changes import (
     rollback,
     stale_status,
 )
+from cdos.catalog.models import Review
 from cdos.normalize import normalize_record
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -209,6 +211,7 @@ def test_f08a_mapping_impact_reports_breaks_and_affected_fields() -> None:
     )
     (impact,) = result.impact.mappings
     assert impact.mapping_id == MAPPING_ID and impact.mapping_revision == 3
+    assert impact.role == "approved"
     assert impact.outcome == "breaks" and impact.error_code == "transform_incompatible"
     assert impact.affected_fields == ("bytes_to_dst", "session_ref", "src_port")
     assert impact.notify == "cdos:eng-013-builder" and impact.replay_only_after_approval
@@ -358,6 +361,81 @@ def test_f08e_rollback_appends_reviewed_revision_and_replays_original_versions()
     with pytest.raises(CatalogError) as bad:
         replay_catalog(catalog, MAPPING_ID, 3, "0" * 64)
     assert bad.value.code is CatalogErrorCode.DIGEST_MISMATCH
+
+
+def test_pending_mapping_revision_does_not_mask_breakage_of_the_approved_one() -> None:
+    catalog = baseline()
+    approved = catalog.get("mapping", MAPPING_ID, 3)
+    assert isinstance(approved, MappingVersion)
+    kept = tuple(
+        m for m in approved.field_mappings if m.native_path not in {"bytes_to_dst", "session_ref"}
+    )
+    pending = seal(
+        approved.model_copy(
+            update={
+                "revision": 4,
+                "supersedes": 3,
+                "field_mappings": kept,
+                "unmapped_native_paths": tuple(
+                    sorted((*approved.unmapped_native_paths, "bytes_to_dst"))
+                ),
+                "review": Review(status=ReviewStatus.CANDIDATE, author="cdos:eng-019-mapper"),
+            }
+        )
+    )
+    catalog = catalog.with_record(pending)
+    result = import_change_candidate(
+        catalog, manifest("docs-1-2"), snapshot_bytes("docs-1-2"), IMPORTER
+    )
+    by_role = {m.role: m for m in result.impact.mappings}
+    assert set(by_role) == {"approved", "pending"}
+    assert by_role["approved"].mapping_revision == 3
+    assert by_role["approved"].outcome == "breaks"
+    assert by_role["approved"].error_code == "transform_incompatible"
+    assert by_role["pending"].mapping_revision == 4
+    assert by_role["pending"].outcome == "compatible"
+    assert by_role["pending"].notify == "cdos:eng-019-mapper"
+    assert result.impact.breaking == (by_role["approved"],)
+
+
+def test_replay_includes_profiles_pinned_by_earlier_rejected_mapping_revisions() -> None:
+    catalog = baseline()  # profile r2 approved; mapping r3 approved on profile r2
+    change = import_change_candidate(
+        catalog, manifest("docs-1-1"), snapshot_bytes("docs-1-1"), IMPORTER
+    )
+    catalog = change.catalog  # profile r3 candidate
+    approved = catalog.get("mapping", MAPPING_ID, 3)
+    assert isinstance(approved, MappingVersion)
+    newer = seal(
+        approved.model_copy(
+            update={
+                "revision": 4,
+                "supersedes": 3,
+                "profile_revision": 3,
+                "review": Review(status=ReviewStatus.CANDIDATE, author="cdos:eng-019-mapper"),
+            }
+        )
+    )
+    catalog = catalog.with_record(newer).with_record(reject(newer, REVIEWER, DAY))
+    older = seal(
+        approved.model_copy(
+            update={
+                "revision": 6,
+                "supersedes": 5,
+                "profile_revision": 2,
+                "review": Review(status=ReviewStatus.CANDIDATE, author="cdos:eng-019-mapper"),
+            }
+        )
+    )
+    final = promote(older, REVIEWER, DAY)
+    catalog = catalog.with_record(older).with_record(final)
+    original = assess(catalog, 7)
+    catalog = approve_candidate(catalog, PROFILE_ID, REVIEWER, DAY)  # later profile change
+    view = replay_catalog(
+        catalog, MAPPING_ID, 7, original.mapping.mapping_digest, original.mapping.profile_digest
+    )
+    assert [r.revision for r in view.revisions("profile", PROFILE_ID)] == [1, 2, 3]
+    assert assess(view, 7) == original
 
 
 def test_replay_refuses_a_mapping_revision_that_was_never_approved() -> None:

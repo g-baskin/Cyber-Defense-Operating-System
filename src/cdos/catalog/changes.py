@@ -283,6 +283,8 @@ def diff_profiles(
 class MappingImpact(_Frozen):
     mapping_id: str
     mapping_revision: int
+    role: Literal["approved", "pending"]
+    """``approved`` is the revision in use; ``pending`` an unreviewed newer candidate."""
     pinned_profile_revision: int
     outcome: Literal["compatible", "breaks"]
     error_code: str | None
@@ -308,36 +310,73 @@ def _content_of(profile: ProfileVersion) -> dict[str, object]:
     )
 
 
+def _in_use(chain: tuple[object, ...]) -> MappingVersion | None:
+    """Newest stored-approved revision unless the chain was retired after it."""
+    for record in reversed(chain):
+        if not isinstance(record, MappingVersion):  # pragma: no cover - kind-keyed lookup
+            return None
+        if record.review.status is ReviewStatus.RETIRED:
+            return None
+        if record.review.status is ReviewStatus.APPROVED:
+            return record
+    return None
+
+
+def _assess_mapping(
+    mapping: MappingVersion,
+    role: Literal["approved", "pending"],
+    candidate: ProfileVersion,
+    diff: ProfileDiff,
+) -> MappingImpact:
+    repinned = mapping.model_copy(update={"profile_revision": candidate.revision})
+    error: str | None = None
+    try:
+        verify_mapping(repinned, candidate)
+    except MappingSpecError as exc:
+        error = exc.code.value
+    native = {f.path for f in candidate.fields}
+    if error is None and not set(mapping.unmapped_native_paths) <= native:
+        error = "profile_pin_mismatch"
+    used = {m.native_path for m in mapping.field_mappings} | set(mapping.unmapped_native_paths)
+    return MappingImpact(
+        mapping_id=mapping.mapping_id,
+        mapping_revision=mapping.revision,
+        role=role,
+        pinned_profile_revision=mapping.profile_revision,
+        outcome="breaks" if error else "compatible",
+        error_code=error,
+        affected_fields=tuple(sorted(used & diff.changed_paths)),
+        notify=mapping.review.author,
+        replay_only_after_approval=mapping.profile_revision != candidate.revision,
+    )
+
+
 def mapping_impact(catalog: Catalog, candidate: ProfileVersion, diff: ProfileDiff) -> ImpactReport:
-    """Verify the latest revision of every mapping chain pinned to the profile against it."""
+    """Verify every mapping chain pinned to the profile against the candidate.
+
+    The approved revision in use is always evaluated; a newer pending candidate revision is
+    reported separately so it can never mask breakage of the approved one.
+    """
     impacts: list[MappingImpact] = []
     chains = sorted({r.record_id for r in catalog.records() if isinstance(r, MappingVersion)})
     for mapping_id in chains:
-        latest = catalog.revisions("mapping", mapping_id)[-1]
-        if not isinstance(latest, MappingVersion) or latest.profile_id != candidate.profile_id:
-            continue
-        repinned = latest.model_copy(update={"profile_revision": candidate.revision})
-        error: str | None = None
-        try:
-            verify_mapping(repinned, candidate)
-        except MappingSpecError as exc:
-            error = exc.code.value
-        native = {f.path for f in candidate.fields}
-        if error is None and not set(latest.unmapped_native_paths) <= native:
-            error = "profile_pin_mismatch"
-        used = {m.native_path for m in latest.field_mappings} | set(latest.unmapped_native_paths)
-        impacts.append(
-            MappingImpact(
-                mapping_id=mapping_id,
-                mapping_revision=latest.revision,
-                pinned_profile_revision=latest.profile_revision,
-                outcome="breaks" if error else "compatible",
-                error_code=error,
-                affected_fields=tuple(sorted(used & diff.changed_paths)),
-                notify=latest.review.author,
-                replay_only_after_approval=latest.profile_revision != candidate.revision,
-            )
+        chain = catalog.revisions("mapping", mapping_id)
+        approved = _in_use(chain)
+        latest = chain[-1]
+        pending = (
+            latest
+            if isinstance(latest, MappingVersion)
+            and latest.review.status is ReviewStatus.CANDIDATE
+            and latest is not approved
+            else None
         )
+        roles: tuple[tuple[MappingVersion | None, Literal["approved", "pending"]], ...] = (
+            (approved, "approved"),
+            (pending, "pending"),
+        )
+        for mapping, role in roles:
+            if mapping is not None and mapping.profile_id == candidate.profile_id:
+                impacts.append(_assess_mapping(mapping, role, candidate, diff))
     return ImpactReport(
         profile_id=candidate.profile_id,
         candidate_revision=candidate.revision,
@@ -531,8 +570,10 @@ def replay_catalog(
 ) -> Catalog:
     """The catalog prefix an earlier assessment used, for replay only.
 
-    Contains the mapping chain up to ``mapping_revision`` and its pinned profile chain up to the
-    pinned revision. Digests recorded with the assessment are checked when supplied.
+    Contains the mapping chain up to ``mapping_revision`` and, for every profile pinned by any
+    revision in that prefix (including rejected candidates), the profile chain up to the highest
+    pinned revision, so reference validation holds. Those records already existed when the
+    replayed revision was created. Digests recorded with the assessment are checked when supplied.
     """
     mapping = catalog.get("mapping", mapping_id, mapping_revision)
     if not isinstance(mapping, MappingVersion):  # pragma: no cover - kind-keyed lookup
@@ -544,5 +585,13 @@ def replay_catalog(
                 CatalogErrorCode.DIGEST_MISMATCH, f"{record.record_id} r{record.revision}: replay"
             )
     mappings = catalog.revisions("mapping", mapping_id)[:mapping_revision]
-    profiles = catalog.revisions("profile", mapping.profile_id)[: mapping.profile_revision]
+    highest: dict[str, int] = {}
+    for item in mappings:
+        if isinstance(item, MappingVersion):
+            highest[item.profile_id] = max(highest.get(item.profile_id, 0), item.profile_revision)
+    profiles = [
+        record
+        for profile_id, top in sorted(highest.items())
+        for record in catalog.revisions("profile", profile_id)[:top]
+    ]
     return Catalog((*profiles, *mappings))
