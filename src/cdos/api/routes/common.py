@@ -30,6 +30,9 @@ from cdos.compliance.export import ComplianceExportService
 from cdos.detection.usecases import UseCaseLibrary
 from cdos.domain.identity import PrincipalContext, TenantResource
 from cdos.evidence.models import EvidenceRef, SealedEvidence
+from cdos.findings.generator import FindingScope
+from cdos.findings.models import FindingView
+from cdos.health.reader import SealedHealth
 from cdos.inventory.models import OwnerHistoryEntry, SourceFilter, SourcePage, SourceRecord
 from cdos.jobs.models import JobRecord
 from cdos.knowledge.attack import AttackKnowledge
@@ -115,6 +118,16 @@ class JobReader(Protocol):
     def get(self, principal: PrincipalContext, job_id: UUID) -> JobRecord: ...
 
 
+class FindingReader(Protocol):
+    def list_findings(
+        self, principal: PrincipalContext, tenant_id: UUID, scope: FindingScope | None = None
+    ) -> tuple[FindingView, ...]: ...
+
+
+class HealthReader(Protocol):
+    def latest(self, tenant_id: UUID) -> dict[UUID, SealedHealth]: ...
+
+
 @dataclass(frozen=True)
 class WorkspaceServices:
     """Server-configured read services. A missing service answers ``service_unavailable``."""
@@ -128,6 +141,8 @@ class WorkspaceServices:
     control_catalogs: Mapping[ControlFramework, ControlCatalog] | None = None
     agents: AgentRegistry | None = None
     compliance_export: ComplianceExportService | None = None
+    findings: FindingReader | None = None
+    health: HealthReader | None = None
 
 
 # -- fixed errors ---------------------------------------------------------------------------
