@@ -1,0 +1,114 @@
+{
+  "schema": "cdos.intel-feed/1",
+  "feed_id": "cdos-synthetic-indicators",
+  "version": "1.0.0",
+  "revision": 1,
+  "synthetic": true,
+  "indicators": [
+    {
+      "indicator_id": "i-001",
+      "type": "ip",
+      "value": "198.51.100.20",
+      "source": {
+        "name": "CDOS synthetic intel author",
+        "reference": "fixture:cdos-synthetic-indicators/1.0.0",
+        "retrieved_on": "2026-01-01"
+      },
+      "confidence": 80,
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2026-03-02T00:00:00Z",
+      "description": "Synthetic destination address listed for correlation tests"
+    },
+    {
+      "indicator_id": "i-002",
+      "type": "ip",
+      "value": "198.51.100.53",
+      "source": {
+        "name": "CDOS synthetic intel author",
+        "reference": "fixture:cdos-synthetic-indicators/1.0.0",
+        "retrieved_on": "2026-01-01"
+      },
+      "confidence": 90,
+      "valid_from": "2025-10-01T00:00:00Z",
+      "valid_until": "2025-12-31T00:00:00Z",
+      "description": "Synthetic address whose validity ended before the fixture window"
+    },
+    {
+      "indicator_id": "i-003",
+      "type": "ip",
+      "value": "192.0.2.13",
+      "source": {
+        "name": "CDOS synthetic intel author",
+        "reference": "fixture:cdos-synthetic-indicators/1.0.0",
+        "retrieved_on": "2026-01-01"
+      },
+      "confidence": 70,
+      "valid_from": "2026-06-01T00:00:00Z",
+      "valid_until": "2026-09-01T00:00:00Z",
+      "description": "Synthetic address that is not yet valid in the fixture window"
+    },
+    {
+      "indicator_id": "i-004",
+      "type": "ip",
+      "value": "2001:db8::5",
+      "source": {
+        "name": "CDOS synthetic intel author",
+        "reference": "fixture:cdos-synthetic-indicators/1.0.0",
+        "retrieved_on": "2026-01-01"
+      },
+      "confidence": 60,
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2026-07-01T00:00:00Z",
+      "description": "Synthetic IPv6 documentation address"
+    },
+    {
+      "indicator_id": "i-005",
+      "type": "domain",
+      "value": "updates.tenant-a.example",
+      "source": {
+        "name": "CDOS synthetic intel author",
+        "reference": "fixture:cdos-synthetic-indicators/1.0.0",
+        "retrieved_on": "2026-01-01"
+      },
+      "confidence": 50,
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2026-04-01T00:00:00Z",
+      "description": "Synthetic reserved-name domain"
+    },
+    {
+      "indicator_id": "i-006",
+      "type": "url",
+      "value": "https://downloads.example/tool.bin",
+      "source": {
+        "name": "CDOS synthetic intel author",
+        "reference": "fixture:cdos-synthetic-indicators/1.0.0",
+        "retrieved_on": "2026-01-01"
+      },
+      "confidence": 40,
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2026-04-01T00:00:00Z",
+      "description": "Synthetic URL on a reserved name"
+    },
+    {
+      "indicator_id": "i-007",
+      "type": "sha256",
+      "value": "5555555555555555555555555555555555555555555555555555555555555555",
+      "source": {
+        "name": "CDOS synthetic intel author",
+        "reference": "fixture:cdos-synthetic-indicators/1.0.0",
+        "retrieved_on": "2026-01-01"
+      },
+      "confidence": 65,
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2026-04-01T00:00:00Z",
+      "description": "Synthetic digest value that hashes no real file"
+    }
+  ],
+  "review": {
+    "status": "candidate",
+    "author": "agent:eng041-builder",
+    "reviewer": null,
+    "reviewed_on": null
+  },
+  "content_digest": "1283dfe9b36f504879dbc562f43e6bc7d44c2ef851a38b1ad38cd20607f43321"
+}
