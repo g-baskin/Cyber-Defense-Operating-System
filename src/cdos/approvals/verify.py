@@ -25,6 +25,7 @@ from cdos.approvals.models import (
     AutonomyPolicy,
     PresentedAction,
     as_utc,
+    effective_outcome,
 )
 from cdos.approvals.reasons import ApprovalReason as AR
 from cdos.domain.identity import Role
@@ -82,7 +83,14 @@ def verify_approval(
     consumption: ApprovalConsumption | None,
     policy: AutonomyPolicy,
     now: datetime,
+    agent_requires_approval: bool = False,
 ) -> ApprovalCheck:
+    """``policy`` is the tenant's CURRENT autonomy policy, not the version pinned on the
+    request. Same version: its digest must match the pin. Newer version: the approval stays
+    valid only if the newer policy is not stricter for this request (forbid, a newly required
+    second approver or a shorter maximum lifetime deny). Older version: denied.
+    ``agent_requires_approval`` is the live agent requirement; the effective requirement is the
+    stricter of it, the requirement sealed on the request and the current policy outcome."""
     now = as_utc(now)
     ordered = sorted(decisions, key=lambda d: (d.decided_at, str(d.decision_id)))
     if request.computed_digest() != request.request_digest:
@@ -100,13 +108,19 @@ def verify_approval(
     binding = _binding_denial(request, presented)
     if binding is not None:
         return _deny(binding)
-    if policy.version != request.policy_version or policy.digest() != request.policy_digest:
+    if policy.version < request.policy_version:
         return _deny(AR.POLICY_VERSION_MISMATCH)
-    outcome = policy.outcome(request.action_class)
+    pinned = policy.version == request.policy_version
+    if pinned and policy.digest() != request.policy_digest:
+        return _deny(AR.POLICY_VERSION_MISMATCH)
+    required = request.agent_requires_approval or agent_requires_approval
+    outcome = effective_outcome(policy, request.action_class, required)
     if outcome is AutonomyOutcome.FORBID:
         return _deny(AR.FORBIDDEN_BY_POLICY)
-    if outcome is AutonomyOutcome.AUTO:
+    if outcome is AutonomyOutcome.AUTO and pinned:
         return _deny(AR.APPROVAL_NOT_REQUIRED)
+    if not pinned and request.lifetime_seconds > policy.max_approval_ttl_seconds:
+        return _deny(AR.STALE_POLICY)
     if consumption is not None:
         return _deny(AR.APPROVAL_ALREADY_CONSUMED)
     if now >= request.expires_at:
@@ -127,5 +141,5 @@ def verify_approval(
     if not approvers:
         return _deny(AR.APPROVAL_MISSING)
     if request.action_class in policy.two_person_classes and len(approvers) < 2:
-        return _deny(AR.SECOND_APPROVER_REQUIRED)
+        return _deny(AR.SECOND_APPROVER_REQUIRED if pinned else AR.STALE_POLICY)
     return ApprovalCheck(valid=True, reason=AR.APPROVAL_VALID, approvers=tuple(approvers))

@@ -29,6 +29,7 @@ from cdos.agents.models import (
     ReviewStatus,
     RiskTier,
     Sha256,
+    ToolDefinition,
 )
 from cdos.agents.registry import AgentRegistry
 from cdos.approvals.models import (
@@ -50,7 +51,9 @@ from cdos.approvals.models import (
     Requester,
     RequesterKind,
     Target,
+    agent_requires_approval,
     as_utc,
+    effective_outcome,
     seal_request,
 )
 from cdos.approvals.reasons import ApprovalReason as AR
@@ -190,12 +193,10 @@ class ApprovalService:
             if tool is None:
                 self._deny(ctx, None, AR.TOOL_NOT_ELIGIBLE)
             action = SIDE_EFFECT_ACTION[tool.side_effect]
-            outcome = policy.outcome(action)
-            if outcome is AutonomyOutcome.FORBID:
+            if policy.outcome(action) is AutonomyOutcome.FORBID:
                 self._deny(ctx, None, AR.FORBIDDEN_BY_POLICY)
-            if outcome is AutonomyOutcome.AUTO:
-                self._deny(ctx, None, AR.APPROVAL_NOT_REQUIRED)
             actor = UUID(principal.actor_id)
+            agent_requirement = False
             requester = Requester(kind=RequesterKind.HUMAN, actor_id=actor)
             owner = author = None
             tier = ACTION_RISK_FLOOR[action]
@@ -217,8 +218,14 @@ class ApprovalService:
                     agent_digest=agent.content_digest,
                 )
                 owner, author = agent.owner_id, agent.review.author
+                agent_requirement = agent_requires_approval(
+                    agent.approval_required_for, tool.side_effect
+                )
                 if RISK_RANK[agent.risk_tier] > RISK_RANK[tier]:
                     tier = agent.risk_tier
+            # Effective requirement: the stricter of the agent's and the tenant policy's.
+            if effective_outcome(policy, action, agent_requirement) is AutonomyOutcome.AUTO:
+                self._deny(ctx, None, AR.APPROVAL_NOT_REQUIRED)
             if draft.ttl_seconds > policy.max_approval_ttl_seconds:
                 self._deny(ctx, None, AR.EXPIRY_OUT_OF_BOUNDS)
             request = seal_request(
@@ -228,6 +235,7 @@ class ApprovalService:
                     requester=requester,
                     agent_owner_id=owner,
                     agent_author_id=author,
+                    agent_requires_approval=agent_requirement,
                     action_class=action,
                     tool=draft.tool,
                     tool_digest=tool.content_digest,
@@ -303,9 +311,10 @@ class ApprovalService:
             state = self._state(ctx, approval_id)
             if UUID(principal.actor_id) != state.request.requester.actor_id:
                 self._deny(ctx, approval_id, AR.ACTOR_MISMATCH)
-            policy = self._policies.get(ctx.tenant_id, state.request.policy_version)
+            # Re-check against the tenant's CURRENT policy, not only the pinned version.
+            policy = self._policies.current(ctx.tenant_id)
             if policy is None:
-                self._deny(ctx, approval_id, AR.POLICY_VERSION_MISMATCH)
+                self._deny(ctx, approval_id, AR.POLICY_UNAVAILABLE)
             check = verify_approval(
                 state.request,
                 presented,
@@ -313,6 +322,7 @@ class ApprovalService:
                 consumption=state.consumption,
                 policy=policy,
                 now=ctx.now,
+                agent_requires_approval=self._live_agent_requirement(state.request),
             )
             if not check.valid:
                 self._deny(ctx, approval_id, check.reason)
@@ -377,6 +387,17 @@ class ApprovalService:
         if denied is None:
             raise ApprovalServiceUnavailable()
         raise ApprovalDenied(denied)
+
+    def _live_agent_requirement(self, request: ApprovalRequest) -> bool:
+        """The agent's current approval requirement (stricter-wins with the sealed one)."""
+        agent_ref = request.requester.agent
+        if agent_ref is None:
+            return False
+        agent = self._registry.latest(DefinitionKind.AGENT, agent_ref)
+        tool = self._registry.latest(DefinitionKind.TOOL, request.tool)
+        if not isinstance(agent, AgentDefinition) or not isinstance(tool, ToolDefinition):
+            return True  # unknown now: fail toward requiring approval
+        return agent_requires_approval(agent.approval_required_for, tool.side_effect)
 
     def _authenticate(self, ctx: _Ctx) -> None:
         if self._validator is None:
@@ -499,11 +520,13 @@ class ApprovalService:
             text(
                 "INSERT INTO approval_request (tenant_id, approval_id, requester_kind, "
                 "requester_actor_id, agent_id, agent_version, agent_digest, agent_owner_id, "
-                "agent_author_id, action_class, tool_id, tool_version, tool_digest, target, "
+                "agent_author_id, agent_requires_approval, action_class, tool_id, tool_version, "
+                "tool_digest, target, "
                 "arguments_hash, evidence_refs, risk_tier, policy_version, policy_digest, nonce, "
                 "created_at, expires_at, request_digest) VALUES (:tenant_id, :approval_id, "
                 ":requester_kind, :requester_actor_id, :agent_id, :agent_version, :agent_digest, "
-                ":agent_owner_id, :agent_author_id, :action_class, :tool_id, :tool_version, "
+                ":agent_owner_id, :agent_author_id, :agent_requires_approval, :action_class, "
+                ":tool_id, :tool_version, "
                 ":tool_digest, :target, :arguments_hash, :evidence_refs, :risk_tier, "
                 ":policy_version, :policy_digest, :nonce, :created_at, :expires_at, "
                 ":request_digest)"
@@ -518,6 +541,7 @@ class ApprovalService:
                 "agent_digest": requester.agent_digest,
                 "agent_owner_id": request.agent_owner_id,
                 "agent_author_id": request.agent_author_id,
+                "agent_requires_approval": request.agent_requires_approval,
                 "action_class": request.action_class.value,
                 "tool_id": request.tool.definition_id,
                 "tool_version": request.tool.version,
@@ -588,6 +612,7 @@ def _request(row: RowMapping) -> ApprovalRequest:
         ),
         agent_owner_id=row["agent_owner_id"],
         agent_author_id=row["agent_author_id"],
+        agent_requires_approval=row["agent_requires_approval"],
         action_class=row["action_class"],
         tool=DefinitionRef(definition_id=row["tool_id"], version=row["tool_version"]),
         tool_digest=row["tool_digest"],

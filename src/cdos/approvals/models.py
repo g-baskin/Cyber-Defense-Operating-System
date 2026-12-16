@@ -71,6 +71,13 @@ ACTION_RISK_FLOOR: dict[ActionClass, RiskTier] = {
 }
 RISK_RANK = {RiskTier.LOW: 0, RiskTier.MODERATE: 1, RiskTier.HIGH: 2, RiskTier.CRITICAL: 3}
 
+# Strictness order: forbid beats require_approval, which beats auto.
+OUTCOME_STRICTNESS = {
+    AutonomyOutcome.AUTO: 0,
+    AutonomyOutcome.REQUIRE_APPROVAL: 1,
+    AutonomyOutcome.FORBID: 2,
+}
+
 APPROVER_ROLE = Role.ACTION_APPROVER
 REQUESTER_ROLES = frozenset({Role.ANALYST, Role.FIXTURE_TENANT_ADMIN, Role.RUNTIME_WORKER})
 NON_HUMAN_ROLES = frozenset({Role.RUNTIME_WORKER})
@@ -104,6 +111,26 @@ class AutonomyPolicy(BaseModel):
 
     def digest(self) -> str:
         return hashlib.sha256(canonical_bytes(self)).hexdigest()
+
+
+def stricter(first: AutonomyOutcome, second: AutonomyOutcome) -> AutonomyOutcome:
+    return first if OUTCOME_STRICTNESS[first] >= OUTCOME_STRICTNESS[second] else second
+
+
+def effective_outcome(
+    policy: AutonomyPolicy | None, action: ActionClass, agent_requires_approval: bool
+) -> AutonomyOutcome:
+    """The stricter of the tenant policy outcome and the agent's own approval requirement.
+    With no tenant policy only the agent requirement applies."""
+    agent = AutonomyOutcome.REQUIRE_APPROVAL if agent_requires_approval else AutonomyOutcome.AUTO
+    return agent if policy is None else stricter(policy.outcome(action), agent)
+
+
+def agent_requires_approval(
+    approval_required_for: frozenset[SideEffectClass], side_effect: SideEffectClass
+) -> bool:
+    """The agent's own requirement for the tool's exact side-effect class (ENG-033 semantics)."""
+    return side_effect in approval_required_for
 
 
 def p1_default_policy(tenant_id: UUID, version: int = 1) -> AutonomyPolicy:
@@ -193,6 +220,7 @@ class ApprovalRequest(BaseModel):
     requester: Requester
     agent_owner_id: ActorId | None = None
     agent_author_id: ActorId | None = None
+    agent_requires_approval: bool = False
     action_class: ActionClass
     tool: DefinitionRef
     tool_digest: Sha256
@@ -212,7 +240,13 @@ class ApprovalRequest(BaseModel):
         lifetime = (self.expires_at - self.created_at).total_seconds()
         if not 0 < lifetime <= P1_MAX_APPROVAL_TTL_SECONDS:
             raise ValueError("approval expiry outside the P1 window")
+        if self.agent_requires_approval and self.requester.kind is not RequesterKind.AGENT:
+            raise ValueError("only agent requesters carry an agent approval requirement")
         return self
+
+    @property
+    def lifetime_seconds(self) -> float:
+        return (self.expires_at - self.created_at).total_seconds()
 
     def computed_digest(self) -> str:
         return hashlib.sha256(canonical_bytes(self, exclude={"request_digest"})).hexdigest()

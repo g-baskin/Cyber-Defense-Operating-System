@@ -40,6 +40,8 @@ class ApprovalReason(StrEnum):
     AGENT_NOT_ELIGIBLE = "agent_not_eligible"
     TOOL_NOT_ELIGIBLE = "tool_not_eligible"
     EXPIRY_OUT_OF_BOUNDS = "expiry_out_of_bounds"
+    STALE_POLICY = "stale_policy"
+    POLICY_UNAVAILABLE = "policy_unavailable"
 
 
 APPROVAL_AUDIT_REASONS = frozenset(reason.value for reason in ApprovalReason)

@@ -21,7 +21,7 @@ from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import DBAPIError
 
 from cdos.agents.check import ToolArguments
-from cdos.agents.models import seal
+from cdos.agents.models import SideEffectClass, seal
 from cdos.agents.registry import AgentRegistry
 from cdos.agents.synthetic import (
     COVERAGE_REVIEWER,
@@ -34,6 +34,7 @@ from cdos.agents.synthetic import (
     synthetic_tools,
 )
 from cdos.approvals.models import (
+    ActionClass,
     ApprovalRequest,
     ApprovalVerdict,
     AutonomyOutcome,
@@ -145,9 +146,12 @@ def ids() -> Identities:
     return Identities(provider, credentials, actor_ids)
 
 
-def registry_with_owner(owner_actor_id: str) -> AgentRegistry:
+def registry_with_owner(owner_actor_id: str, *, read_approval: bool = False) -> AgentRegistry:
     registry = AgentRegistry(synthetic_capabilities())
-    agent = seal(synthetic_agent().model_copy(update={"owner_id": owner_actor_id}))
+    update: dict[str, Any] = {"owner_id": owner_actor_id}
+    if read_approval:
+        update["approval_required_for"] = frozenset({SideEffectClass.READ})
+    agent = seal(synthetic_agent().model_copy(update=update))
     for record in (*synthetic_tools(), *synthetic_skills(), agent):
         registry.submit(record)
         registry.validate(record.kind, record.ref, "validator-1", ON)
@@ -155,11 +159,11 @@ def registry_with_owner(owner_actor_id: str) -> AgentRegistry:
     return registry
 
 
-def policies() -> AutonomyPolicyRegistry:
+def policies(read: AutonomyOutcome = AutonomyOutcome.REQUIRE_APPROVAL) -> AutonomyPolicyRegistry:
     registry = AutonomyPolicyRegistry()
     for tenant in (TENANT_A, TENANT_B):
         base = p1_default_policy(tenant).model_dump()
-        base["read"] = AutonomyOutcome.REQUIRE_APPROVAL
+        base["read"] = read
         registry.publish(AutonomyPolicy.model_validate(base))
     return registry
 
@@ -187,13 +191,21 @@ def clean() -> Iterator[None]:
         connection.execute(f"TRUNCATE {TABLES}")
 
 
-def service(engine: Engine, ids: Identities, clock: Clock, **kwargs: Any) -> ApprovalService:
+def service(
+    engine: Engine,
+    ids: Identities,
+    clock: Clock,
+    *,
+    policy_registry: AutonomyPolicyRegistry | None = None,
+    read_approval: bool = False,
+    **kwargs: Any,
+) -> ApprovalService:
     return ApprovalService(
         engine,
         validator=ids.provider,
         clock=clock,
-        registry=registry_with_owner(ids.actors["owner"]),
-        policies=policies(),
+        registry=registry_with_owner(ids.actors["owner"], read_approval=read_approval),
+        policies=policy_registry or policies(),
         **kwargs,
     )
 
@@ -479,3 +491,70 @@ def test_audit_failure_rolls_back_and_denials_stay_denied(
     assert admin("SELECT count(*) AS n FROM approval_request") == [{"n": 1}]
     assert admin("SELECT count(*) AS n FROM approval_decision") == [{"n": 0}]
     assert len(audit(TENANT_A)) == 2
+
+
+def publish_v2(registry: AutonomyPolicyRegistry, **updates: Any) -> None:
+    current = registry.current(TENANT_A)
+    assert current is not None
+    registry.publish(current.model_copy(update={"version": current.version + 1, **updates}))
+
+
+@pytest.mark.parametrize(
+    ("updates", "reason"),
+    [
+        ({"read": AutonomyOutcome.FORBID}, "forbidden_by_policy"),
+        ({"two_person_classes": frozenset({ActionClass.READ})}, "stale_policy"),
+        ({"max_approval_ttl_seconds": 300}, "stale_policy"),
+    ],
+)
+def test_consume_rechecks_current_policy(
+    engine: Engine, ids: Identities, clock: Clock, updates: dict[str, Any], reason: str
+) -> None:
+    registry = policies()
+    svc = service(engine, ids, clock, policy_registry=registry)
+    request = svc.request_approval(ids.principal("requester", clock), DRAFT)
+    svc.decide(ids.principal("approver", clock), request.approval_id, ApprovalVerdict.APPROVE)
+    publish_v2(registry, **updates)
+    expect_denied(
+        lambda: svc.consume(ids.principal("requester", clock), presented(request)), reason
+    )
+    assert ("approval_consume", "decision", "denied", reason) in audit(TENANT_A)
+    assert admin("SELECT count(*) AS n FROM approval_consumption") == [{"n": 0}]
+
+
+def test_newer_equally_strict_policy_still_consumes(
+    engine: Engine, ids: Identities, clock: Clock
+) -> None:
+    registry = policies()
+    svc = service(engine, ids, clock, policy_registry=registry)
+    request = svc.request_approval(ids.principal("requester", clock), DRAFT)
+    svc.decide(ids.principal("approver", clock), request.approval_id, ApprovalVerdict.APPROVE)
+    publish_v2(registry)
+    assert svc.consume(ids.principal("requester", clock), presented(request)).approval_id == (
+        request.approval_id
+    )
+
+
+def test_agent_read_requirement_beats_auto_tenant_policy(
+    engine: Engine, ids: Identities, clock: Clock
+) -> None:
+    svc = service(
+        engine,
+        ids,
+        clock,
+        policy_registry=policies(read=AutonomyOutcome.AUTO),
+        read_approval=True,
+    )
+    human = DRAFT.model_copy(update={"agent": None})
+    expect_denied(
+        lambda: svc.request_approval(ids.principal("requester", clock), human),
+        "approval_not_required",
+    )
+    request = svc.request_approval(ids.principal("requester", clock), DRAFT)
+    assert request.agent_requires_approval
+    (row,) = admin("SELECT agent_requires_approval FROM approval_request")
+    assert row == {"agent_requires_approval": True}
+    svc.decide(ids.principal("approver", clock), request.approval_id, ApprovalVerdict.APPROVE)
+    assert svc.consume(ids.principal("requester", clock), presented(request)).approval_id == (
+        request.approval_id
+    )

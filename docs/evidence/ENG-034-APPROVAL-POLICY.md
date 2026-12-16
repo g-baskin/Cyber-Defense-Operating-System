@@ -15,6 +15,12 @@
   - forbid and auto outcomes;
   - consumed, expired, revoked, rejected and missing approvals;
   - wrong or non-human approver role, self-approval, agent owner or author approval, and a missing second approver for two-person classes (remediate by default).
+- **Effective requirement:** the stricter of the agent's own `approval_required_for` (the tool's exact side-effect class) and the tenant policy outcome; forbid beats require_approval, which beats auto. It is applied the same way in `request_approval`, `verify_approval` and `check_tool_use`, and is sealed on the request as `agent_requires_approval`.
+- **Current-policy re-check:** `verify_approval` takes the tenant's current policy.
+  - Same version as the pin: the digest must match.
+  - Newer version: the approval is denied when that policy forbids the action (`forbidden_by_policy`), newly requires a second approver, or has a shorter maximum lifetime (`stale_policy`).
+  - Older version: denied.
+  - `consume()` and `check_tool_use` both verify against the current policy.
 - `src/cdos/agents/check.py`: `check_tool_use(..., autonomy=, approval=)`. When the agent definition or the tenant policy needs approval, a request is allowed only when the presented evidence verifies exactly. The outcome stays `execution_disabled`. Calls without these arguments keep the ENG-033 behaviour.
 - `src/cdos/approvals/service.py`: `ApprovalService.request_approval / decide / consume / load`.
   - Identity is revalidated on every call.
@@ -31,13 +37,13 @@
 - Consumption is unique per approval and per nonce.
 - A definer audit function is limited to approval and redacted records for the transaction's own tenant.
 
-It currently chains to `20261216_0004` (`# NOTE: rebase at merge` onto the main head, expected 0006). Upgrade, downgrade to 0004 and re-upgrade were executed.
+It chains to `20261216_0006` (rebased after ENG-008 0005 and ENG-012 0006 merged). Upgrade, downgrade to 0006 and re-upgrade were executed on a fresh pinned container.
 
 ## Executed checks (local, 2026-12-16 UTC)
 
 - `uv run --frozen ruff check .`: pass.
-- `uv run --frozen mypy src`: pass (68 files).
-- `uv run --frozen pytest`: 659 passed, 0 skipped, integration included. This covers 36 unit tests in `tests/test_approvals.py` and 11 tests in `tests/integration/test_approval_persistence.py`.
+- `uv run --frozen mypy src`: pass (80 files).
+- `uv run --frozen pytest`: 811 passed, 0 skipped, integration included. This covers 41 unit tests in `tests/test_approvals.py` and 16 tests in `tests/integration/test_approval_persistence.py`.
 
 ## Limitations
 

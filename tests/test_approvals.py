@@ -21,7 +21,7 @@ from cdos.agents.check import (
     check_tool_use,
     execute,
 )
-from cdos.agents.models import DefinitionKind, DefinitionRef, RiskTier
+from cdos.agents.models import DefinitionKind, DefinitionRef, RiskTier, SideEffectClass, seal
 from cdos.agents.registry import AgentRegistry
 from cdos.agents.synthetic import (
     COVERAGE_REVIEWER,
@@ -45,6 +45,7 @@ from cdos.approvals.models import (
     Requester,
     RequesterKind,
     arguments_hash,
+    effective_outcome,
     p1_default_policy,
     seal_request,
 )
@@ -263,7 +264,12 @@ DENIAL_MATRIX: list[tuple[str, dict[str, Any], AR]] = [
     ),
     ("no_approval", {"decisions": []}, AR.APPROVAL_MISSING),
     ("cross_tenant_policy", {"policy_tenant": OTHER}, AR.CROSS_TENANT_DENIED),
-    ("policy_version", {"policy_version": 2}, AR.POLICY_VERSION_MISMATCH),
+    (
+        "policy_digest_same_version",
+        {"policy_update": {"max_approval_ttl_seconds": 1000}},
+        AR.POLICY_VERSION_MISMATCH,
+    ),
+    ("current_policy_older_than_pin", {"policy_pin": 2}, AR.POLICY_VERSION_MISMATCH),
 ]
 
 
@@ -279,8 +285,12 @@ def test_denial_matrix(case: str, change: dict[str, Any], expected: AR) -> None:
     pol = policy()
     if "policy_tenant" in change:
         pol = pol.model_copy(update={"tenant_id": change["policy_tenant"]})
-    if "policy_version" in change:
-        pol = pol.model_copy(update={"version": change["policy_version"]})
+    if "policy_update" in change:
+        pol = pol.model_copy(update=change["policy_update"])
+    if "policy_pin" in change:
+        request = make_request(policy_version=change["policy_pin"])
+        presented = presented_for(request)
+        decisions = (decision(request),)
     result = run(
         request,
         presented,
@@ -374,9 +384,22 @@ ON = date(2026, 12, 15)
 PRESENTER = UUID("00000000-0000-4000-8000-000000000105")
 
 
-def approved_registry() -> AgentRegistry:
+def approved_registry(read_approval: bool = False) -> AgentRegistry:
     registry = synthetic_registry()
-    for record in synthetic_candidates():
+    candidates = list(synthetic_candidates())
+    if read_approval:
+        agent = candidates.pop()
+        registry = AgentRegistry(registry.capabilities)
+        candidates.append(
+            seal(
+                agent.model_copy(
+                    update={"approval_required_for": frozenset({SideEffectClass.READ})}
+                )
+            )
+        )
+        for record in candidates:
+            registry.submit(record)
+    for record in candidates:
         registry.validate(record.kind, record.ref, "validator-1", ON)
         registry.approve(record.kind, record.ref, REVIEWER, ON)
     return registry
@@ -408,7 +431,6 @@ def evidence(registry: AgentRegistry, **overrides: Any) -> ApprovalEvidence:
         "request": request,
         "decisions": (decision(request),),
         "consumption": None,
-        "policy": policy(),
         "presenting_actor_id": PRESENTER,
         "target": request.target,
         "nonce": request.nonce,
@@ -464,3 +486,90 @@ def test_check_tool_use_autonomy_policy_outcomes() -> None:
     )
     # Without an autonomy policy the ENG-033 behaviour is unchanged.
     assert check_tool_use(registry, TOOL_REQUEST).allowed
+
+
+# ---------------------------------------------------------------- current policy re-check
+
+
+def newer(**updates: Any) -> AutonomyPolicy:
+    return policy().model_copy(update={"version": 2, **updates})
+
+
+def test_current_policy_newer_and_stricter_denies() -> None:
+    request = make_request()
+    assert run(request, pol=newer()) is AR.APPROVAL_VALID
+    assert run(request, pol=newer(read=AutonomyOutcome.AUTO)) is AR.APPROVAL_VALID
+    assert run(request, pol=newer(read=AutonomyOutcome.FORBID)) is AR.FORBIDDEN_BY_POLICY
+    two_person = newer(two_person_classes=frozenset({ActionClass.READ}))
+    assert run(request, pol=two_person) is AR.STALE_POLICY
+    two = (decision(request), decision(request, APPROVER_2))
+    assert run(request, decisions=two, pol=two_person) is AR.APPROVAL_VALID
+    assert run(request, pol=newer(max_approval_ttl_seconds=300)) is AR.STALE_POLICY
+
+
+def test_effective_outcome_is_the_stricter_one() -> None:
+    auto = policy(read=AutonomyOutcome.AUTO)
+    forbid = policy(read=AutonomyOutcome.FORBID)
+    assert effective_outcome(auto, ActionClass.READ, False) is AutonomyOutcome.AUTO
+    assert effective_outcome(auto, ActionClass.READ, True) is AutonomyOutcome.REQUIRE_APPROVAL
+    assert effective_outcome(forbid, ActionClass.READ, True) is AutonomyOutcome.FORBID
+    assert effective_outcome(None, ActionClass.READ, True) is AutonomyOutcome.REQUIRE_APPROVAL
+    # verify_approval: an agent read requirement keeps the approval required under 'auto'.
+    request = make_request(auto, agent_requires_approval=True)
+    assert run(request, pol=auto) is AR.APPROVAL_VALID
+    assert run(make_request(auto), pol=auto, now=NOW + timedelta(minutes=2)) is (
+        AR.APPROVAL_NOT_REQUIRED
+    )
+    with pytest.raises(ValidationError):
+        make_request(
+            agent_requires_approval=True,
+            requester=Requester(kind=RequesterKind.HUMAN, actor_id=REQUESTER),
+        )
+
+
+def test_check_tool_use_agent_read_requirement_beats_auto_policy() -> None:
+    registry = approved_registry(read_approval=True)
+    auto = policy(read=AutonomyOutcome.AUTO)
+    missing = check_tool_use(registry, TOOL_REQUEST, autonomy=auto)
+    assert missing.reason is CapabilityReason.APPROVAL_REQUIRED and not missing.allowed
+    agent = registry.latest(DefinitionKind.AGENT, COVERAGE_REVIEWER)
+    tool = registry.approved_tool(SAMPLE_READER)
+    assert agent is not None and tool is not None
+    request = make_request(
+        auto,
+        agent_requires_approval=True,
+        requester=Requester(
+            kind=RequesterKind.AGENT,
+            actor_id=PRESENTER,
+            agent=COVERAGE_REVIEWER,
+            agent_digest=agent.content_digest,
+        ),
+        tool_digest=tool.content_digest,
+        arguments_hash=arguments_hash(TOOL_ARGS),
+    )
+    approval = ApprovalEvidence(
+        request=request,
+        decisions=(decision(request),),
+        presenting_actor_id=PRESENTER,
+        target=request.target,
+        nonce=request.nonce,
+        now=NOW + timedelta(minutes=2),
+    )
+    granted = check_tool_use(registry, TOOL_REQUEST, autonomy=auto, approval=approval)
+    assert granted.allowed and granted.approval_reason is AR.APPROVAL_VALID
+    # Without a current tenant policy the approval cannot be verified.
+    unbound = check_tool_use(registry, TOOL_REQUEST, approval=approval)
+    assert unbound.approval_reason is AR.POLICY_UNAVAILABLE and not unbound.allowed
+
+
+def test_check_tool_use_binds_to_current_policy() -> None:
+    registry = approved_registry()
+    approval = evidence(registry)
+    stricter = newer(read=AutonomyOutcome.FORBID)
+    assert (
+        check_tool_use(registry, TOOL_REQUEST, autonomy=stricter, approval=approval).reason
+        is CapabilityReason.FORBIDDEN_BY_POLICY
+    )
+    two_person = newer(two_person_classes=frozenset({ActionClass.READ}))
+    result = check_tool_use(registry, TOOL_REQUEST, autonomy=two_person, approval=approval)
+    assert result.approval_reason is AR.STALE_POLICY and not result.allowed

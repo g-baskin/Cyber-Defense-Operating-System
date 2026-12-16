@@ -44,7 +44,9 @@ from cdos.approvals.models import (
     Requester,
     RequesterKind,
     Target,
+    agent_requires_approval,
     arguments_hash,
+    effective_outcome,
 )
 from cdos.approvals.reasons import ApprovalReason
 from cdos.approvals.verify import verify_approval
@@ -124,14 +126,15 @@ class CapabilityDecision(BaseModel):
 
 
 class ApprovalEvidence(BaseModel):
-    """Stored approval state plus the presented target/nonce and a trusted clock reading."""
+    """Stored approval state plus the presented target/nonce and a trusted clock reading.
+    Verification is bound to the ``autonomy`` policy passed to :func:`check_tool_use` (the
+    tenant's current policy), never to a policy carried with the evidence."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     request: ApprovalRequest
     decisions: tuple[ApprovalDecision, ...] = ()
     consumption: ApprovalConsumption | None = None
-    policy: AutonomyPolicy
     presenting_actor_id: UUID
     target: Target
     nonce: Nonce
@@ -187,8 +190,15 @@ def _status_reason(status: ReviewStatus | None, missing: R, unapproved: R, retir
 
 
 def _approval_reason(
-    request: ToolUseRequest, agent_digest: str, tool_digest: str, approval: ApprovalEvidence
+    request: ToolUseRequest,
+    agent_digest: str,
+    tool_digest: str,
+    approval: ApprovalEvidence,
+    policy: AutonomyPolicy | None,
+    agent_requirement: bool,
 ) -> ApprovalReason:
+    if policy is None:
+        return ApprovalReason.POLICY_UNAVAILABLE
     try:
         tenant = UUID(request.tenant_id)
     except ValueError:
@@ -214,8 +224,9 @@ def _approval_reason(
         presented,
         decisions=approval.decisions,
         consumption=approval.consumption,
-        policy=approval.policy,
+        policy=policy,
         now=approval.now,
+        agent_requires_approval=agent_requirement,
     )
     return check.reason
 
@@ -267,23 +278,25 @@ def check_tool_use(
         return _decide(request, R.CAPABILITY_UNAVAILABLE, a_digest, t_digest)
     if tool.side_effect not in P1_PUBLISHABLE_SIDE_EFFECTS:
         return _decide(request, R.SIDE_EFFECT_DENIED, a_digest, t_digest)
-    needs_approval = tool.side_effect in agent.approval_required_for
-    if autonomy is not None:
-        if str(autonomy.tenant_id) != request.tenant_id:
-            return _decide(request, R.CROSS_TENANT_DENIED, a_digest, t_digest)
-        outcome = autonomy.outcome(SIDE_EFFECT_ACTION[tool.side_effect])
-        if outcome is AutonomyOutcome.FORBID:
-            return _decide(request, R.FORBIDDEN_BY_POLICY, a_digest, t_digest)
-        needs_approval = needs_approval or outcome is AutonomyOutcome.REQUIRE_APPROVAL
+    action = SIDE_EFFECT_ACTION[tool.side_effect]
+    agent_requirement = agent_requires_approval(agent.approval_required_for, tool.side_effect)
+    if autonomy is not None and str(autonomy.tenant_id) != request.tenant_id:
+        return _decide(request, R.CROSS_TENANT_DENIED, a_digest, t_digest)
+    # Effective requirement: the stricter of the agent's and the tenant's current policy.
+    outcome = effective_outcome(autonomy, action, agent_requirement)
+    if outcome is AutonomyOutcome.FORBID:
+        return _decide(request, R.FORBIDDEN_BY_POLICY, a_digest, t_digest)
     approval_reason: ApprovalReason | None = None
-    if needs_approval:
+    if outcome is AutonomyOutcome.REQUIRE_APPROVAL:
         if approval is None:
             return _decide(request, R.APPROVAL_REQUIRED, a_digest, t_digest)
-        if approval.request.action_class is not SIDE_EFFECT_ACTION[tool.side_effect]:
+        if approval.request.action_class is not action:
             return _decide(
                 request, R.APPROVAL_INVALID, a_digest, t_digest, ApprovalReason.ACTION_MISMATCH
             )
-        approval_reason = _approval_reason(request, a_digest, t_digest, approval)
+        approval_reason = _approval_reason(
+            request, a_digest, t_digest, approval, autonomy, agent_requirement
+        )
         if approval_reason is not ApprovalReason.APPROVAL_VALID:
             return _decide(request, R.APPROVAL_INVALID, a_digest, t_digest, approval_reason)
 

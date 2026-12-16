@@ -46,6 +46,7 @@ def upgrade() -> None:
         sa.Column("agent_digest", sa.String(64), nullable=True),
         sa.Column("agent_owner_id", sa.String(200), nullable=True),
         sa.Column("agent_author_id", sa.String(200), nullable=True),
+        sa.Column("agent_requires_approval", sa.Boolean(), nullable=False),
         sa.Column("action_class", sa.String(20), nullable=False),
         sa.Column("tool_id", sa.String(100), nullable=False),
         sa.Column("tool_version", sa.String(64), nullable=False),
@@ -67,6 +68,10 @@ def upgrade() -> None:
             "AND agent_digest IS NOT NULL) OR (requester_kind = 'human' AND agent_id IS NULL "
             "AND agent_version IS NULL AND agent_digest IS NULL)",
             name="ck_approval_request_requester",
+        ),
+        sa.CheckConstraint(
+            "NOT agent_requires_approval OR requester_kind = 'agent'",
+            name="ck_approval_request_agent_requirement",
         ),
         sa.CheckConstraint(
             "action_class IN ('read', 'enrich', 'notify', 'contain', 'remediate')",
