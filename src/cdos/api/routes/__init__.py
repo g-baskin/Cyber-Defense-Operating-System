@@ -19,6 +19,7 @@ from cdos.api.routes import (
     health,
     intel,
     jobs,
+    metrics,
     sources,
 )
 from cdos.api.routes.common import RouteContext, WorkspaceServices
@@ -35,6 +36,7 @@ _BUILDERS = (
     attack,
     detection,
     coverage,
+    metrics,
     compliance,
     agents,
     health,

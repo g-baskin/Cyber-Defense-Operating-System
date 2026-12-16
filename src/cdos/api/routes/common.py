@@ -44,6 +44,7 @@ from cdos.inventory.models import OwnerHistoryEntry, SourceFilter, SourcePage, S
 from cdos.jobs.models import JobRecord
 from cdos.knowledge.attack import AttackKnowledge
 from cdos.knowledge.controls import ControlCatalog, ControlFramework
+from cdos.metrics import MetricsInputs
 from cdos.policy.engine import Operation, PolicyRequest, PrincipalValidator
 
 MAX_PAGE_SIZE = 100
@@ -121,6 +122,10 @@ class EvidenceReader(Protocol):
     def read(self, principal: PrincipalContext, ref: EvidenceRef) -> SealedEvidence: ...
 
 
+class MetricsReader(Protocol):
+    def inputs_for(self, tenant_id: UUID) -> MetricsInputs | None: ...
+
+
 class AssuranceReader(Protocol):
     def for_tenant(self, tenant_id: UUID) -> TenantAttackAssurance | None: ...
 
@@ -170,6 +175,7 @@ class WorkspaceServices:
     cases: CaseService | None = None
     case_evidence: EvidenceService | None = None
     intel: IntelReader | None = None
+    metrics: MetricsReader | None = None
 
 
 # -- fixed errors ---------------------------------------------------------------------------
