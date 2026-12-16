@@ -1,0 +1,29 @@
+{
+  "test_id": "S07b",
+  "status": "blocked",
+  "requirement_ids": [
+    "REG-07"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-010",
+    "ENG-013"
+  ],
+  "expected_outcome": "Profile/mapping tamper or unapproved release rejected; invalid native/schema inputs quarantined.",
+  "actual_outcome": "Tamper detection passed: file-byte and content tamper both fail digest checks; unapproved revisions refused by require_approved; approved mapping over unapproved profile refused.",
+  "commit": "aa8206767aac852fe3701ed3cf57fc873176bedb",
+  "artifact_digests": {
+    "src/cdos/catalog/approved/catalog-manifest.json": "cb0b2b4b01bb6521b984ad390af6114c5776fa21c17ebe84816b29bc566c86ff",
+    "profile synthetic-firewall.network-traffic r1 content_digest": "6e6398f182aa88152a9a62950b5ee9900f5145463274b97300ff338f46653d72"
+  },
+  "fixture_revision": "catalog-release 2026.12.15-1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned image on loopback, synthetic only",
+  "executed_at": "2026-12-16T02:58:52Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Quarantine of invalid native/schema inputs is ENG-013. SHA-256 digests are not signatures and do not protect against a privileged repository writer.",
+    "Local run on Python 3.13.9, not the pinned 3.13.18; hosted CI is the authoritative pinned run.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
