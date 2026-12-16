@@ -36,10 +36,13 @@ def test_fixture_manifests_are_synthetic_and_not_claimed_implemented() -> None:
         assert manifest["status"] == "design_approved_records_not_implemented"
 
 
-def test_ocsf_manifest_is_immutable_metadata_not_vendored_content() -> None:
+def test_ocsf_manifest_pins_metadata_and_only_a_targeted_subset() -> None:
     manifest = load_json(REPOSITORY_ROOT / "schemas/ocsf/manifest.json")
 
     assert len(manifest["commit"]) == 40
     assert len(manifest["archive_sha256"]) == 64
     assert manifest["license"] == "Apache-2.0"
-    assert manifest["vendored"] is False
+    assert manifest["vendored"] == "targeted_subset"
+    subset = load_json(REPOSITORY_ROOT / manifest["subset_path"] / "manifest.json")
+    assert subset["commit"] == manifest["commit"]
+    assert subset["archive_sha256"] == manifest["archive_sha256"]

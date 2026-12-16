@@ -6,6 +6,7 @@
   "archive_sha256": "59d2ca6f6419fb92d0521e9c188350ace7a9819e1d757854bc17352930f4f8db",
   "license": "Apache-2.0",
   "retrieved_on": "2026-12-15",
-  "vendored": false,
-  "status": "verified metadata only; targeted schema import pending review"
+  "vendored": "targeted_subset",
+  "status": "verified metadata; targeted subset (network_activity, authentication, api_activity) imported with bounded validator; independent review pending",
+  "subset_path": "schemas/ocsf/1.10.0"
 }

@@ -35,6 +35,9 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/cdos"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"schemas/ocsf/1.10.0" = "cdos/schema/_ocsf/1.10.0"
+
 [tool.pytest.ini_options]
 addopts = "-ra --strict-config --strict-markers"
 testpaths = ["tests"]

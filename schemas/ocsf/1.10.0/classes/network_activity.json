@@ -1,0 +1,603 @@
+{
+ "attributes": {
+  "action": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "action_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Allowed",
+    "2": "Denied",
+    "3": "Observed",
+    "4": "Modified",
+    "99": "Other"
+   },
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "activity_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Open",
+    "2": "Close",
+    "3": "Reset",
+    "4": "Fail",
+    "5": "Refuse",
+    "6": "Traffic",
+    "7": "Listen",
+    "99": "Other"
+   },
+   "is_array": false,
+   "requirement": "required",
+   "type": "integer_t"
+  },
+  "activity_name": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "actor": {
+   "is_array": false,
+   "profile": "host",
+   "requirement": "optional",
+   "type": "actor"
+  },
+  "additional_firewall_rules": {
+   "is_array": true,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "firewall_rule_evaluation"
+  },
+  "ai_agent": {
+   "is_array": false,
+   "profile": "ai_operation",
+   "requirement": "optional",
+   "type": "ai_agent"
+  },
+  "ai_capability": {
+   "is_array": false,
+   "profile": "ai_operation",
+   "requirement": "optional",
+   "type": "ai_capability"
+  },
+  "ai_model": {
+   "is_array": false,
+   "profile": "ai_operation",
+   "requirement": "recommended",
+   "type": "ai_model"
+  },
+  "ai_status": {
+   "is_array": false,
+   "profile": "ai_operation",
+   "requirement": "optional",
+   "type": "ai_status"
+  },
+  "api": {
+   "is_array": false,
+   "profile": "cloud",
+   "requirement": "optional",
+   "type": "api"
+  },
+  "app_name": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "app_protocol_name": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "attacks": {
+   "is_array": true,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "attack"
+  },
+  "attestation_list": {
+   "is_array": true,
+   "profile": "record_integrity",
+   "requirement": "optional",
+   "type": "attestation"
+  },
+  "authorizations": {
+   "is_array": true,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "authorization"
+  },
+  "category_name": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "category_uid": {
+   "enum": {
+    "4": "Network Activity"
+   },
+   "is_array": false,
+   "requirement": "required",
+   "type": "integer_t"
+  },
+  "class_name": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "class_uid": {
+   "enum": {
+    "4001": "Network Activity"
+   },
+   "is_array": false,
+   "requirement": "required",
+   "type": "integer_t"
+  },
+  "cloud": {
+   "is_array": false,
+   "profile": "cloud",
+   "requirement": "required",
+   "type": "cloud"
+  },
+  "confidence": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "confidence_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Low",
+    "2": "Medium",
+    "3": "High",
+    "99": "Other"
+   },
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "confidence_score": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "integer_t"
+  },
+  "connection_info": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "network_connection_info"
+  },
+  "count": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "integer_t"
+  },
+  "cumulative_traffic": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "network_traffic"
+  },
+  "delegation": {
+   "is_array": false,
+   "profile": "ai_operation",
+   "requirement": "optional",
+   "type": "delegation"
+  },
+  "device": {
+   "is_array": false,
+   "profile": "host",
+   "requirement": "recommended",
+   "type": "device"
+  },
+  "disposition": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "disposition_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Allowed",
+    "10": "Exonerated",
+    "11": "Corrected",
+    "12": "Partially Corrected",
+    "13": "Uncorrected",
+    "14": "Delayed",
+    "15": "Detected",
+    "16": "No Action",
+    "17": "Logged",
+    "18": "Tagged",
+    "19": "Alert",
+    "2": "Blocked",
+    "20": "Count",
+    "21": "Reset",
+    "22": "Captcha",
+    "23": "Challenge",
+    "24": "Access Revoked",
+    "25": "Rejected",
+    "26": "Unauthorized",
+    "27": "Error",
+    "3": "Quarantined",
+    "4": "Isolated",
+    "5": "Deleted",
+    "6": "Dropped",
+    "7": "Custom Action",
+    "8": "Approved",
+    "9": "Restored",
+    "99": "Other"
+   },
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "dst_endpoint": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "network_endpoint"
+  },
+  "duration": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "long_t"
+  },
+  "end_time": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "timestamp_t"
+  },
+  "enrichments": {
+   "is_array": true,
+   "requirement": "optional",
+   "type": "enrichment"
+  },
+  "firewall_rule": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "firewall_rule"
+  },
+  "initiator": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "initiator_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Source Endpoint",
+    "2": "Destination Endpoint",
+    "99": "Other"
+   },
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "is_alert": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "recommended",
+   "type": "boolean_t"
+  },
+  "is_src_dst_assignment_known": {
+   "deprecated": true,
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "boolean_t"
+  },
+  "ja4_fingerprint_list": {
+   "is_array": true,
+   "requirement": "optional",
+   "type": "ja4_fingerprint"
+  },
+  "load_balancer": {
+   "is_array": false,
+   "profile": "load_balancer",
+   "requirement": "recommended",
+   "type": "load_balancer"
+  },
+  "malware": {
+   "is_array": true,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "malware"
+  },
+  "malware_scan_info": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "malware_scan_info"
+  },
+  "message": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "string_t"
+  },
+  "message_context": {
+   "is_array": false,
+   "profile": "ai_operation",
+   "requirement": "optional",
+   "type": "message_context"
+  },
+  "metadata": {
+   "is_array": false,
+   "requirement": "required",
+   "type": "metadata"
+  },
+  "network_observation_point": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "network_endpoint"
+  },
+  "observables": {
+   "is_array": true,
+   "requirement": "recommended",
+   "type": "observable"
+  },
+  "observation_point": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "observation_point_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Source",
+    "2": "Destination",
+    "3": "Neither",
+    "4": "Both",
+    "99": "Other"
+   },
+   "is_array": false,
+   "requirement": "optional",
+   "type": "integer_t"
+  },
+  "osint": {
+   "is_array": true,
+   "profile": "osint",
+   "requirement": "required",
+   "type": "osint"
+  },
+  "packet_list": {
+   "is_array": true,
+   "requirement": "optional",
+   "type": "packet"
+  },
+  "policy": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "policy"
+  },
+  "proxy": {
+   "deprecated": true,
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "network_proxy"
+  },
+  "proxy_connection_info": {
+   "is_array": false,
+   "profile": "network_proxy",
+   "requirement": "recommended",
+   "type": "network_connection_info"
+  },
+  "proxy_endpoint": {
+   "is_array": false,
+   "profile": "network_proxy",
+   "requirement": "optional",
+   "type": "network_proxy"
+  },
+  "proxy_http_request": {
+   "is_array": false,
+   "profile": "network_proxy",
+   "requirement": "optional",
+   "type": "http_request"
+  },
+  "proxy_http_response": {
+   "is_array": false,
+   "profile": "network_proxy",
+   "requirement": "optional",
+   "type": "http_response"
+  },
+  "proxy_tls": {
+   "is_array": false,
+   "profile": "network_proxy",
+   "requirement": "recommended",
+   "type": "tls"
+  },
+  "proxy_traffic": {
+   "is_array": false,
+   "profile": "network_proxy",
+   "requirement": "recommended",
+   "type": "network_traffic"
+  },
+  "raw_data": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "raw_data_hash": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "fingerprint"
+  },
+  "raw_data_size": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "long_t"
+  },
+  "risk_details": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "risk_level": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "risk_level_id": {
+   "enum": {
+    "0": "Info",
+    "1": "Low",
+    "2": "Medium",
+    "3": "High",
+    "4": "Critical",
+    "99": "Other"
+   },
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "integer_t"
+  },
+  "risk_score": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "integer_t"
+  },
+  "severity": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "severity_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Informational",
+    "2": "Low",
+    "3": "Medium",
+    "4": "High",
+    "5": "Critical",
+    "6": "Fatal",
+    "99": "Other"
+   },
+   "is_array": false,
+   "requirement": "required",
+   "type": "integer_t"
+  },
+  "src_endpoint": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "network_endpoint"
+  },
+  "start_time": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "timestamp_t"
+  },
+  "status": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "string_t"
+  },
+  "status_code": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "string_t"
+  },
+  "status_detail": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "string_t"
+  },
+  "status_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Success",
+    "2": "Failure",
+    "99": "Other"
+   },
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "time": {
+   "is_array": false,
+   "requirement": "required",
+   "type": "timestamp_t"
+  },
+  "timezone_offset": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "tls": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "tls"
+  },
+  "traffic": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "network_traffic"
+  },
+  "type_name": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "type_uid": {
+   "enum": {
+    "400100": "Network Activity: Unknown",
+    "400101": "Network Activity: Open",
+    "400102": "Network Activity: Close",
+    "400103": "Network Activity: Reset",
+    "400104": "Network Activity: Fail",
+    "400105": "Network Activity: Refuse",
+    "400106": "Network Activity: Traffic",
+    "400107": "Network Activity: Listen",
+    "400199": "Network Activity: Other"
+   },
+   "is_array": false,
+   "requirement": "required",
+   "type": "long_t"
+  },
+  "unmapped": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "object"
+  },
+  "url": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "url"
+  }
+ },
+ "caption": "Network Activity",
+ "category": "network",
+ "category_uid": 4,
+ "class_uid": 4001,
+ "constraints": {
+  "at_least_one": [
+   "dst_endpoint",
+   "src_endpoint"
+  ]
+ },
+ "extends_chain": [
+  "base_event",
+  "network",
+  "network_activity"
+ ],
+ "name": "network_activity",
+ "profiles": [
+  "cloud",
+  "datetime",
+  "host",
+  "osint",
+  "record_integrity",
+  "security_control",
+  "network_proxy",
+  "load_balancer",
+  "ai_operation"
+ ]
+}
