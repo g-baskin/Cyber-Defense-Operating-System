@@ -12,6 +12,7 @@ from uuid import UUID, uuid4
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
+from cdos.evidence.models import EVIDENCE_AUDIT_REASONS
 from cdos.jobs.models import JOB_AUDIT_REASONS
 from cdos.policy.engine import (
     Operation,
@@ -64,6 +65,7 @@ _POLICY_REASONS = frozenset(
         "operation_not_supported",
     }
     | JOB_AUDIT_REASONS
+    | EVIDENCE_AUDIT_REASONS
 )
 
 
@@ -260,6 +262,7 @@ class AuditService:
         validator: PrincipalValidator | None,
         supported: frozenset[Operation],
         run_id: UUID | None,
+        precheck: Callable[[], str | None] | None = None,
     ) -> PolicyDecision:
         decision_id = str(uuid4())
         try:
@@ -274,6 +277,21 @@ class AuditService:
                 decision_id=decision_id,
                 expires_at=request.principal.expires_at,
             )
+        if decision.allowed and request.operation in supported and precheck is not None:
+            # Data-dependent guard (e.g. evidence classification ceiling), evaluated only after
+            # the policy allows. A returned reason becomes an audited denial; errors fail closed.
+            try:
+                denial = precheck()
+            except Exception:
+                denial = "policy_unavailable"
+            if denial is not None:
+                decision = decision.model_copy(
+                    update={
+                        "allowed": False,
+                        "reason": denial if denial in _POLICY_REASONS else "policy_unavailable",
+                        "authorized_operations": frozenset(),
+                    }
+                )
         if decision.allowed and request.operation not in supported:
             decision = decision.model_copy(
                 update={
@@ -306,14 +324,21 @@ class AuditService:
         operation: Callable[[], _T],
         run_id: UUID | None = None,
         passthrough: tuple[type[Exception], ...] = (),
+        precheck: Callable[[], str | None] | None = None,
     ) -> _T:
         """Gate a freshly server-derived request; return a result only after both commits.
+
+        ``precheck`` is an optional side-effect-free guard run after the policy allows.
 
         Exceptions of a ``passthrough`` type (fixed, redacted domain errors) are re-raised after
         the failed outcome is recorded; all others become ``AuditedOperationFailed``.
         """
         decision = self._authorize_recorded(
-            request, validator=validator, supported=_READ_OPERATIONS, run_id=run_id
+            request,
+            validator=validator,
+            supported=_READ_OPERATIONS,
+            run_id=run_id,
+            precheck=precheck,
         )
         try:
             result = operation()
@@ -342,8 +367,11 @@ class AuditService:
         operation: Callable[[_C], _T],
         run_id: UUID | None = None,
         passthrough: tuple[type[Exception], ...] = (),
+        precheck: Callable[[], str | None] | None = None,
     ) -> _T:
         """Authorize and audit, then mutate inside ``transaction``.
+
+        ``precheck`` is an optional side-effect-free guard run after the policy allows.
 
         The decision record commits before any mutation. The success outcome is appended while
         the mutation transaction is still open; if that append fails, the mutation rolls back.
@@ -351,7 +379,11 @@ class AuditService:
         appended, the append-only outcome cannot be amended; the service is marked degraded.
         """
         decision = self._authorize_recorded(
-            request, validator=validator, supported=_MUTATION_OPERATIONS, run_id=run_id
+            request,
+            validator=validator,
+            supported=_MUTATION_OPERATIONS,
+            run_id=run_id,
+            precheck=precheck,
         )
         outcome_recorded = False
         try:
