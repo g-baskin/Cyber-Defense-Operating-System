@@ -4,7 +4,8 @@ Trust boundary: callers pass a server-derived ``PrincipalContext``; tenant scope
 from that principal and is enforced again by PostgreSQL forced RLS. The job audit record is
 appended through ``cdos_append_job_audit`` on the same connection, so a failed audit insert
 rolls back the job transition (fail closed). Denials stay denied even when audit is unavailable.
-No connector or external execution happens here (ENG-012 owns fixture execution).
+No connector or external execution happens here: the ENG-012 worker runs the fixture adapter
+and records only a bounded, row-free ``QueryResultSummary`` through ``record_query_result``.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from sqlalchemy import Engine, func, insert, select, text, update
 from sqlalchemy.engine import Connection, RowMapping
 
 from cdos.audit.service import AuditPhase, AuditRecord, AuditResult
+from cdos.connectors.results import QueryState
 from cdos.domain.identity import PrincipalContext, Role, TenantResource
 from cdos.jobs.models import (
     ACTIVE_STATUSES,
@@ -40,6 +42,8 @@ from cdos.jobs.models import (
     JobStatus,
     JobSubmission,
     JobTransition,
+    JobType,
+    QueryResultSummary,
 )
 from cdos.persistence.database import tenant_transaction
 from cdos.persistence.schema import job_run
@@ -328,6 +332,52 @@ class JobService:
 
         return self._transact(worker, body)
 
+    def on_behalf_of(self, worker: PrincipalContext, lease: JobLease) -> PrincipalContext:
+        """Return the submitter snapshot for a running job after the worker recheck.
+
+        The snapshot is not trusted by itself: callers must authorize the query with it, which
+        revalidates the identity against the current provider.
+        """
+
+        def body(ctx: _Ctx) -> PrincipalContext:
+            row = self._leased_row(ctx, worker, lease, {JobStatus.RUNNING})
+            self._recheck(ctx, worker, row)
+            self._allow(ctx, worker, Operation.ASSESS, lease.job_id, JobTransition.JOB_CONTEXT_READ)
+            return _submitter(row)
+
+        return self._transact(worker, body)
+
+    def record_query_result(
+        self, worker: PrincipalContext, lease: JobLease, summary: QueryResultSummary
+    ) -> JobRecord:
+        """Finish a running fixture query job; status and error code derive from the state.
+
+        complete/partial -> succeeded; cancelled -> cancelled; denied -> failed
+        (authorization_revoked); invalid -> failed (query_invalid); unavailable -> failed
+        (source_unavailable, retryable); failed -> failed (executor_timeout/executor_failed).
+        """
+        status, code, transition, result = _query_outcome(summary)
+
+        def body(ctx: _Ctx) -> JobRecord:
+            row = self._leased_row(ctx, worker, lease, {JobStatus.RUNNING})
+            if row["job_type"] != JobType.FIXTURE_QUERY.value:
+                self._deny(ctx, worker, Operation.ASSESS, lease.job_id, "invalid_transition")
+            self._recheck(ctx, worker, row)
+            self._update(
+                ctx,
+                lease.job_id,
+                status=status.value,
+                lease_owner=None,
+                lease_expires_at=None,
+                fencing_token=job_run.c.fencing_token + 1,
+                error_code=None if code is None else code.value,
+                result_summary=json.loads(summary.model_dump_json()),
+            )
+            self._allow(ctx, worker, Operation.ASSESS, lease.job_id, transition, result=result)
+            return _record(self._row(ctx, lease.job_id))
+
+        return self._transact(worker, body)
+
     def fail(
         self, worker: PrincipalContext, lease: JobLease, error_code: JobErrorCode
     ) -> JobRecord:
@@ -405,6 +455,7 @@ class JobService:
                 status=JobStatus.QUEUED.value,
                 fencing_token=job_run.c.fencing_token + 1,
                 error_code=None,
+                result_summary=None,
             )
             self._allow(ctx, principal, Operation.UPDATE, job_id, JobTransition.JOB_REQUEUED)
             return _record(self._row(ctx, job_id))
@@ -787,6 +838,25 @@ class JobService:
             .where(job_run.c.tenant_id == ctx.tenant_id, job_run.c.job_id == job_id)
             .values(updated_at=ctx.now, **values)
         )
+
+
+def _query_outcome(
+    summary: QueryResultSummary,
+) -> tuple[JobStatus, JobErrorCode | None, JobTransition, AuditResult]:
+    failed = (JobStatus.FAILED, JobTransition.JOB_FAILED, AuditResult.FAILED)
+    if summary.state in {QueryState.COMPLETE, QueryState.PARTIAL}:
+        return JobStatus.SUCCEEDED, None, JobTransition.JOB_SUCCEEDED, AuditResult.SUCCEEDED
+    if summary.state is QueryState.CANCELLED:
+        return JobStatus.CANCELLED, None, JobTransition.JOB_CANCELLED, AuditResult.FAILED
+    code = {
+        QueryState.DENIED: JobErrorCode.AUTHORIZATION_REVOKED,
+        QueryState.INVALID: JobErrorCode.QUERY_INVALID,
+        QueryState.UNAVAILABLE: JobErrorCode.SOURCE_UNAVAILABLE,
+    }.get(summary.state)
+    if code is None:
+        timeout = summary.reason in {"source_timeout", "deadline_exceeded"}
+        code = JobErrorCode.EXECUTOR_TIMEOUT if timeout else JobErrorCode.EXECUTOR_FAILED
+    return failed[0], code, failed[1], failed[2]
 
 
 def _id(row: RowMapping | None) -> UUID | None:

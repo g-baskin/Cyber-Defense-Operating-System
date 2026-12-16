@@ -99,7 +99,15 @@ def test_error_code_sets_are_closed_and_disjoint() -> None:
         "deadline_exceeded",
         "authorization_revoked",
         "version_changed",
+        "query_invalid",
+        "source_unavailable",
     }
+    assert JobErrorCode.QUERY_INVALID in NON_RETRYABLE_ERROR_CODES
+    assert JobErrorCode.SOURCE_UNAVAILABLE not in NON_RETRYABLE_ERROR_CODES
+    # Query outcome codes are set by the service from the result state, never by a worker.
+    assert WORKER_ERROR_CODES.isdisjoint(
+        {JobErrorCode.QUERY_INVALID, JobErrorCode.SOURCE_UNAVAILABLE}
+    )
 
 
 @pytest.mark.parametrize("reason", sorted(JOB_AUDIT_REASONS))
@@ -136,3 +144,90 @@ def test_service_rejects_lease_outside_p1_bound(lease_seconds: int) -> None:
             catalog_version="2026.12.15-1",
             lease_seconds=lease_seconds,
         )
+
+
+def fixture_submission(**parameter_overrides: Any) -> dict[str, Any]:
+    raw = raw_submission(job_type="fixture_query")
+    raw["parameters"] = dict(raw["parameters"], kind="fixture_query", **parameter_overrides)
+    return raw
+
+
+def test_fixture_query_is_enabled_and_validated() -> None:
+    """ENG-012 enabled the type; its parameters are still strictly bounded."""
+    from cdos.jobs.models import ENABLED_JOB_TYPES
+
+    assert ENABLED_JOB_TYPES == frozenset({JobType.SYNTHETIC_NOOP, JobType.FIXTURE_QUERY})
+    accepted = parse_job_submission(fixture_submission())
+    assert accepted.job_type is JobType.FIXTURE_QUERY
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        # Type/kind mismatch in both directions.
+        raw_submission(job_type="fixture_query"),
+        dict(fixture_submission(), job_type="synthetic_noop"),
+        # No caller path, fixture ID, tenant, URL or command on the job or the query.
+        fixture_submission(path=f"../{SENTINEL}"),
+        fixture_submission(fixture_id=SENTINEL),
+        fixture_submission(tenant_id=str(uuid4())),
+        fixture_submission(query={"source_id": "source-a", "url": f"http://{SENTINEL}"}),
+        fixture_submission(query={"query_string": SENTINEL}),
+        fixture_submission(query=None),
+    ],
+)
+def test_invalid_fixture_query_submissions_are_rejected(raw: dict[str, Any]) -> None:
+    with pytest.raises(JobContractError) as error:
+        parse_job_submission(raw)
+    assert SENTINEL not in str(error.value)
+
+
+def _summary(state: str, reason: str | None = None, **extra: Any) -> Any:
+    from cdos.jobs.models import QueryResultSummary
+
+    values: dict[str, Any] = {
+        "query_ref": "query-ref-1",
+        "state": state,
+        "reason": reason,
+        "returned_count": 0,
+        "returned_bytes": 24,
+        "result_sha256": "0" * 64,
+        "supports_no_matches": False,
+    }
+    if state in {"complete", "partial"}:
+        values["retrieved_at"] = START
+        values.setdefault("partial_reasons", ("deadline",) if state == "partial" else ())
+    values.update(extra)
+    return QueryResultSummary.model_validate(values)
+
+
+@pytest.mark.parametrize(
+    ("state", "reason", "status", "code"),
+    [
+        ("complete", None, "succeeded", None),
+        ("partial", None, "succeeded", None),
+        ("cancelled", "cancel_requested", "cancelled", None),
+        ("denied", "no_matching_grant", "failed", "authorization_revoked"),
+        ("invalid", "fixture_unknown", "failed", "query_invalid"),
+        ("unavailable", "throttled", "failed", "source_unavailable"),
+        ("failed", "source_timeout", "failed", "executor_timeout"),
+        ("failed", "source_error", "failed", "executor_failed"),
+    ],
+)
+def test_record_query_result_state_mapping(
+    state: str, reason: str | None, status: str, code: str | None
+) -> None:
+    from cdos.jobs.service import _query_outcome
+
+    job_status, error_code, _, _ = _query_outcome(_summary(state, reason))
+    assert job_status.value == status
+    assert (None if error_code is None else error_code.value) == code
+
+
+def test_summary_only_claims_no_matches_for_complete_zero() -> None:
+    assert _summary("complete", matched_count=0, supports_no_matches=True).supports_no_matches
+    for state, extra in (("partial", {"matched_count": 0}), ("complete", {"matched_count": 3})):
+        with pytest.raises(ValueError):
+            _summary(state, supports_no_matches=True, **extra)
+    with pytest.raises(ValueError):
+        _summary("complete", reason="x" * 41)

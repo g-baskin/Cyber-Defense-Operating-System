@@ -1,0 +1,25 @@
+{
+  "test_id": "S06a",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-06"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-012"
+  ],
+  "expected_outcome": "No source-write, external AI or arbitrary query path; the worker rechecks actor, source and scope before execution.",
+  "actual_outcome": "Adapter is read-only over packaged data; worker rechecks job policy/versions, re-authorizes on behalf of the submitter against current inventory and grants; tenant B query without grants denied and audited; tenant B worker cannot lease tenant A jobs. Full run: 438 passed, 0 skipped.",
+  "commit": "a53e897bed617786cc63782a9126be23dbdcf899",
+  "artifact_digests": {},
+  "fixture_revision": "ENG-012 packaged fixtures network-sample-tenant-a-v1/b-v1 (SHA-256 pinned in code), generated network-bulk-tenant-a-v1, F06 fault fixtures",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1:5547, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T04:01:50Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Covers the S06a/S06d fixture-adapter portion only.",
+    "Local run on a non-pinned interpreter; hosted CI is the authoritative run.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}

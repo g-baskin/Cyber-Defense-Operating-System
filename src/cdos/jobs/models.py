@@ -24,7 +24,9 @@ from pydantic import (
     model_validator,
 )
 
+from cdos.connectors.limits import P1_MAX_RESULT_BYTES, P1_MAX_SAMPLE_ROWS
 from cdos.connectors.query import QuerySpec
+from cdos.connectors.results import PartialReason, QueryResult, QueryState, ResultWarning
 
 # Proposed P1 local evaluation ceilings (validation plan section 5); not measured capacity.
 P1_MAX_JOB_SECONDS = 30
@@ -39,11 +41,13 @@ EXPIRY_BATCH_SIZE = 20
 
 class JobType(StrEnum):
     SYNTHETIC_NOOP = "synthetic_noop"
-    # Reserved for the ENG-012 fixture adapter; submissions are denied until it is enabled.
+    # ENG-012: executes against the enumerated local fixture adapter only.
     FIXTURE_QUERY = "fixture_query"
 
 
-ENABLED_JOB_TYPES = frozenset({JobType.SYNTHETIC_NOOP})
+ENABLED_JOB_TYPES = frozenset({JobType.SYNTHETIC_NOOP, JobType.FIXTURE_QUERY})
+# Stored job result summaries are bounded (migration 20261216_0006 check constraint).
+MAX_RESULT_SUMMARY_BYTES = 4_096
 
 
 class JobStatus(StrEnum):
@@ -72,13 +76,16 @@ class JobErrorCode(StrEnum):
     DEADLINE_EXCEEDED = "deadline_exceeded"
     AUTHORIZATION_REVOKED = "authorization_revoked"
     VERSION_CHANGED = "version_changed"
+    # ENG-012 fixture query outcomes recorded by the service from the result state.
+    QUERY_INVALID = "query_invalid"
+    SOURCE_UNAVAILABLE = "source_unavailable"
 
 
 WORKER_ERROR_CODES = frozenset(
     {JobErrorCode.EXECUTOR_FAILED, JobErrorCode.EXECUTOR_TIMEOUT, JobErrorCode.RESULT_REJECTED}
 )
 NON_RETRYABLE_ERROR_CODES = frozenset(
-    {JobErrorCode.AUTHORIZATION_REVOKED, JobErrorCode.VERSION_CHANGED}
+    {JobErrorCode.AUTHORIZATION_REVOKED, JobErrorCode.VERSION_CHANGED, JobErrorCode.QUERY_INVALID}
 )
 
 
@@ -111,6 +118,7 @@ class JobTransition(StrEnum):
     JOB_CANCELLED = "job_cancelled"
     JOB_TIMED_OUT = "job_timed_out"
     JOB_REQUEUED = "job_requeued"
+    JOB_CONTEXT_READ = "job_context_read"
 
 
 JOB_AUDIT_REASONS = frozenset(
@@ -183,6 +191,64 @@ def parse_job_submission(raw: object) -> JobSubmission:
         raise JobContractError() from None
 
 
+class QueryResultSummary(BaseModel):
+    """Bounded, row-free record of a fixture query outcome stored on the job.
+
+    Holds state, counts, reasons, warnings, source time bounds and a SHA-256 digest of the
+    canonical returned payload; never raw rows, bucket values or caller text.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    query_ref: str = Field(min_length=1, max_length=200)
+    state: QueryState
+    reason: str | None = Field(default=None, pattern=r"^[a-z_]{1,40}$")
+    partial_reasons: tuple[PartialReason, ...] = Field(default=(), max_length=6)
+    warnings: tuple[ResultWarning, ...] = Field(default=(), max_length=4)
+    matched_count: StrictInt | None = Field(default=None, ge=0)
+    returned_count: StrictInt = Field(ge=0, le=P1_MAX_SAMPLE_ROWS)
+    returned_bytes: StrictInt = Field(ge=0, le=P1_MAX_RESULT_BYTES)
+    result_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    supports_no_matches: bool
+    retrieved_at: AwareDatetime | None = None
+    earliest_event_at: AwareDatetime | None = None
+    latest_event_at: AwareDatetime | None = None
+
+    @classmethod
+    def from_result(cls, result: QueryResult) -> QueryResultSummary:
+        payload = {
+            "rows": [row.values for row in result.rows],
+            "buckets": [[list(bucket.group), bucket.count] for bucket in result.buckets],
+        }
+        encoded = json.dumps(payload, separators=(",", ":"), sort_keys=True, allow_nan=False)
+        times = result.source_times
+        return cls(
+            query_ref=result.query_ref,
+            state=result.state,
+            reason=result.reason,
+            partial_reasons=tuple(sorted(result.partial_reasons)),
+            warnings=tuple(sorted(result.warnings)),
+            matched_count=result.matched_count,
+            returned_count=result.returned_count,
+            returned_bytes=result.returned_bytes,
+            result_sha256=hashlib.sha256(encoded.encode("utf-8")).hexdigest(),
+            supports_no_matches=result.supports_no_matches,
+            retrieved_at=result.retrieved_at,
+            earliest_event_at=None if times is None else times.earliest_event_at,
+            latest_event_at=None if times is None else times.latest_event_at,
+        )
+
+    @model_validator(mode="after")
+    def _bounded(self) -> Self:
+        if len(self.model_dump_json().encode("utf-8")) > MAX_RESULT_SUMMARY_BYTES:
+            raise ValueError("result summary too large")
+        if self.supports_no_matches and not (
+            self.state is QueryState.COMPLETE and self.matched_count == 0
+        ):
+            raise ValueError("only a complete zero result supports no matches")
+        return self
+
+
 class JobRecord(BaseModel):
     """Server-authored job view; never contains credentials or raw error text."""
 
@@ -206,6 +272,7 @@ class JobRecord(BaseModel):
     submitter_actor_id: UUID
     created_at: AwareDatetime
     updated_at: AwareDatetime
+    result_summary: QueryResultSummary | None = None
 
 
 class JobLease(BaseModel):
