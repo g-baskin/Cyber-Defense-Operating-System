@@ -26,7 +26,7 @@ from cdos.jobs.models import (
     parse_job_submission,
 )
 from cdos.ops.database import P1_LIMITS, ConnectionLimits, DatabaseProbe
-from cdos.ops.metrics import MAX_ROUTE_SERIES, Metrics
+from cdos.ops.metrics import MAX_REQUEST_SERIES, MAX_ROUTE_SERIES, Metrics
 from cdos.settings import Settings
 
 SENTINEL = "synthetic-secret-sentinel-eng025"
@@ -193,3 +193,32 @@ async def test_default_app_makes_no_outbound_connections(monkeypatch: pytest.Mon
     for path in ("/health/live", "/health/ready", "/metrics", "/api/v1/system/capabilities"):
         assert (await get(app, path)).status_code in {200, 503}
     assert attempts == []
+
+
+def _request_series(metrics: Metrics) -> list[str]:
+    return [
+        line
+        for line in metrics.render().splitlines()
+        if line.startswith("cdos_http_requests_total")
+    ]
+
+
+def test_custom_methods_fold_to_bounded_series() -> None:
+    metrics = Metrics()
+    for index in range(1000):
+        metrics.observe("/health/live", f"X-CUSTOM-{index}", 200, 0.01)
+    metrics.observe("/health/live", "GET", 200, 0.01)
+    series = _request_series(metrics)
+    assert len(series) == 2
+    assert any('method="other"' in line and line.endswith(" 1000") for line in series)
+    assert "X-CUSTOM" not in metrics.render()
+
+
+def test_total_request_series_are_capped() -> None:
+    metrics = Metrics()
+    for route in range(MAX_ROUTE_SERIES):
+        for method in ("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"):
+            for status in (200, 301, 404, 500):
+                metrics.observe(f"/r/{route}", method, status, 0.01)
+    # Overflow folds into route/method "other"; only the status class (at most 6) remains.
+    assert MAX_REQUEST_SERIES < len(_request_series(metrics)) <= MAX_REQUEST_SERIES + 6

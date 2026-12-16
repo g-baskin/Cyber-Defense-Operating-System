@@ -18,6 +18,7 @@ import json
 import re
 import shutil
 import subprocess  # noqa: S404 - fixed argument vectors, no shell
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -34,6 +35,7 @@ MANIFEST_VERSION = "cdos-backup-1"
 _CONTAINER = re.compile(r"^[0-9a-f]{12,64}$")
 _IDENT = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 _TIMEOUT_S = 600
+_SNAPSHOT = re.compile(r"^[0-9A-F]+-[0-9A-F]+-[0-9]+$")
 _CHUNK = 1 << 20
 
 
@@ -96,10 +98,14 @@ def repository_head(root: Path) -> str:
 
 def _snapshot(admin_url: str) -> dict[str, Any]:
     with psycopg.connect(admin_url, row_factory=dict_row) as connection:
-        head = connection.execute("SELECT version_num FROM alembic_version").fetchone()
-        audit = connection.execute("SELECT count(*) AS n FROM audit_event").fetchone()
-        evidence = connection.execute("SELECT count(*) AS n FROM evidence_record").fetchone()
-        version = connection.execute("SHOW server_version_num").fetchone()
+        return _read_counts(connection)
+
+
+def _read_counts(connection: psycopg.Connection[dict[str, Any]]) -> dict[str, Any]:
+    head = connection.execute("SELECT version_num FROM alembic_version").fetchone()
+    audit = connection.execute("SELECT count(*) AS n FROM audit_event").fetchone()
+    evidence = connection.execute("SELECT count(*) AS n FROM evidence_record").fetchone()
+    version = connection.execute("SHOW server_version_num").fetchone()
     if not (head and audit and evidence and version):
         raise BackupError("database snapshot unavailable")
     return {
@@ -110,18 +116,40 @@ def _snapshot(admin_url: str) -> dict[str, Any]:
     }
 
 
-def backup(target: Target, admin_url: str, out_dir: Path) -> Path:
-    """Write ``<database>-<UTC>.dump`` and its manifest; return the manifest path."""
+def backup(
+    target: Target,
+    admin_url: str,
+    out_dir: Path,
+    *,
+    after_snapshot: Callable[[], None] | None = None,
+) -> Path:
+    """Write ``<database>-<UTC>.dump`` and its manifest; return the manifest path.
+
+    The manifest counts and the dump come from one snapshot: a REPEATABLE READ transaction
+    exports its snapshot, reads the counts, and stays open while ``pg_dump --snapshot`` runs,
+    so writes committed meanwhile are in neither. ``after_snapshot`` is a test hook that runs
+    after the counts are read and before the dump starts.
+    """
     out_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     dump = out_dir / f"{target.database}-{stamp}.dump"
-    before = _snapshot(admin_url)
-    with dump.open("wb") as handle:
-        _run(
-            ["exec", target.container_id, "pg_dump", "-U", target.superuser, "--format=custom",
-             "--create", "--dbname", target.database],
-            stdout=handle, stderr=subprocess.DEVNULL,
-        )  # fmt: skip
+    with psycopg.connect(admin_url, row_factory=dict_row) as connection:
+        connection.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
+        connection.read_only = True
+        with connection.transaction():
+            exported = connection.execute("SELECT pg_export_snapshot() AS id").fetchone()
+            if not exported or not _SNAPSHOT.fullmatch(str(exported["id"])):
+                raise BackupError("database snapshot unavailable")
+            before = _read_counts(connection)
+            if after_snapshot is not None:
+                after_snapshot()
+            with dump.open("wb") as handle:
+                _run(
+                    ["exec", target.container_id, "pg_dump", "-U", target.superuser,
+                     "--format=custom", "--create", f"--snapshot={exported['id']}",
+                     "--dbname", target.database],
+                    stdout=handle, stderr=subprocess.DEVNULL,
+                )  # fmt: skip
     dump.chmod(0o600)
     manifest = {
         "manifest_version": MANIFEST_VERSION,

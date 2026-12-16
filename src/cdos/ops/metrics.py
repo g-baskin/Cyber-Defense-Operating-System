@@ -14,6 +14,12 @@ from collections.abc import Callable, Mapping
 
 LATENCY_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0)
 MAX_ROUTE_SERIES = 200
+# Hard ceiling on (route, method, status) request series; beyond it, new combinations fold into
+# route="other", method="other" (status class kept, at most 6 more series) so memory and
+# output stay bounded.
+MAX_REQUEST_SERIES = 2000
+ALLOWED_METHODS = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})
+_OTHER_METHOD = "other"
 _OTHER_ROUTE = "other"
 
 
@@ -29,10 +35,15 @@ class Metrics:
 
     def observe(self, route: str, method: str, status: int, seconds: float) -> None:
         status_class = f"{status // 100}xx" if 100 <= status <= 599 else "other"
+        method = method if method in ALLOWED_METHODS else _OTHER_METHOD
         with self._lock:
             routes = {key[0] for key in self._counts}
             if route not in routes and len(routes) >= MAX_ROUTE_SERIES:
                 route = _OTHER_ROUTE
+            if (route, method, status_class) not in self._requests and len(
+                self._requests
+            ) >= MAX_REQUEST_SERIES:
+                route, method = _OTHER_ROUTE, _OTHER_METHOD
             key = (route, method)
             self._requests[(route, method, status_class)] = (
                 self._requests.get((route, method, status_class), 0) + 1

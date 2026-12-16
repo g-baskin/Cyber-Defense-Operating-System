@@ -15,7 +15,7 @@
   - `DatabaseProbe` runs `SELECT 1` under a 1 s local statement timeout and fails closed without detail.
 - **Metrics** (`cdos.ops.metrics`, `/metrics`):
   - Prometheus text format: uptime, CPU, peak RSS, threads, request counts and latency histogram by route template, method and status class, and job queue depth (queued/leased/running, summed per tenant under RLS by `cdos.ops.queue`).
-  - No IDs, tenants or raw paths appear. Route series are capped at 200.
+  - No IDs, tenants or raw paths appear. Route series are capped at 200; HTTP methods outside GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS become `other`; total request series are capped at 2000 (overflow folds into route and method `other`).
   - Only direct loopback clients are served; proxy headers or non-loopback clients get 404. The endpoint is excluded from OpenAPI.
 - **Caps:** these are verified by tests and documented in the runbook: retry cap 2, deadline 30 s, queue 5 and active 1 per tenant, page size 100, plus the database timeouts above. P1 refuses `external_network_enabled`.
 - **Compose** (`compose.yaml`):
@@ -24,6 +24,7 @@
   - No literal secrets appear in the file.
 - **Backup/restore** (`cdos.ops.backup`, `scripts/backup_restore.py`):
   - Backup runs `pg_dump --format=custom --create` inside the container and writes a SHA-256 manifest recording size, migration head, row counts and server version. Files are mode 0600.
+  - The manifest counts and the dump come from one exported snapshot (a REPEATABLE READ transaction held open while `pg_dump --snapshot` runs). The test commits a write between the counts and the dump; the write is in neither, and verify passes.
   - Restore refuses a checksum mismatch or an existing database, then runs `pg_restore --create --exit-on-error`.
   - Verify checks the migration head (against the manifest and the repository), the row counts, every audit record digest and every evidence seal. P1 has no audit hash chain; each row's digest is checked.
 - **Docs:** [runbook](../RUNBOOK.md) (start, stop, teardown, backup, restore, credential rotation, incident steps) and [incident review simulation](../INCIDENT-REVIEW-SIMULATION.md) (synthetic tabletop).
@@ -31,7 +32,7 @@
 ## Executed checks
 
 - `uv run --frozen ruff check .`: pass. `uv run --frozen mypy src`: pass (155 files), after rebasing on `origin/main` with #36 and #39 included.
-- Unit: `tests/test_operability.py` (12) and `tests/test_compose.py` (4): **16 passed**.
+- Unit: `tests/test_operability.py` (14) and `tests/test_compose.py` (4): **18 passed**.
 - Integration on pinned PostgreSQL 16.16 (own container, loopback, generated passwords outside the repository; container removed by exact ID afterwards): `tests/integration/test_operability_db.py` (1) and `tests/integration/test_backup_restore.py` (1): **2 passed**.
   - The backup/restore test seeds data, backs up, confirms restore refuses an existing database and a tampered archive, tears down (drops `cdos`), restores into a fresh database and verifies. It then confirms that roles, grants and forced RLS survive: tenant B sees none of tenant A's evidence, and the runtime role cannot read audit.
   - It runs only with `CDOS_DESTRUCTIVE_RESTORE_TEST=1` and `CDOS_POSTGRES_CONTAINER`, so it is skipped in CI unless configured.

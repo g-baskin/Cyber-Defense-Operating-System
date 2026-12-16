@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 from urllib.parse import urlparse
+from uuid import UUID
 
 import pytest
 from sqlalchemy import create_engine, text
@@ -70,7 +71,16 @@ def test_backup_teardown_restore_and_verify(tmp_path: Path) -> None:
 
     target = Target(CONTAINER)
     head = repository_head(ROOT)
-    manifest_path = backup(target, ADMIN_URL, tmp_path / "backup")
+    late: list[UUID] = []
+    # A write committed after the snapshot's counts but before pg_dump starts must be in
+    # neither the counts nor the archive (one exported snapshot).
+    manifest_path = backup(
+        target,
+        ADMIN_URL,
+        tmp_path / "backup",
+        after_snapshot=lambda: late.append(seed().evidence_id),
+    )
+    assert len(late) == 1
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     dump = manifest_path.parent / manifest["dump_file"]
     assert manifest["migration_head"] == head and manifest["format"] == "pg_dump-custom"
@@ -107,6 +117,7 @@ def test_backup_teardown_restore_and_verify(tmp_path: Path) -> None:
         with tenant_transaction(runtime, TB) as connection:
             assert connection.scalar(text("SELECT count(*) FROM evidence_record")) == 0
         assert first.evidence_id in ids_a and len(ids_a) == 2
+        assert late[0] not in ids_a
         with pytest.raises(DBAPIError):
             with tenant_transaction(runtime, TA) as connection:
                 connection.execute(text("SELECT * FROM audit_event"))
