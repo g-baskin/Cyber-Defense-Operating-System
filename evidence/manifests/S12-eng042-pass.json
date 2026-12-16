@@ -1,0 +1,27 @@
+{
+  "test_id": "S12",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-12"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-042"
+  ],
+  "expected_outcome": "Metric authorization is identical to the underlying reads, and evidence above the caller's clearance is withheld from the metric as it is from the read.",
+  "actual_outcome": "For six principals, each area's 200/403 equals the policy decision for the underlying resource and operation (assessment/read, evidence/list, finding/list, case/read) and matches /api/v1/coverage and /api/v1/health/sources (finding and case lists compared at the policy decision); the summary needs every permission and audits each area read in order, stopping at the first denial; an analyst (internal clearance) has a confidential health record withheld and counted (denominator unknown, reason withheld_above_clearance) while an admin sees it; a withheld source outside the eligible population is counted but leaves the eligible denominator known (1/1); finding digests exclude actors so redaction does not change results. Metrics tests: 33 passed locally after the #48 review fixes (earlier, with test_workspace_api, test_findings_health_api, test_repository_artifacts and test_release_assurance, 110 passed). Full suite verified by hosted CI on the PR.",
+  "commit": "1e176f30fe406d437898345b6f73de716fda053b",
+  "artifact_digests": {},
+  "fixture_revision": "Synthetic tenant A/B records authored in tests/test_metrics.py: sealed ENG-014/021 health evidence over two 30-minute windows (F05 and clean harness records), ENG-015 findings and status events, ENG-036 case states; ENG-038 view from F01/F02/F03 with in-memory approved catalog and use cases; ATT&CK 20.1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database, synthetic only; full suite verified by hosted CI (authoritative)",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Backend only; the Management screen is a separate UI follow-up.",
+    "UI-002 has no validation-plan test ID or acceptance plan yet; these manifests trace S01 and S12 only.",
+    "Metric inputs are server-configured in memory; no persistence or scheduled recomputation.",
+    "Case metrics use the same case/read decision as GET /api/v1/cases.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
