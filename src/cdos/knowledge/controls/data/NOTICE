@@ -1,0 +1,11 @@
+CDOS control catalog subsets (ENG-039)
+
+nist-csf-2.0.json and nist-sp800-53-r5.json are minimized derivatives (identifiers, titles,
+hierarchy and withdrawn status only) of the NIST Cybersecurity Framework 2.0 and NIST SP 800-53
+Rev. 5 (release 5.2.0) OSCAL catalogs published by NIST in https://github.com/usnistgov/oscal-content
+at commit f0de6d8d8c059d374f15e0ae07508d82e370fc1d (tag v1.6.0).
+
+These are works of the United States government, in the public domain within the United States;
+NIST waives copyright and related rights worldwide under CC0 1.0. The subsets were reformatted by
+CDOS and are not endorsed by NIST. Consult the official publications for authoritative text:
+https://doi.org/10.6028/NIST.CSWP.29 and https://doi.org/10.6028/NIST.SP.800-53r5
