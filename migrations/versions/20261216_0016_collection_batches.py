@@ -5,16 +5,18 @@ record in the same transaction that finishes the job, and the job row keeps the 
 (evidence ID and content digest). One batch per job; the reference is written only on the
 running -> succeeded transition and is immutable afterwards.
 
-Revision ID: 20261216_0014
-Revises: 20261216_0013
+Revision ID: 20261216_0016
+Revises: 20261216_0014
 """
 
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "20261216_0014"
-down_revision = "20261216_0013"
+revision = "20261216_0016"
+# NOTE: rebase at merge. 0015 (intel) is in flight; set down_revision to main's head at
+# merge time. Chained to main's current head (0014, security graph) for now.
+down_revision = "20261216_0014"
 branch_labels = None
 depends_on = None
 
