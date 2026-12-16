@@ -5,7 +5,7 @@ from __future__ import annotations
 from uuid import UUID
 
 import pytest
-from harness import TENANT_A, TENANT_B, IdentityHarness
+from harness import TENANT_A, TENANT_B, FixtureCatalog, IdentityHarness
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError, IntegrityError
@@ -59,10 +59,22 @@ def test_principal_derived_context_sees_only_own_tenant(
             )
 
 
+def _manifest_sources(catalog: FixtureCatalog, tenant_ref: str) -> tuple[UUID, ...]:
+    """Expected source resources, derived from the harness manifests, not from the seeding."""
+    return tuple(sorted(f.manifest.source_resource_id for f in catalog.for_tenant(tenant_ref)))
+
+
 def test_no_context_and_cross_tenant_writes_are_denied(
-    harness_runtime_engine: Engine, seeded_harness_database: dict[UUID, tuple[UUID, ...]]
+    harness_runtime_engine: Engine,
+    seeded_harness_database: dict[UUID, tuple[UUID, ...]],
+    fixture_catalog: FixtureCatalog,
 ) -> None:
-    resource_b = seeded_harness_database[TENANT_B.tenant_id][0]
+    expected_a = _manifest_sources(fixture_catalog, TENANT_A.tenant_ref)
+    expected_b = _manifest_sources(fixture_catalog, TENANT_B.tenant_ref)
+    assert expected_a and expected_b and set(expected_a).isdisjoint(expected_b)
+    assert seeded_harness_database[TENANT_A.tenant_id] == expected_a
+    assert seeded_harness_database[TENANT_B.tenant_id] == expected_b
+    resource_b = expected_b[0]
     with harness_runtime_engine.connect() as connection:
         assert connection.scalar(select(func.count()).select_from(tenant_resource)) == 0
     with pytest.raises(DBAPIError):
@@ -86,6 +98,10 @@ def test_no_context_and_cross_tenant_writes_are_denied(
             )
     with tenant_transaction(harness_runtime_engine, TENANT_B.tenant_id) as connection:
         stored = TenantResourceRepository(connection, TENANT_B.tenant_id).list()
+        # Exactly the manifest-declared tenant-B sources: no injected cross-tenant row and
+        # nothing from tenant A. Every row read back carries tenant B's identifier.
+        assert all(item.tenant_id == TENANT_B.tenant_id for item in stored)
         assert [(item.resource_id, item.resource_type) for item in stored] == [
-            (resource_b, "source")
+            (resource_id, "source") for resource_id in expected_b
         ]
+        assert {item.resource_id for item in stored}.isdisjoint(expected_a)
