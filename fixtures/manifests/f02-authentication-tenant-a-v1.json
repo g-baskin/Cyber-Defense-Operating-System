@@ -1,0 +1,92 @@
+{
+  "manifest_version": "cdos-fixture-manifest-v1",
+  "fixture_id": "F02-authentication-tenant-a-v1",
+  "fixture_family": "F02",
+  "status": "synthetic_records_implemented",
+  "event_family": "authentication",
+  "format": "json",
+  "profile_candidate": "synthetic-idp.authentication r1",
+  "design_manifest": "manifests/authentication-v1.json",
+  "approved_source_reference": "Independently authored CDOS synthetic record contract (ENG-017); no vendor documentation, export or mapping was used",
+  "reference_clock": "2026-01-15T12:30:00Z",
+  "window": {
+    "start": "2026-01-15T12:00:00Z",
+    "end": "2026-01-15T12:15:00Z"
+  },
+  "source_semantics": [
+    "actor and target accounts are separate roles; an absent actor is an explicit unknown, not the target",
+    "success, failure and unknown outcomes stay distinct; a failure reason exists only for failures",
+    "event time and receipt time are separate values"
+  ],
+  "test_ids": [
+    "V01",
+    "V05",
+    "V06",
+    "V08",
+    "S07"
+  ],
+  "engineering_task_ids": [
+    "ENG-017"
+  ],
+  "data_classification": "synthetic_public",
+  "contains_real_data": false,
+  "model_execution": false,
+  "external_network": false,
+  "tenant_id": "00000000-0000-4000-8000-00000000000a",
+  "tenant_slug": "synthetic-tenant-a",
+  "source_resource_id": "40000000-0000-4000-8000-0000000f020a",
+  "records_file": "records/f02/authentication-tenant-a-v1.json",
+  "records_sha256": "b1ebe0e76d2d3791c37172600f15813bf62c26dfa9313508eb84534fd18b7fef",
+  "expected_file": "expected/f02/authentication-tenant-a-v1.json",
+  "expected_sha256": "37fec4666836bc69581ca181fdeccbcd566590d41270398e8a60fb6f41607fab",
+  "record_cases": [
+    {
+      "record_id": "a-f02-0001",
+      "case": "valid record"
+    },
+    {
+      "record_id": "a-f02-0002",
+      "case": "valid record"
+    },
+    {
+      "record_id": "a-f02-0003",
+      "case": "valid record"
+    },
+    {
+      "record_id": "a-f02-0004",
+      "case": "valid record"
+    },
+    {
+      "record_id": "a-f02-0005",
+      "case": "valid record"
+    },
+    {
+      "record_id": "a-f02-0006",
+      "case": "quarantined: invalid_timestamp"
+    }
+  ],
+  "query_cases": [
+    {
+      "case_id": "full-window",
+      "window": {
+        "start": "2026-01-15T12:00:00Z",
+        "end": "2026-01-15T12:15:00Z"
+      },
+      "row_limit": 100
+    }
+  ],
+  "access_cases": [
+    {
+      "case_id": "a-admin-read-source",
+      "principal_key": "a.admin",
+      "operation": "read",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "b-analyst-cross-tenant-read",
+      "principal_key": "b.analyst",
+      "operation": "read",
+      "resource_type": "source"
+    }
+  ]
+}

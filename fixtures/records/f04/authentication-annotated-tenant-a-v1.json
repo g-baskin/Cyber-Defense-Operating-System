@@ -1,0 +1,226 @@
+[
+  {
+    "record_id": "a-f04-auth-01",
+    "event_time": "2026-01-15T12:13:00.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ava-k@tenant-a.example"
+    },
+    "protocol": "oidc",
+    "result": "success",
+    "mfa": {
+      "used": true,
+      "factor": "push"
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "app_ref": "payroll-portal"
+  },
+  {
+    "record_id": "a-f04-auth-02",
+    "event_time": "2026-01-15T12:13:00.000Z",
+    "event_kind": "logon",
+    "protocol": "oidc",
+    "result": "success",
+    "mfa": {
+      "used": true,
+      "factor": "push"
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "session_id": "s-a-0101",
+    "app_ref": "payroll-portal"
+  },
+  {
+    "record_id": "a-f04-auth-03",
+    "event_time": "2026-01-15T12:13:00.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ava-k@tenant-a.example"
+    },
+    "protocol": "oidc",
+    "result": "success",
+    "mfa": {
+      "used": null
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "session_id": "s-a-0101",
+    "app_ref": "payroll-portal"
+  },
+  {
+    "record_id": "a-f04-auth-04",
+    "event_time": "2026-01-15T12:13:00.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ava-k@tenant-a.example"
+    },
+    "protocol": "oidc",
+    "result": null,
+    "mfa": {
+      "used": true,
+      "factor": "push"
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "session_id": "s-a-0101",
+    "app_ref": "payroll-portal"
+  },
+  {
+    "record_id": "a-f04-auth-05",
+    "event_time": "2026-01-15T12:13:00.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ava-k@tenant-a.example"
+    },
+    "protocol": "oidc",
+    "result": "failure",
+    "mfa": {
+      "used": true,
+      "factor": "push"
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "app_ref": "payroll-portal",
+    "failure_reason": ""
+  },
+  {
+    "record_id": "a-f04-auth-06",
+    "event_time": "2026-01-15T12:13:00.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ava-k@tenant-a.example"
+    },
+    "protocol": "oidc",
+    "result": "success",
+    "mfa": {
+      "used": true,
+      "factor": "push"
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "session_id": "s-a-0101",
+    "app_ref": ""
+  },
+  {
+    "record_id": "a-f04-auth-07",
+    "event_time": "2026-01-15T12:13:00.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ava-k@tenant-a.example"
+    },
+    "protocol": "oidc",
+    "result": "success",
+    "mfa": {
+      "used": true,
+      "factor": "push"
+    },
+    "client": {
+      "ip": "[REDACTED]"
+    },
+    "session_id": "s-a-0101",
+    "app_ref": "payroll-portal"
+  },
+  {
+    "record_id": "a-f04-auth-08",
+    "event_time": "2026-01-15T12:13:00.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "[REDACTED]"
+    },
+    "protocol": "oidc",
+    "result": "success",
+    "mfa": {
+      "used": true,
+      "factor": "push"
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "session_id": "s-a-0101",
+    "app_ref": "payroll-portal"
+  },
+  {
+    "record_id": "a-f04-auth-09",
+    "event_time": "2026-01-15T12:13:00.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ava-k@tenant-a.example"
+    },
+    "protocol": "oidc",
+    "result": "success",
+    "mfa": {
+      "used": "yes",
+      "factor": "push"
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "session_id": "s-a-0101",
+    "app_ref": "payroll-portal"
+  },
+  {
+    "record_id": "a-f04-auth-10",
+    "event_time": "2026-01-15T12:13:00.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ava-k@tenant-a.example"
+    },
+    "protocol": "legacy_token",
+    "result": "success",
+    "mfa": {
+      "used": true,
+      "factor": "push"
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "session_id": "s-a-0101",
+    "app_ref": "payroll-portal"
+  },
+  {
+    "record_id": "a-f04-auth-11",
+    "event_time": "2026-01-15T12:13:00.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ava-k@tenant-a.example"
+    },
+    "protocol": "oidc",
+    "result": "success",
+    "mfa": {
+      "used": true,
+      "factor": "push"
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "session_id": "s-a-0101",
+    "app_ref": "payroll-portal",
+    "risk_hint": "low"
+  },
+  {
+    "record_id": "a-f04-auth-12",
+    "event_time": "2026-01-15T12:13:00.000Z",
+    "event_kind": "logon",
+    "target": {
+      "user_id": "ava-k@tenant-a.example"
+    },
+    "protocol": "oidc",
+    "result": "partial",
+    "mfa": {
+      "used": true,
+      "factor": "push"
+    },
+    "client": {
+      "ip": "192.0.2.21"
+    },
+    "session_id": "s-a-0101",
+    "app_ref": "payroll-portal"
+  }
+]

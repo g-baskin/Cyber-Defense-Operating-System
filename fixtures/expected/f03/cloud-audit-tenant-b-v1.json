@@ -1,0 +1,195 @@
+{
+  "fixture_id": "F03-cloud-audit-tenant-b-v1",
+  "oracle_version": "eng017-hand-authored-v1",
+  "tenant_id": "00000000-0000-4000-8000-00000000000b",
+  "mapping_id": "synthetic-cloud.audit.ocsf-api-activity",
+  "mapping_revision": 1,
+  "product_version": "2026.1",
+  "edition": "standard",
+  "record_count": 5,
+  "status_counts": {
+    "accepted": 3,
+    "quarantined": 2
+  },
+  "records": [
+    {
+      "record_id": "b-f03-0001",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 5,
+        "actor": {
+          "user": {
+            "uid": "ana-q@tenant-b.test"
+          }
+        },
+        "cloud": {
+          "region": "synth-west-2"
+        },
+        "status_id": 1
+      },
+      "absent_ocsf": [
+        [
+          "actor",
+          "iam_role"
+        ],
+        [
+          "actor",
+          "session"
+        ]
+      ],
+      "subjects": {
+        "actor_user": "ana-q@tenant-b.test",
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": "user",
+        "target_user": null,
+        "service": "block-storage",
+        "operation": "list_volumes",
+        "resource": null,
+        "region": "synth-west-2",
+        "outcome": "succeeded",
+        "unknown": [
+          "actor_role",
+          "actor_session",
+          "resource"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:01:00.000Z",
+        "receipt_delay_ms": 500,
+        "ingestion_delay_ms": 500
+      },
+      "field_outcomes": {
+        "resource.id": "absent_optional"
+      },
+      "unmapped": []
+    },
+    {
+      "record_id": "b-f03-0002",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 3,
+        "actor": {
+          "user": {
+            "uid": "svc-backup"
+          },
+          "iam_role": {
+            "name": "backup-operator"
+          },
+          "session": {
+            "uid": "rs-b-0002"
+          }
+        },
+        "status_id": 1
+      },
+      "absent_ocsf": [],
+      "subjects": {
+        "actor_user": "svc-backup",
+        "actor_role": "backup-operator",
+        "actor_session": "rs-b-0002",
+        "principal_type": "service",
+        "target_user": null,
+        "service": "object-store",
+        "operation": "update_lifecycle",
+        "resource": "bkt-b-0001",
+        "region": "synth-west-2",
+        "outcome": "succeeded",
+        "unknown": []
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:05:00.000Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {},
+      "unmapped": [
+        [
+          "resource.id",
+          "declared_unmapped"
+        ]
+      ]
+    },
+    {
+      "record_id": "b-f03-0003",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 4,
+        "status_id": 2,
+        "src_endpoint": {
+          "ip": "2001:db8::30"
+        },
+        "api": {
+          "response": {
+            "error": "access_denied"
+          }
+        }
+      },
+      "absent_ocsf": [
+        [
+          "cloud",
+          "region"
+        ]
+      ],
+      "subjects": {
+        "actor_user": "ana-q@tenant-b.test",
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": "user",
+        "target_user": null,
+        "service": "directory-admin",
+        "operation": "delete_account",
+        "resource": "acct-b-0004",
+        "region": null,
+        "outcome": "denied",
+        "unknown": [
+          "actor_role",
+          "actor_session",
+          "region"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:07:00.000Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "region": "missing_conditional"
+      },
+      "unmapped": [
+        [
+          "resource.id",
+          "declared_unmapped"
+        ]
+      ]
+    },
+    {
+      "record_id": "b-f03-0004",
+      "status": "quarantined",
+      "quarantine": [
+        [
+          "timezone_conflict",
+          "event_time"
+        ]
+      ],
+      "field_outcomes": {
+        "event_time": "invalid_value"
+      }
+    },
+    {
+      "record_id": "b-f03-0005",
+      "status": "quarantined",
+      "quarantine": [
+        [
+          "missing_required",
+          "principal.id"
+        ]
+      ],
+      "field_outcomes": {
+        "principal.id": "missing_required"
+      }
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "record_id": "a-f03-0001",
+    "event_time": "2026-01-15T12:02:00.000Z",
+    "received_time": "2026-01-15T12:02:01.500Z",
+    "ingested_time": "2026-01-15T12:02:03.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user"
+    },
+    "caller": {
+      "ip": "192.0.2.50"
+    },
+    "service": "block-storage",
+    "operation": "list_volumes",
+    "operation_kind": "list",
+    "resource": {
+      "id": null
+    },
+    "region": "synth-east-1",
+    "request_id": "req-a-0001",
+    "outcome": "succeeded",
+    "response": {
+      "status": 200
+    },
+    "pipeline": {
+      "collector": "collector-01.tenant-a.example"
+    }
+  },
+  {
+    "record_id": "a-f03-0002",
+    "event_time": "2026-01-15T12:04:00.000Z",
+    "received_time": "2026-01-15T12:04:00.800Z",
+    "principal": {
+      "id": "svc-deployer",
+      "type": "service",
+      "assumed_role": "deploy-writer",
+      "session_id": "rs-a-0002"
+    },
+    "caller": {
+      "ip": "192.0.2.51"
+    },
+    "service": "block-storage",
+    "operation": "delete_snapshot",
+    "operation_kind": "delete",
+    "resource": {
+      "id": "snap-a-0042"
+    },
+    "region": "synth-east-1",
+    "request_id": "req-a-0002",
+    "outcome": "denied",
+    "response": {
+      "status": 403,
+      "error_code": "access_denied"
+    }
+  },
+  {
+    "record_id": "a-f03-0003",
+    "event_time": "2026-01-15T12:06:30.000Z",
+    "received_time": "2026-01-15T12:06:30.300Z",
+    "principal": {
+      "id": "ops-user-2@tenant-a.example",
+      "type": "unknown"
+    },
+    "caller": {
+      "ip": "198.51.100.20"
+    },
+    "service": "directory-admin",
+    "operation": "describe_account",
+    "operation_kind": "describe",
+    "resource": {
+      "id": "acct-a-0009"
+    },
+    "request_id": "req-a-0003",
+    "outcome": "unknown"
+  },
+  {
+    "record_id": "a-f03-0004",
+    "event_time": "2026-01-15T12:08:00.000Z",
+    "principal": {
+      "id": "fed-user-7@tenant-a.example",
+      "type": "federated"
+    },
+    "caller": {
+      "ip": "192.0.2.52"
+    },
+    "service": "object-store",
+    "operation": "create_bucket",
+    "operation_kind": "create",
+    "resource": {
+      "id": "bkt-a-0003"
+    },
+    "region": "synth-east-1",
+    "request_id": "req-a-0004",
+    "outcome": "succeeded",
+    "response": {
+      "status": 201
+    }
+  },
+  {
+    "record_id": "a-f03-0005",
+    "event_time": "2026-01-15T12:10:00.000Z",
+    "received_time": "2026-01-15T12:10:02.000Z",
+    "ingested_time": "2026-01-15T12:10:01.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user"
+    },
+    "caller": {
+      "ip": "192.0.2.50"
+    },
+    "service": "object-store",
+    "operation": "update_bucket_policy",
+    "operation_kind": "update",
+    "resource": {
+      "id": "bkt-a-0003"
+    },
+    "region": "synth-east-1",
+    "request_id": "req-a-0005",
+    "outcome": "error",
+    "response": {
+      "status": 500,
+      "error_code": "internal_error"
+    }
+  },
+  {
+    "record_id": "a-f03-0006",
+    "event_time": "2026-01-15T12:12:00.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user"
+    },
+    "caller": {
+      "ip": "203.0.113.300"
+    },
+    "service": "block-storage",
+    "operation": "list_volumes",
+    "operation_kind": "list",
+    "region": "synth-east-1",
+    "request_id": "req-a-0006",
+    "outcome": "succeeded",
+    "response": {
+      "status": 200
+    }
+  }
+]

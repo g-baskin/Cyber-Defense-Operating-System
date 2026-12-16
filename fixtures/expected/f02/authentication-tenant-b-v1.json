@@ -1,0 +1,220 @@
+{
+  "fixture_id": "F02-authentication-tenant-b-v1",
+  "oracle_version": "eng017-hand-authored-v1",
+  "tenant_id": "00000000-0000-4000-8000-00000000000b",
+  "mapping_id": "synthetic-idp.authentication.ocsf-authentication",
+  "mapping_revision": 1,
+  "product_version": "2.0",
+  "edition": "standard",
+  "record_count": 5,
+  "status_counts": {
+    "accepted": 4,
+    "quarantined": 1
+  },
+  "records": [
+    {
+      "record_id": "b-f02-0001",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 1,
+        "user": {
+          "uid": "eli-s@tenant-b.test"
+        },
+        "status_id": 1,
+        "auth_protocol_id": 4,
+        "src_endpoint": {
+          "ip": "203.0.113.10"
+        },
+        "session": {
+          "uid": "s-b-0001"
+        }
+      },
+      "absent_ocsf": [
+        [
+          "actor"
+        ],
+        [
+          "is_mfa"
+        ]
+      ],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "eli-s@tenant-b.test",
+        "service": "claims-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "success",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:02:00.000Z",
+        "receipt_delay_ms": 250,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "mfa.used": "absent_optional",
+        "mfa.factor": "missing_conditional"
+      },
+      "unmapped": []
+    },
+    {
+      "record_id": "b-f02-0002",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "user": {
+          "uid": "fay-t@tenant-b.test"
+        },
+        "status_id": 2,
+        "status_detail": "account_locked",
+        "auth_protocol_id": 2,
+        "is_mfa": false
+      },
+      "absent_ocsf": [
+        [
+          "actor"
+        ],
+        [
+          "session"
+        ]
+      ],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "fay-t@tenant-b.test",
+        "service": "claims-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "failure",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:04:00.000Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "session_id": "missing_conditional"
+      },
+      "unmapped": []
+    },
+    {
+      "record_id": "b-f02-0003",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "actor": {
+          "user": {
+            "uid": "helpdesk-2@tenant-b.test"
+          }
+        },
+        "user": {
+          "uid": "gus-w@tenant-b.test"
+        },
+        "status_id": 1,
+        "auth_protocol_id": 5,
+        "src_endpoint": {
+          "ip": "2001:db8::25"
+        }
+      },
+      "absent_ocsf": [
+        [
+          "status_detail"
+        ]
+      ],
+      "subjects": {
+        "actor_user": "helpdesk-2@tenant-b.test",
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "gus-w@tenant-b.test",
+        "service": "claims-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "success",
+        "unknown": []
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:06:00.000Z",
+        "receipt_delay_ms": 1000,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {},
+      "unmapped": [
+        [
+          "mfa.factor",
+          "declared_unmapped"
+        ]
+      ]
+    },
+    {
+      "record_id": "b-f02-0004",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 2,
+        "type_uid": 300202,
+        "user": {
+          "uid": "eli-s@tenant-b.test"
+        },
+        "status_id": 1,
+        "session": {
+          "uid": "s-b-0001"
+        }
+      },
+      "absent_ocsf": [
+        [
+          "actor"
+        ]
+      ],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "eli-s@tenant-b.test",
+        "service": "claims-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "success",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:08:00.000Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {},
+      "unmapped": []
+    },
+    {
+      "record_id": "b-f02-0005",
+      "status": "quarantined",
+      "quarantine": [
+        [
+          "missing_required",
+          "target.user_id"
+        ]
+      ],
+      "field_outcomes": {
+        "target.user_id": "missing_required"
+      }
+    }
+  ]
+}

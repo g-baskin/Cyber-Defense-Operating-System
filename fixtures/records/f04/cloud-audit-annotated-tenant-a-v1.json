@@ -1,0 +1,228 @@
+[
+  {
+    "record_id": "a-f04-cloud-01",
+    "event_time": "2026-01-15T12:13:30.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user"
+    },
+    "caller": {
+      "ip": "192.0.2.50"
+    },
+    "service": "block-storage",
+    "operation": "list_volumes",
+    "operation_kind": "list",
+    "request_id": "req-a-0101",
+    "outcome": "succeeded",
+    "response": {
+      "status": 200
+    }
+  },
+  {
+    "record_id": "a-f04-cloud-02",
+    "event_time": "2026-01-15T12:13:30.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user"
+    },
+    "caller": {
+      "ip": "192.0.2.50"
+    },
+    "service": "block-storage",
+    "operation": "list_volumes",
+    "operation_kind": "list",
+    "region": "synth-east-1",
+    "outcome": "succeeded",
+    "response": {
+      "status": 200
+    }
+  },
+  {
+    "record_id": "a-f04-cloud-03",
+    "event_time": "2026-01-15T12:13:30.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user"
+    },
+    "caller": {
+      "ip": "192.0.2.50"
+    },
+    "service": "block-storage",
+    "operation": "list_volumes",
+    "operation_kind": "list",
+    "region": "synth-east-1",
+    "request_id": "req-a-0101",
+    "outcome": "succeeded",
+    "response": {
+      "status": 200
+    },
+    "resource": {
+      "id": null
+    }
+  },
+  {
+    "record_id": "a-f04-cloud-04",
+    "event_time": "2026-01-15T12:13:30.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user"
+    },
+    "caller": {
+      "ip": "192.0.2.50"
+    },
+    "service": "block-storage",
+    "operation": null,
+    "operation_kind": "list",
+    "region": "synth-east-1",
+    "request_id": "req-a-0101",
+    "outcome": "succeeded",
+    "response": {
+      "status": 200
+    }
+  },
+  {
+    "record_id": "a-f04-cloud-05",
+    "event_time": "2026-01-15T12:13:30.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user",
+      "assumed_role": ""
+    },
+    "caller": {
+      "ip": "192.0.2.50"
+    },
+    "service": "block-storage",
+    "operation": "list_volumes",
+    "operation_kind": "list",
+    "region": "synth-east-1",
+    "request_id": "req-a-0101",
+    "outcome": "succeeded",
+    "response": {
+      "status": 200
+    }
+  },
+  {
+    "record_id": "a-f04-cloud-06",
+    "event_time": "2026-01-15T12:13:30.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user"
+    },
+    "caller": {
+      "ip": "[REDACTED]"
+    },
+    "service": "block-storage",
+    "operation": "list_volumes",
+    "operation_kind": "list",
+    "region": "synth-east-1",
+    "request_id": "req-a-0101",
+    "outcome": "succeeded",
+    "response": {
+      "status": 200
+    }
+  },
+  {
+    "record_id": "a-f04-cloud-07",
+    "event_time": "2026-01-15T12:13:30.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user"
+    },
+    "caller": {
+      "ip": "192.0.2.50"
+    },
+    "service": "block-storage",
+    "operation": "list_volumes",
+    "operation_kind": "list",
+    "region": "synth-east-1",
+    "request_id": "req-a-0101",
+    "outcome": "succeeded",
+    "response": {
+      "status": "200"
+    }
+  },
+  {
+    "record_id": "a-f04-cloud-08",
+    "event_time": "2026-01-15T12:13:30.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "federated"
+    },
+    "caller": {
+      "ip": "192.0.2.50"
+    },
+    "service": "block-storage",
+    "operation": "list_volumes",
+    "operation_kind": "list",
+    "region": "synth-east-1",
+    "request_id": "req-a-0101",
+    "outcome": "succeeded",
+    "response": {
+      "status": 200
+    }
+  },
+  {
+    "record_id": "a-f04-cloud-09",
+    "event_time": "2026-01-15T12:13:30.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user"
+    },
+    "caller": {
+      "ip": "192.0.2.50"
+    },
+    "service": "block-storage",
+    "operation": "list_volumes",
+    "operation_kind": "list",
+    "region": "synth-east-1",
+    "request_id": "req-a-0101",
+    "outcome": "partial",
+    "response": {
+      "status": 200
+    }
+  },
+  {
+    "record_id": "a-f04-cloud-10",
+    "event_time": "2026-01-15T12:13:30.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user"
+    },
+    "caller": {
+      "ip": "192.0.2.50"
+    },
+    "service": "block-storage",
+    "operation": "list_volumes",
+    "operation_kind": "list",
+    "region": "synth-east-1",
+    "request_id": "req-a-0101",
+    "outcome": "succeeded",
+    "response": {
+      "status": 200
+    },
+    "trace_hint": "t-1"
+  },
+  {
+    "record_id": "a-f04-cloud-11",
+    "event_time": "2026-01-15T12:13:30.000Z",
+    "principal": {
+      "id": "ops-user-1@tenant-a.example",
+      "type": "user"
+    },
+    "caller": {
+      "ip": "192.0.2.50"
+    },
+    "service": "block-storage",
+    "operation": "list_volumes",
+    "operation_kind": "list",
+    "region": "synth-east-1",
+    "request_id": "req-a-0101",
+    "outcome": "succeeded",
+    "response": {
+      "status": 200
+    },
+    "resource": {
+      "id": "[REDACTED]"
+    }
+  }
+]

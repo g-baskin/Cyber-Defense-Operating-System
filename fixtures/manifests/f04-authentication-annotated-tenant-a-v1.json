@@ -1,0 +1,115 @@
+{
+  "manifest_version": "cdos-fixture-manifest-v1",
+  "fixture_id": "F04-authentication-annotated-tenant-a-v1",
+  "fixture_family": "F04",
+  "status": "synthetic_records_implemented",
+  "event_family": "authentication",
+  "format": "json",
+  "profile_candidate": "synthetic-idp.authentication r1",
+  "design_manifest": "manifests/annotated-fields-v1.json",
+  "approved_source_reference": "Independently authored CDOS synthetic record contract (ENG-017); no vendor documentation, export or mapping was used",
+  "reference_clock": "2026-01-15T12:30:00Z",
+  "window": {
+    "start": "2026-01-15T12:00:00Z",
+    "end": "2026-01-15T12:15:00Z"
+  },
+  "source_semantics": [
+    "each annotated case isolates one field condition against an otherwise valid record",
+    "optional or conditional omissions are reported, not treated as universally defective"
+  ],
+  "test_ids": [
+    "V01",
+    "V05",
+    "V06",
+    "V08",
+    "S07"
+  ],
+  "engineering_task_ids": [
+    "ENG-017"
+  ],
+  "data_classification": "synthetic_public",
+  "contains_real_data": false,
+  "model_execution": false,
+  "external_network": false,
+  "tenant_id": "00000000-0000-4000-8000-00000000000a",
+  "tenant_slug": "synthetic-tenant-a",
+  "source_resource_id": "40000000-0000-4000-8000-0000000f041a",
+  "records_file": "records/f04/authentication-annotated-tenant-a-v1.json",
+  "records_sha256": "02d565735f7380bcea0f79d102fc0b244819635ba88ff8bf772511398276579c",
+  "expected_file": "expected/f04/authentication-annotated-tenant-a-v1.json",
+  "expected_sha256": "7d17b654b8d59f59ac7e7c9480dee25e5bd534a203babda44fac31ff79a581d7",
+  "record_cases": [
+    {
+      "record_id": "a-f04-auth-01",
+      "case": "conditional field absent; reported, not a defect"
+    },
+    {
+      "record_id": "a-f04-auth-02",
+      "case": "required field absent"
+    },
+    {
+      "record_id": "a-f04-auth-03",
+      "case": "optional field explicitly null"
+    },
+    {
+      "record_id": "a-f04-auth-04",
+      "case": "required field explicitly null"
+    },
+    {
+      "record_id": "a-f04-auth-05",
+      "case": "conditional field empty"
+    },
+    {
+      "record_id": "a-f04-auth-06",
+      "case": "required field empty"
+    },
+    {
+      "record_id": "a-f04-auth-07",
+      "case": "optional field redacted"
+    },
+    {
+      "record_id": "a-f04-auth-08",
+      "case": "required participant redacted; not guessed"
+    },
+    {
+      "record_id": "a-f04-auth-09",
+      "case": "value of the wrong native type"
+    },
+    {
+      "record_id": "a-f04-auth-10",
+      "case": "documented native value with no OCSF target"
+    },
+    {
+      "record_id": "a-f04-auth-11",
+      "case": "field outside the profile retained as unmapped"
+    },
+    {
+      "record_id": "a-f04-auth-12",
+      "case": "value outside the documented enum"
+    }
+  ],
+  "query_cases": [
+    {
+      "case_id": "full-window",
+      "window": {
+        "start": "2026-01-15T12:00:00Z",
+        "end": "2026-01-15T12:15:00Z"
+      },
+      "row_limit": 100
+    }
+  ],
+  "access_cases": [
+    {
+      "case_id": "a-admin-read-source",
+      "principal_key": "a.admin",
+      "operation": "read",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "b-analyst-cross-tenant-read",
+      "principal_key": "b.analyst",
+      "operation": "read",
+      "resource_type": "source"
+    }
+  ]
+}

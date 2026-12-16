@@ -102,6 +102,26 @@ class SemanticRole(StrEnum):
     BYTES_TO_DESTINATION = "bytes_to_destination"
     BYTES_TO_SOURCE = "bytes_to_source"
     COLLECTOR_IDENTITY = "collector_identity"
+    # ENG-017 authentication and cloud audit roles. Actor (who acted) and target (whose account
+    # was authenticated) are distinct roles and are never merged.
+    INGESTION_TIME = "ingestion_time"
+    ACTOR_USER = "actor_user"
+    ACTOR_ROLE = "actor_role"
+    ACTOR_SESSION = "actor_session"
+    PRINCIPAL_TYPE = "principal_type"
+    TARGET_USER = "target_user"
+    AUTH_PROTOCOL = "auth_protocol"
+    AUTH_FACTOR = "auth_factor"
+    MFA_USED = "mfa_used"
+    OUTCOME = "outcome"
+    OUTCOME_REASON = "outcome_reason"
+    SERVICE_NAME = "service_name"
+    OPERATION = "operation"
+    ACTIVITY = "activity"
+    RESOURCE_IDENTIFIER = "resource_identifier"
+    CLOUD_REGION = "cloud_region"
+    REQUEST_IDENTIFIER = "request_identifier"
+    RESPONSE_STATUS = "response_status"
     OTHER = "other"
 
 

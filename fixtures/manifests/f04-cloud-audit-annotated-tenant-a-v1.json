@@ -1,0 +1,111 @@
+{
+  "manifest_version": "cdos-fixture-manifest-v1",
+  "fixture_id": "F04-cloud-audit-annotated-tenant-a-v1",
+  "fixture_family": "F04",
+  "status": "synthetic_records_implemented",
+  "event_family": "cloud_audit",
+  "format": "json",
+  "profile_candidate": "synthetic-cloud.audit r1",
+  "design_manifest": "manifests/annotated-fields-v1.json",
+  "approved_source_reference": "Independently authored CDOS synthetic record contract (ENG-017); no vendor documentation, export or mapping was used",
+  "reference_clock": "2026-01-15T12:30:00Z",
+  "window": {
+    "start": "2026-01-15T12:00:00Z",
+    "end": "2026-01-15T12:15:00Z"
+  },
+  "source_semantics": [
+    "each annotated case isolates one field condition against an otherwise valid record",
+    "optional or conditional omissions are reported, not treated as universally defective"
+  ],
+  "test_ids": [
+    "V01",
+    "V05",
+    "V06",
+    "V08",
+    "S07"
+  ],
+  "engineering_task_ids": [
+    "ENG-017"
+  ],
+  "data_classification": "synthetic_public",
+  "contains_real_data": false,
+  "model_execution": false,
+  "external_network": false,
+  "tenant_id": "00000000-0000-4000-8000-00000000000a",
+  "tenant_slug": "synthetic-tenant-a",
+  "source_resource_id": "40000000-0000-4000-8000-0000000f042a",
+  "records_file": "records/f04/cloud-audit-annotated-tenant-a-v1.json",
+  "records_sha256": "85c0794dcd5df297e7cb58a11ac1d4a798142f288522fd71122c2d0546d2710e",
+  "expected_file": "expected/f04/cloud-audit-annotated-tenant-a-v1.json",
+  "expected_sha256": "af7de03dcca2c96f10420383e3b7b5947111fc054ebcc30706db3b1e42f0824d",
+  "record_cases": [
+    {
+      "record_id": "a-f04-cloud-01",
+      "case": "conditional field absent; reported, not a defect"
+    },
+    {
+      "record_id": "a-f04-cloud-02",
+      "case": "required field absent"
+    },
+    {
+      "record_id": "a-f04-cloud-03",
+      "case": "optional field explicitly null"
+    },
+    {
+      "record_id": "a-f04-cloud-04",
+      "case": "required field explicitly null"
+    },
+    {
+      "record_id": "a-f04-cloud-05",
+      "case": "conditional field empty"
+    },
+    {
+      "record_id": "a-f04-cloud-06",
+      "case": "required participant redacted; not guessed"
+    },
+    {
+      "record_id": "a-f04-cloud-07",
+      "case": "value of the wrong native type"
+    },
+    {
+      "record_id": "a-f04-cloud-08",
+      "case": "documented native value with no OCSF target"
+    },
+    {
+      "record_id": "a-f04-cloud-09",
+      "case": "value outside the documented enum"
+    },
+    {
+      "record_id": "a-f04-cloud-10",
+      "case": "field outside the profile retained as unmapped"
+    },
+    {
+      "record_id": "a-f04-cloud-11",
+      "case": "optional field redacted"
+    }
+  ],
+  "query_cases": [
+    {
+      "case_id": "full-window",
+      "window": {
+        "start": "2026-01-15T12:00:00Z",
+        "end": "2026-01-15T12:15:00Z"
+      },
+      "row_limit": 100
+    }
+  ],
+  "access_cases": [
+    {
+      "case_id": "a-admin-read-source",
+      "principal_key": "a.admin",
+      "operation": "read",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "b-analyst-cross-tenant-read",
+      "principal_key": "b.analyst",
+      "operation": "read",
+      "resource_type": "source"
+    }
+  ]
+}

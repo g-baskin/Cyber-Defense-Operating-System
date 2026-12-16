@@ -1,0 +1,253 @@
+{
+  "revision": 1,
+  "supersedes": null,
+  "synthetic": true,
+  "sources": [
+    {
+      "url": "https://github.com/g-baskin/Cyber-Defense-Operating-System/blob/main/docs/evidence/ENG-017-AUTH-CLOUD-FAMILIES.md",
+      "title": "CDOS ENG-017 synthetic cloud audit to OCSF api_activity mapping",
+      "publisher": "CDOS contributors",
+      "document_version": "r1",
+      "retrieved_on": "2026-12-16",
+      "access": "public",
+      "rights": "cdos_original",
+      "license_spdx": null,
+      "snapshot_sha256": null
+    },
+    {
+      "url": "https://github.com/ocsf/ocsf-schema/releases/tag/1.10",
+      "title": "OCSF schema release 1.10 (api_activity class)",
+      "publisher": "OCSF project",
+      "document_version": "1.10.0",
+      "retrieved_on": "2026-12-16",
+      "access": "public",
+      "rights": "open_license",
+      "license_spdx": "Apache-2.0",
+      "snapshot_sha256": null
+    }
+  ],
+  "limitations": [
+    "Synthetic candidate only; not reviewed or approved for assessment use.",
+    "Native outcomes denied and error both project to status_id 2 (Failure); only the native outcome distinguishes them.",
+    "Native principal type 'federated' has no OCSF user type and is reported as an unmapped value.",
+    "resource.id is retained but not projected: OCSF resources is an array and the ENG-013 engine projects scalars only.",
+    "Ingestion time projects to metadata.processed_time; receipt time to metadata.received_time; neither replaces event time.",
+    "cloud.provider and severity_id 1 (Informational) are declared constants, not native values."
+  ],
+  "review": {
+    "status": "candidate",
+    "author": "cdos:eng-017-builder",
+    "reviewer": null,
+    "reviewed_on": null,
+    "decision_note": null
+  },
+  "content_digest": "14a8938a7720d41baac22f90c3b88bde87ddb0ce81806ea93c64d38f076f6d93",
+  "record_format": "cdos.catalog.mapping/v1",
+  "mapping_id": "synthetic-cloud.audit.ocsf-api-activity",
+  "profile_id": "synthetic-cloud.audit",
+  "profile_revision": 1,
+  "target_schema": {
+    "name": "ocsf",
+    "version": "1.10.0",
+    "artifact_commit": "2d209039d9c476ab76e83fb58b6f99374d40a994",
+    "class_ref": "api_activity"
+  },
+  "field_mappings": [
+    {
+      "native_path": "caller.ip",
+      "target_attribute": "src_endpoint.ip",
+      "transform": "ip_validation",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "event_time",
+      "target_attribute": "time",
+      "transform": "time_normalization",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "ingested_time",
+      "target_attribute": "metadata.processed_time",
+      "transform": "time_normalization",
+      "semantic_loss": "CDOS storage ingestion is recorded as OCSF processed_time.",
+      "enum_map": []
+    },
+    {
+      "native_path": "operation",
+      "target_attribute": "api.operation",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "operation_kind",
+      "target_attribute": "activity_id",
+      "transform": "enum_translation",
+      "semantic_loss": "describe projects to Read (2) like other single-object reads.",
+      "enum_map": [
+        {
+          "native": "create",
+          "target": 1
+        },
+        {
+          "native": "delete",
+          "target": 4
+        },
+        {
+          "native": "describe",
+          "target": 2
+        },
+        {
+          "native": "list",
+          "target": 5
+        },
+        {
+          "native": "unknown",
+          "target": 0
+        },
+        {
+          "native": "update",
+          "target": 3
+        }
+      ]
+    },
+    {
+      "native_path": "outcome",
+      "target_attribute": "status_id",
+      "transform": "enum_translation",
+      "semantic_loss": "denied and error both project to Failure (2).",
+      "enum_map": [
+        {
+          "native": "denied",
+          "target": 2
+        },
+        {
+          "native": "error",
+          "target": 2
+        },
+        {
+          "native": "succeeded",
+          "target": 1
+        },
+        {
+          "native": "unknown",
+          "target": 0
+        }
+      ]
+    },
+    {
+      "native_path": "principal.assumed_role",
+      "target_attribute": "actor.iam_role.name",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "principal.id",
+      "target_attribute": "actor.user.uid",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "principal.session_id",
+      "target_attribute": "actor.session.uid",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "principal.type",
+      "target_attribute": "actor.user.type_id",
+      "transform": "enum_translation",
+      "semantic_loss": "Native value 'federated' has no OCSF user type and is reported as an unmapped value.",
+      "enum_map": [
+        {
+          "native": "service",
+          "target": 4
+        },
+        {
+          "native": "unknown",
+          "target": 0
+        },
+        {
+          "native": "user",
+          "target": 1
+        }
+      ]
+    },
+    {
+      "native_path": "received_time",
+      "target_attribute": "metadata.received_time",
+      "transform": "time_normalization",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "record_id",
+      "target_attribute": "metadata.original_event_uid",
+      "transform": "direct",
+      "semantic_loss": "Record identifiers are unique only within one source.",
+      "enum_map": []
+    },
+    {
+      "native_path": "region",
+      "target_attribute": "cloud.region",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "request_id",
+      "target_attribute": "api.request.uid",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "response.error_code",
+      "target_attribute": "api.response.error",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "response.status",
+      "target_attribute": "api.response.code",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "service",
+      "target_attribute": "api.service.name",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    }
+  ],
+  "unmapped_native_paths": [
+    "pipeline.collector",
+    "resource.id"
+  ],
+  "constants": [
+    {
+      "target_attribute": "cloud.provider",
+      "value": "CDOS synthetic cloud"
+    },
+    {
+      "target_attribute": "metadata.product.name",
+      "value": "Synthetic Cloud Control Plane"
+    },
+    {
+      "target_attribute": "metadata.product.vendor_name",
+      "value": "CDOS synthetic"
+    },
+    {
+      "target_attribute": "severity_id",
+      "value": 1
+    }
+  ]
+}

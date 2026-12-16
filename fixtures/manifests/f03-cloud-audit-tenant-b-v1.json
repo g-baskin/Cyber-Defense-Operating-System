@@ -1,0 +1,88 @@
+{
+  "manifest_version": "cdos-fixture-manifest-v1",
+  "fixture_id": "F03-cloud-audit-tenant-b-v1",
+  "fixture_family": "F03",
+  "status": "synthetic_records_implemented",
+  "event_family": "cloud_audit",
+  "format": "json",
+  "profile_candidate": "synthetic-cloud.audit r1",
+  "design_manifest": "manifests/cloud-audit-v1.json",
+  "approved_source_reference": "Independently authored CDOS synthetic record contract (ENG-017); no vendor documentation, export or mapping was used",
+  "reference_clock": "2026-01-15T12:30:00Z",
+  "window": {
+    "start": "2026-01-15T12:00:00Z",
+    "end": "2026-01-15T12:15:00Z"
+  },
+  "source_semantics": [
+    "principal, assumed role, role session, resource and region are separate context; absent context is an explicit unknown",
+    "event, receipt and ingestion time are separate values; disagreement is reported, not corrected",
+    "request outcome and response status are kept separately"
+  ],
+  "test_ids": [
+    "V01",
+    "V05",
+    "V06",
+    "V08",
+    "S07"
+  ],
+  "engineering_task_ids": [
+    "ENG-017"
+  ],
+  "data_classification": "synthetic_public",
+  "contains_real_data": false,
+  "model_execution": false,
+  "external_network": false,
+  "tenant_id": "00000000-0000-4000-8000-00000000000b",
+  "tenant_slug": "synthetic-tenant-b",
+  "source_resource_id": "40000000-0000-4000-8000-0000000f030b",
+  "records_file": "records/f03/cloud-audit-tenant-b-v1.json",
+  "records_sha256": "a23ed6fc3f58a321b3a71c9aaf685339333460bd26100c784a5ddd817710d30e",
+  "expected_file": "expected/f03/cloud-audit-tenant-b-v1.json",
+  "expected_sha256": "c0c91803ee1ec617463fa6594433961056c363e0d1deb51d2db1581af4d965b1",
+  "record_cases": [
+    {
+      "record_id": "b-f03-0001",
+      "case": "valid record"
+    },
+    {
+      "record_id": "b-f03-0002",
+      "case": "valid record"
+    },
+    {
+      "record_id": "b-f03-0003",
+      "case": "valid record"
+    },
+    {
+      "record_id": "b-f03-0004",
+      "case": "quarantined: timezone_conflict"
+    },
+    {
+      "record_id": "b-f03-0005",
+      "case": "quarantined: missing_required"
+    }
+  ],
+  "query_cases": [
+    {
+      "case_id": "full-window",
+      "window": {
+        "start": "2026-01-15T12:00:00Z",
+        "end": "2026-01-15T12:15:00Z"
+      },
+      "row_limit": 100
+    }
+  ],
+  "access_cases": [
+    {
+      "case_id": "b-worker-assess-source",
+      "principal_key": "b.worker",
+      "operation": "assess",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "a-admin-cross-tenant-read",
+      "principal_key": "a.admin",
+      "operation": "read",
+      "resource_type": "source"
+    }
+  ]
+}

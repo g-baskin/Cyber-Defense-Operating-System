@@ -1,0 +1,362 @@
+{
+  "fixture_id": "F04-authentication-annotated-tenant-a-v1",
+  "oracle_version": "eng017-hand-authored-v1",
+  "tenant_id": "00000000-0000-4000-8000-00000000000a",
+  "mapping_id": "synthetic-idp.authentication.ocsf-authentication",
+  "mapping_revision": 1,
+  "product_version": "2.0",
+  "edition": "standard",
+  "record_count": 12,
+  "status_counts": {
+    "accepted": 6,
+    "quarantined": 6
+  },
+  "records": [
+    {
+      "record_id": "a-f04-auth-01",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "status_id": 1
+      },
+      "absent_ocsf": [
+        [
+          "session"
+        ]
+      ],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "ava-k@tenant-a.example",
+        "service": "payroll-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "success",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:13:00.000Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "session_id": "missing_conditional"
+      },
+      "unmapped": [
+        [
+          "mfa.factor",
+          "declared_unmapped"
+        ]
+      ],
+      "case": "conditional_missing"
+    },
+    {
+      "record_id": "a-f04-auth-02",
+      "status": "quarantined",
+      "quarantine": [
+        [
+          "missing_required",
+          "target.user_id"
+        ]
+      ],
+      "field_outcomes": {
+        "target.user_id": "missing_required",
+        "target.domain": "absent_optional"
+      },
+      "case": "required_missing"
+    },
+    {
+      "record_id": "a-f04-auth-03",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "status_id": 1
+      },
+      "absent_ocsf": [
+        [
+          "is_mfa"
+        ]
+      ],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "ava-k@tenant-a.example",
+        "service": "payroll-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "success",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:13:00.000Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "mfa.used": "explicit_null",
+        "mfa.factor": "missing_conditional"
+      },
+      "unmapped": [],
+      "case": "explicit_null_optional"
+    },
+    {
+      "record_id": "a-f04-auth-04",
+      "status": "quarantined",
+      "quarantine": [
+        [
+          "required_null",
+          "result"
+        ]
+      ],
+      "field_outcomes": {
+        "result": "explicit_null"
+      },
+      "case": "explicit_null_required"
+    },
+    {
+      "record_id": "a-f04-auth-05",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "status_id": 2
+      },
+      "absent_ocsf": [
+        [
+          "status_detail"
+        ],
+        [
+          "session"
+        ]
+      ],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "ava-k@tenant-a.example",
+        "service": "payroll-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "failure",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:13:00.000Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "failure_reason": "empty"
+      },
+      "unmapped": [
+        [
+          "mfa.factor",
+          "declared_unmapped"
+        ]
+      ],
+      "case": "empty_conditional"
+    },
+    {
+      "record_id": "a-f04-auth-06",
+      "status": "quarantined",
+      "quarantine": [
+        [
+          "empty_required",
+          "app_ref"
+        ]
+      ],
+      "field_outcomes": {
+        "app_ref": "empty"
+      },
+      "case": "empty_required"
+    },
+    {
+      "record_id": "a-f04-auth-07",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "user": {
+          "uid": "ava-k@tenant-a.example"
+        }
+      },
+      "absent_ocsf": [
+        [
+          "src_endpoint"
+        ]
+      ],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "ava-k@tenant-a.example",
+        "service": "payroll-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "success",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:13:00.000Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "client.ip": "redacted"
+      },
+      "unmapped": [
+        [
+          "mfa.factor",
+          "declared_unmapped"
+        ]
+      ],
+      "case": "redacted_optional"
+    },
+    {
+      "record_id": "a-f04-auth-08",
+      "status": "quarantined",
+      "quarantine": [
+        [
+          "schema_invalid",
+          null
+        ]
+      ],
+      "field_outcomes": {
+        "target.user_id": "redacted"
+      },
+      "case": "redacted_required"
+    },
+    {
+      "record_id": "a-f04-auth-09",
+      "status": "quarantined",
+      "quarantine": [
+        [
+          "invalid_type",
+          "mfa.used"
+        ]
+      ],
+      "field_outcomes": {
+        "mfa.used": "invalid_type"
+      },
+      "case": "malformed_type"
+    },
+    {
+      "record_id": "a-f04-auth-10",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "status_id": 1
+      },
+      "absent_ocsf": [
+        [
+          "auth_protocol_id"
+        ]
+      ],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "ava-k@tenant-a.example",
+        "service": "payroll-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "success",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:13:00.000Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "protocol": "unmapped_value"
+      },
+      "unmapped": [
+        [
+          "mfa.factor",
+          "declared_unmapped"
+        ],
+        [
+          "protocol",
+          "unmapped_value"
+        ]
+      ],
+      "case": "unmapped_value"
+    },
+    {
+      "record_id": "a-f04-auth-11",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "status_id": 1
+      },
+      "absent_ocsf": [],
+      "subjects": {
+        "actor_user": null,
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": null,
+        "target_user": "ava-k@tenant-a.example",
+        "service": "payroll-portal",
+        "operation": null,
+        "resource": null,
+        "region": null,
+        "outcome": "success",
+        "unknown": [
+          "actor_user"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:13:00.000Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {},
+      "unmapped": [
+        [
+          "mfa.factor",
+          "declared_unmapped"
+        ],
+        [
+          "risk_hint",
+          "undeclared"
+        ]
+      ],
+      "case": "undeclared_field"
+    },
+    {
+      "record_id": "a-f04-auth-12",
+      "status": "quarantined",
+      "quarantine": [
+        [
+          "invalid_value",
+          "result"
+        ]
+      ],
+      "field_outcomes": {
+        "result": "invalid_value"
+      },
+      "case": "unknown_enum_value"
+    }
+  ]
+}

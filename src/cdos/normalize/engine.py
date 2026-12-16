@@ -114,11 +114,17 @@ class TimeValue(_Frozen):
 
 
 class TimeSemantics(_Frozen):
-    """Event time and receipt time kept apart; neither is replaced by the other."""
+    """Event, receipt and ingestion time kept apart; none is replaced by another.
+
+    Delays are reported as observed (negative when clocks disagree), never corrected.
+    """
 
     event_time: TimeValue | None
     received_time: TimeValue | None
     receipt_delay_ms: int | None
+    ingested_time: TimeValue | None = None
+    ingestion_delay_ms: int | None = None
+    """Ingestion minus receipt, only when both are known."""
 
 
 class EndpointRole(_Frozen):
@@ -139,6 +145,41 @@ class IdentityRoles(_Frozen):
     source: EndpointRole
     destination: EndpointRole
     translation: TranslationRole
+
+
+_SUBJECT_ROLES: Final = {
+    SemanticRole.ACTOR_USER: "actor_user",
+    SemanticRole.ACTOR_ROLE: "actor_role",
+    SemanticRole.ACTOR_SESSION: "actor_session",
+    SemanticRole.PRINCIPAL_TYPE: "principal_type",
+    SemanticRole.TARGET_USER: "target_user",
+    SemanticRole.SERVICE_NAME: "service",
+    SemanticRole.OPERATION: "operation",
+    SemanticRole.RESOURCE_IDENTIFIER: "resource",
+    SemanticRole.CLOUD_REGION: "region",
+    SemanticRole.OUTCOME: "outcome",
+}
+
+
+class SubjectRoles(_Frozen):
+    """Who acted, on whose account or which resource, and with what outcome (ENG-017).
+
+    The actor and the target are never merged. ``unknown`` names every subject/context role the
+    profile documents for this edition whose value was absent, null, empty, redacted or invalid:
+    an explicit unknown, not a verified absence.
+    """
+
+    actor_user: str | None = None
+    actor_role: str | None = None
+    actor_session: str | None = None
+    principal_type: str | None = None
+    target_user: str | None = None
+    service: str | None = None
+    operation: str | None = None
+    resource: str | None = None
+    region: str | None = None
+    outcome: str | None = None
+    unknown: tuple[str, ...] = ()
 
 
 class MappingReference(_Frozen):
@@ -166,6 +207,7 @@ class NormalizedEvent(_Frozen):
     unmapped_native: tuple[UnmappedNative, ...]
     time: TimeSemantics
     roles: IdentityRoles
+    subjects: SubjectRoles = SubjectRoles()
 
 
 _ABSENT: Final = object()
@@ -511,7 +553,9 @@ def _map_fields(
         issues.append(QuarantineIssue(reason=QuarantineReason.SCHEMA_INVALID, native_path=None))
     event_time = times.get(SemanticRole.EVENT_TIME)
     received = times.get(SemanticRole.RECEIPT_TIME)
+    ingested = times.get(SemanticRole.INGESTION_TIME)
     delay = received.epoch_ms - event_time.epoch_ms if event_time and received else None
+    ingest_delay = ingested.epoch_ms - received.epoch_ms if ingested and received else None
     accepted = not issues
     return NormalizedEvent(
         status="accepted" if accepted else "quarantined",
@@ -521,8 +565,15 @@ def _map_fields(
         validation=validation,
         field_outcomes=tuple(outcomes),
         unmapped_native=tuple(sorted(unmapped, key=lambda u: (u.path, u.reason))),
-        time=TimeSemantics(event_time=event_time, received_time=received, receipt_delay_ms=delay),
+        time=TimeSemantics(
+            event_time=event_time,
+            received_time=received,
+            receipt_delay_ms=delay,
+            ingested_time=ingested,
+            ingestion_delay_ms=ingest_delay,
+        ),
         roles=_roles(roles),
+        subjects=_subjects(fields, roles),
     )
 
 
@@ -548,6 +599,21 @@ def _text(value: object) -> str | None:
 
 def _port(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _subjects(fields: tuple[NativeField, ...], values: dict[SemanticRole, object]) -> SubjectRoles:
+    known: dict[str, str] = {}
+    unknown: set[str] = set()
+    for field in fields:
+        name = _SUBJECT_ROLES.get(field.semantic_role)
+        if name is None:
+            continue
+        value = _text(values.get(field.semantic_role))
+        if value is None:
+            unknown.add(name)
+        else:
+            known[name] = value
+    return SubjectRoles.model_validate({**known, "unknown": tuple(sorted(unknown - set(known)))})
 
 
 def _roles(values: dict[SemanticRole, object]) -> IdentityRoles:

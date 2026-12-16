@@ -1,0 +1,330 @@
+{
+  "fixture_id": "F03-cloud-audit-tenant-a-v1",
+  "oracle_version": "eng017-hand-authored-v1",
+  "tenant_id": "00000000-0000-4000-8000-00000000000a",
+  "mapping_id": "synthetic-cloud.audit.ocsf-api-activity",
+  "mapping_revision": 1,
+  "product_version": "2026.1",
+  "edition": "standard",
+  "record_count": 6,
+  "status_counts": {
+    "accepted": 5,
+    "quarantined": 1
+  },
+  "records": [
+    {
+      "record_id": "a-f03-0001",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 5,
+        "type_uid": 600305,
+        "actor": {
+          "user": {
+            "uid": "ops-user-1@tenant-a.example",
+            "type_id": 1
+          }
+        },
+        "api": {
+          "operation": "list_volumes",
+          "service": {
+            "name": "block-storage"
+          },
+          "request": {
+            "uid": "req-a-0001"
+          },
+          "response": {
+            "code": 200
+          }
+        },
+        "status_id": 1,
+        "cloud": {
+          "region": "synth-east-1",
+          "provider": "CDOS synthetic cloud"
+        },
+        "src_endpoint": {
+          "ip": "192.0.2.50"
+        }
+      },
+      "absent_ocsf": [
+        [
+          "actor",
+          "iam_role"
+        ],
+        [
+          "actor",
+          "session"
+        ],
+        [
+          "api",
+          "response",
+          "error"
+        ]
+      ],
+      "subjects": {
+        "actor_user": "ops-user-1@tenant-a.example",
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": "user",
+        "target_user": null,
+        "service": "block-storage",
+        "operation": "list_volumes",
+        "resource": null,
+        "region": "synth-east-1",
+        "outcome": "succeeded",
+        "unknown": [
+          "actor_role",
+          "actor_session",
+          "resource"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:02:00.000Z",
+        "receipt_delay_ms": 1500,
+        "ingestion_delay_ms": 1500
+      },
+      "field_outcomes": {
+        "resource.id": "explicit_null",
+        "principal.assumed_role": "missing_conditional",
+        "response.error_code": "missing_conditional"
+      },
+      "unmapped": [
+        [
+          "pipeline.collector",
+          "declared_unmapped"
+        ]
+      ]
+    },
+    {
+      "record_id": "a-f03-0002",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 4,
+        "actor": {
+          "user": {
+            "uid": "svc-deployer",
+            "type_id": 4
+          },
+          "iam_role": {
+            "name": "deploy-writer"
+          },
+          "session": {
+            "uid": "rs-a-0002"
+          }
+        },
+        "status_id": 2,
+        "api": {
+          "response": {
+            "code": 403,
+            "error": "access_denied"
+          }
+        }
+      },
+      "absent_ocsf": [],
+      "subjects": {
+        "actor_user": "svc-deployer",
+        "actor_role": "deploy-writer",
+        "actor_session": "rs-a-0002",
+        "principal_type": "service",
+        "target_user": null,
+        "service": "block-storage",
+        "operation": "delete_snapshot",
+        "resource": "snap-a-0042",
+        "region": "synth-east-1",
+        "outcome": "denied",
+        "unknown": []
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:04:00.000Z",
+        "receipt_delay_ms": 800,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {},
+      "unmapped": [
+        [
+          "resource.id",
+          "declared_unmapped"
+        ]
+      ]
+    },
+    {
+      "record_id": "a-f03-0003",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 2,
+        "actor": {
+          "user": {
+            "type_id": 0
+          }
+        },
+        "status_id": 0,
+        "api": {
+          "operation": "describe_account"
+        }
+      },
+      "absent_ocsf": [
+        [
+          "cloud",
+          "region"
+        ],
+        [
+          "api",
+          "response"
+        ]
+      ],
+      "subjects": {
+        "actor_user": "ops-user-2@tenant-a.example",
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": "unknown",
+        "target_user": null,
+        "service": "directory-admin",
+        "operation": "describe_account",
+        "resource": "acct-a-0009",
+        "region": null,
+        "outcome": "unknown",
+        "unknown": [
+          "actor_role",
+          "actor_session",
+          "region"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:06:30.000Z",
+        "receipt_delay_ms": 300,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "region": "missing_conditional",
+        "response.status": "missing_conditional",
+        "response.error_code": "missing_conditional",
+        "ingested_time": "absent_optional"
+      },
+      "unmapped": [
+        [
+          "resource.id",
+          "declared_unmapped"
+        ]
+      ]
+    },
+    {
+      "record_id": "a-f03-0004",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 1,
+        "actor": {
+          "user": {
+            "uid": "fed-user-7@tenant-a.example"
+          }
+        },
+        "status_id": 1,
+        "api": {
+          "response": {
+            "code": 201
+          }
+        }
+      },
+      "absent_ocsf": [
+        [
+          "actor",
+          "user",
+          "type_id"
+        ]
+      ],
+      "subjects": {
+        "actor_user": "fed-user-7@tenant-a.example",
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": "federated",
+        "target_user": null,
+        "service": "object-store",
+        "operation": "create_bucket",
+        "resource": "bkt-a-0003",
+        "region": "synth-east-1",
+        "outcome": "succeeded",
+        "unknown": [
+          "actor_role",
+          "actor_session"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:08:00.000Z",
+        "receipt_delay_ms": null,
+        "ingestion_delay_ms": null
+      },
+      "field_outcomes": {
+        "principal.type": "unmapped_value"
+      },
+      "unmapped": [
+        [
+          "principal.type",
+          "unmapped_value"
+        ],
+        [
+          "resource.id",
+          "declared_unmapped"
+        ]
+      ]
+    },
+    {
+      "record_id": "a-f03-0005",
+      "status": "accepted",
+      "quarantine": [],
+      "ocsf": {
+        "activity_id": 3,
+        "status_id": 2,
+        "api": {
+          "response": {
+            "code": 500,
+            "error": "internal_error"
+          }
+        }
+      },
+      "absent_ocsf": [],
+      "subjects": {
+        "actor_user": "ops-user-1@tenant-a.example",
+        "actor_role": null,
+        "actor_session": null,
+        "principal_type": "user",
+        "target_user": null,
+        "service": "object-store",
+        "operation": "update_bucket_policy",
+        "resource": "bkt-a-0003",
+        "region": "synth-east-1",
+        "outcome": "error",
+        "unknown": [
+          "actor_role",
+          "actor_session"
+        ]
+      },
+      "time": {
+        "event_time_utc": "2026-01-15T12:10:00.000Z",
+        "receipt_delay_ms": 2000,
+        "ingestion_delay_ms": -1000
+      },
+      "field_outcomes": {},
+      "unmapped": [
+        [
+          "resource.id",
+          "declared_unmapped"
+        ]
+      ]
+    },
+    {
+      "record_id": "a-f03-0006",
+      "status": "quarantined",
+      "quarantine": [
+        [
+          "invalid_value",
+          "caller.ip"
+        ]
+      ],
+      "field_outcomes": {
+        "caller.ip": "invalid_value"
+      }
+    }
+  ]
+}
