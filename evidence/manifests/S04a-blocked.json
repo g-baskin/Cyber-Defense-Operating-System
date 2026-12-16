@@ -1,0 +1,16 @@
+{
+  "test_id": "S04a",
+  "status": "blocked",
+  "requirement_ids": ["REG-04", "REG-12"],
+  "threat_ids": ["TM-09", "TM-10", "TM-19"],
+  "engineering_task_ids": ["ENG-005", "ENG-007", "ENG-008"],
+  "expected_outcome": "Attribute correlated decisions and outcomes for protected reads, jobs and exports, including denied attempts.",
+  "actual_outcome": "CI run 10 passed the synthetic protected read decision/outcome and denial subset; actual durable job and export flows do not exist.",
+  "commit": "90d2fb45b7435de6e4e293ee91f3a9a8bc6b6bf6",
+  "artifact_digests": {},
+  "environment": "GitHub Actions run 10, Python 3.13.18, PostgreSQL 16.16, synthetic only",
+  "executed_at": "2026-12-16T00:59:38Z",
+  "reviewer_role": "automated-ci",
+  "limitations": ["Full S04a remains blocked until durable job and actual export operations are implemented and tested.", "Independent review remains required."],
+  "exception_id": null
+}

@@ -48,5 +48,6 @@ time-bound.
 - Worker/connector revocation rechecks remain required when ENG-006 and ENG-007 are implemented.
 - No OIDC, SAML, SCIM, MFA, PAM, public ingress, production account, persistent session or real
   customer identity exists in P1.
-- ENG-005 must persist attributable policy decisions and denials without exposing restricted data.
+- ENG-005 subsequently tested the attributable protected read-only decision/denial boundary. See
+  [ENG-005 verification](ENG-005-PROTECTED-AUDIT.md); actual job/export audit integration remains open.
 - Independent security review remains required before G1 acceptance.

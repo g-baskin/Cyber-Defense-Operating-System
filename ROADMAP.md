@@ -1,6 +1,6 @@
 # CDOS Development Roadmap
 
-**Updated 2026-12-16 | P0.5–P0.8 planned; G0 conditional go through ENG-004 | No production-ready release.**
+**Updated 2026-12-16 UTC | P0.5–P0.8 design baseline; G0 conditional go through ENG-005 protected read-only audit | No production-ready release.**
 
 ## P0 — Foundation
 
@@ -12,13 +12,13 @@
 | P0.4 | Independent development guidance | Completed | [AGENTS](AGENTS.md), [CONTRIBUTING](CONTRIBUTING.md) |
 | P0.5 | Product requirements + telemetry/vendor knowledge | Draft completed, review pending | [PRD](PRD.md), [Telemetry Knowledge](docs/TELEMETRY-KNOWLEDGE.md), [Vendor Registry](docs/VENDOR-DOCUMENTATION-REGISTRY.md); [Regulated enterprise assurance baseline](docs/REGULATED-ENTERPRISE-REQUIREMENTS.md); evaluate self-hosted-first/managed-hybrid recommendation |
 | P0.6 | System architecture, stack, trust boundaries and architecture decisions | Draft completed, review pending | [Architecture and ADRs](docs/ARCHITECTURE.md): API-first modular monolith, OCSF 1.10.0 candidate pin, local synthetic fixture, PostgreSQL scoped evidence and jobs, deployment/responsibility boundaries, REG-01–REG-12 traceability. Approve decisions and verify exact artifacts before implementation. |
-| P0.7 | Engineering backlog and validation plan | Draft completed, review pending | [Engineering backlog](docs/ENGINEERING-BACKLOG.md), [validation plan](docs/VALIDATION-PLAN.md); 28 dependency-ordered packages, all 15 P1 requirements and REG-01–REG-12 traced, 16 functional/preflight and 12 security test groups. No tests executed. |
-| P0.8 | Threat model, security policies and AI assurance | Draft completed, review pending | [Threat model](docs/THREAT-MODEL.md), [security policies](docs/SECURITY-POLICIES.md), [AI governance](docs/AI-GOVERNANCE.md): AI-001–020, AI-T01–15, framework and telemetry model. All controls unverified. |
-| P0.9 | Implement first synthetic telemetry intelligence vertical slice | In progress: G1 through ENG-004 tested boundary | Scaffold, PostgreSQL tenant isolation, development identity/authorization, model-disabled AI contract, locks and SBOM; 43 tests passed in hosted CI. Audit, jobs, evidence, connectors, normalization and G2 remain not started. [Scaffold verification](docs/evidence/G1-SCAFFOLD-VERIFICATION.md); [database verification](docs/evidence/ENG-003-DATABASE-ISOLATION.md); [identity verification](docs/evidence/ENG-004-IDENTITY-AUTHORIZATION.md). |
+| P0.7 | Engineering backlog and validation plan | Active implementation baseline, review pending | [Engineering backlog](docs/ENGINEERING-BACKLOG.md), [validation plan](docs/VALIDATION-PLAN.md); 32 dependency-ordered packages including AI assurance. Traceability and bounded executed evidence recorded; remaining tests stay unverified. |
+| P0.8 | Threat model, security policies and AI assurance | Draft completed, review pending | [Threat model](docs/THREAT-MODEL.md), [security policies](docs/SECURITY-POLICIES.md), [AI governance](docs/AI-GOVERNANCE.md): AI-001–020, AI-T01–15, framework and telemetry model. Operating verification and independent assessment remain incomplete. |
+| P0.9 | Implement first synthetic telemetry intelligence vertical slice | In progress: G1 through ENG-005 tested read-only boundary | Scaffold, PostgreSQL tenant isolation, development identity/authorization, protected audit, model-disabled AI contract, locks and SBOM; 62 tests passed in hosted CI run 10. Next: ENG-006 connector/query contracts. Durable jobs, evidence, actual exports, normalization and G2 remain open. [Scaffold verification](docs/evidence/G1-SCAFFOLD-VERIFICATION.md); [database verification](docs/evidence/ENG-003-DATABASE-ISOLATION.md); [identity verification](docs/evidence/ENG-004-IDENTITY-AUTHORIZATION.md); [audit verification](docs/evidence/ENG-005-PROTECTED-AUDIT.md). |
 
 ## Readiness gates
 
-[G0 readiness](docs/G0-READINESS.md): **conditional go** through the tested ENG-004 development identity boundary and the model-disabled contract subset of ENG-029. G1 secure foundation is not complete and G2 is not authorized. G3 is complete P1; G4 is a separately authorized non-production live adapter; G5 is scoped regulated production. Gate requirements, blockers and evidence are defined in the [validation plan](docs/VALIDATION-PLAN.md).
+[G0 readiness](docs/G0-READINESS.md): **conditional go** through the tested ENG-005 protected read-only audit boundary and the model-disabled contract subset of ENG-029. G1 secure foundation is not complete and G2 is not authorized. G3 is complete P1; G4 is a separately authorized non-production live adapter; G5 is scoped regulated production. Gate requirements, blockers and evidence are defined in the [validation plan](docs/VALIDATION-PLAN.md).
 
 ## P1 — Telemetry Intelligence MVP
 - Versioned vendor source registry/profile lifecycle and official standards ingestion.

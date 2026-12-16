@@ -1,6 +1,6 @@
 # P0.7 — Engineering backlog and implementation sequence
 
-**Version 0.2 | 2026-12-16 | Active implementation baseline.** ENG-002 through ENG-004 have bounded tested evidence; ENG-029 has a model-disabled contract subset. No task is independently accepted and G1 remains incomplete. All other work packages retain planned, ready or dependency-blocked status according to the current gate.
+**Version 0.3 | 2026-12-16 UTC | Active implementation baseline.** ENG-002 through ENG-005 have bounded tested evidence; ENG-005 covers protected reads and audit storage, not actual durable jobs or exports. ENG-029 has a model-disabled contract subset. No task is independently accepted and G1 remains incomplete. ENG-006 is next, with other work retaining planned, ready or dependency-blocked status according to the current gate.
 
 Read [PRD](../PRD.md), [architecture/ADRs](ARCHITECTURE.md), [telemetry knowledge](TELEMETRY-KNOWLEDGE.md), [vendor registry](VENDOR-DOCUMENTATION-REGISTRY.md), [regulated enterprise requirements](REGULATED-ENTERPRISE-REQUIREMENTS.md), [validation plan](VALIDATION-PLAN.md), [threat model](THREAT-MODEL.md), and [security policies](SECURITY-POLICIES.md). These documents form the build baseline. Where scope conflicts, maintain requirements and raise a documented decision; do not silently remove work or weaken controls.
 

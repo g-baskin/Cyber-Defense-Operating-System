@@ -1,0 +1,16 @@
+{
+  "test_id": "S04c",
+  "status": "blocked",
+  "requirement_ids": ["REG-04", "REG-09", "REG-12"],
+  "threat_ids": ["TM-09", "TM-16", "TM-17"],
+  "engineering_task_ids": ["ENG-005", "ENG-007", "ENG-008"],
+  "expected_outcome": "Fail closed when mandatory audit is unavailable, keep denials denied, prevent unrecorded job/export success, and surface a redacted failure signal.",
+  "actual_outcome": "CI run 10 passed simulated pre/terminal append failure, denial during append failure and actual wrong-role PostgreSQL audit failure; no protected read result was released and readiness degraded.",
+  "commit": "90d2fb45b7435de6e4e293ee91f3a9a8bc6b6bf6",
+  "artifact_digests": {},
+  "environment": "GitHub Actions run 10, Python 3.13.18, PostgreSQL 16.16, synthetic only",
+  "executed_at": "2026-12-16T00:59:38Z",
+  "reviewer_role": "automated-ci",
+  "limitations": ["Full S04c remains blocked until actual durable jobs, exports and transaction/recovery semantics are tested.", "Redacted readiness is not independently controlled incident routing or an operational recovery exercise."],
+  "exception_id": null
+}

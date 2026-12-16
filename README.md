@@ -135,7 +135,7 @@ The first major capability is an expected-versus-observed telemetry assessment e
 
 ## Initial development focus
 
-The first milestone is a read-only, evidence-backed telemetry and detection coverage assessment engine. P0.7 and P0.8 define planned build tasks, threat scenarios and test criteria. G0 currently grants a conditional go only for the bounded scaffold and deterministic contracts. Local unit/API checks do not establish database, container, tenant-isolation, regulatory or production readiness.
+The first milestone is a read-only, evidence-backed telemetry and detection coverage assessment engine. P0.7 and P0.8 define build tasks, threat scenarios and test criteria. G0 currently grants a conditional go through the tested ENG-005 protected read-only audit boundary. G1 is incomplete. Local unit/API checks alone do not establish database, container, tenant-isolation, regulatory or production readiness.
 
 The current scaffold requires Python 3.13.18 and the pinned `uv.lock`:
 
@@ -146,11 +146,12 @@ uv run mypy src
 uv run pytest
 ```
 
-See the [dependency baseline](docs/DEPENDENCY-BASELINE.md), [G1 scaffold verification record](docs/evidence/G1-SCAFFOLD-VERIFICATION.md), [ENG-003 database-isolation evidence](docs/evidence/ENG-003-DATABASE-ISOLATION.md), [ENG-004 identity evidence](docs/evidence/ENG-004-IDENTITY-AUTHORIZATION.md), and [security policy](SECURITY.md). The hosted suite executes PostgreSQL isolation and development-identity tests. The Compose file remains an unverified local evaluation candidate and requires generated, distinct bootstrap, migrator, runtime and audit-role passwords; it must not be treated as a supported deployment.
+See the [dependency baseline](docs/DEPENDENCY-BASELINE.md), [G1 scaffold verification record](docs/evidence/G1-SCAFFOLD-VERIFICATION.md), [ENG-003 database-isolation evidence](docs/evidence/ENG-003-DATABASE-ISOLATION.md), [ENG-004 identity evidence](docs/evidence/ENG-004-IDENTITY-AUTHORIZATION.md), [ENG-005 protected audit evidence](docs/evidence/ENG-005-PROTECTED-AUDIT.md), and [security policy](SECURITY.md). The hosted suite executes PostgreSQL isolation, development-identity and protected audit tests. The Compose file remains an unverified local evaluation candidate and requires generated, distinct bootstrap, migrator, runtime and audit-role passwords; it must not be treated as a supported deployment.
 
 - [x] Establish the package, deterministic policy boundary and model-disabled AI assurance contract scaffold.
 - [x] Establish and test the initial PostgreSQL role, tenant-key, forced-RLS and pool-context boundary in synthetic CI.
 - [x] Establish and test development-only identity, membership, expiry, revocation, safe error and deny-default authorization contracts.
+- [x] Establish and test the protected read-only audit decision/outcome boundary, separate INSERT-only role, tenant RLS and fail-closed disclosure. Durable job/export integration remains open.
 - [ ] Define connector capability contracts and normalized evidence records.
 - [ ] Implement schema mapping, versioning and validation for selected OCSF event classes.
 - [ ] Build synthetic network, authentication, cloud audit and AI-operation telemetry fixtures plus a reference connector.

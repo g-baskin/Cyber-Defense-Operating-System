@@ -1,0 +1,16 @@
+{
+  "test_id": "S04d",
+  "status": "blocked",
+  "requirement_ids": ["REG-04", "REG-07"],
+  "threat_ids": ["TM-09", "TM-18"],
+  "engineering_task_ids": ["ENG-005", "ENG-006", "ENG-014"],
+  "expected_outcome": "Verify event, ingest and query UTC timestamps, clock semantics and audit correlation.",
+  "actual_outcome": "CI run 10 verified normalized UTC audit event time, PostgreSQL ingest timestamp storage, request and decision correlation and optional run identifier.",
+  "commit": "90d2fb45b7435de6e4e293ee91f3a9a8bc6b6bf6",
+  "artifact_digests": {},
+  "environment": "GitHub Actions run 10, Python 3.13.18, PostgreSQL 16.16, synthetic only",
+  "executed_at": "2026-12-16T00:59:38Z",
+  "reviewer_role": "automated-ci",
+  "limitations": ["Source event/query timing and clock drift tests remain blocked until connector and telemetry assessment functionality exists.", "No clock synchronization or regulatory chronology assurance is claimed."],
+  "exception_id": null
+}

@@ -1,6 +1,6 @@
 # P0.7 — Validation, acceptance and evidence plan
 
-**Version 0.1 | 2026-12-15 | Planned, not executed.** All test cases below are proposed and unrun. This is a test specification, not a performance/security assessment, certification, implementation or regulatory control pass.
+**Version 0.2 | 2026-12-16 UTC | Active test specification.** Bounded test results are recorded in evidence manifests and gate records. Cases without evidence remain unrun or blocked. This is not a performance/security assessment, certification or regulatory control pass.
 
 Companion: [engineering backlog](ENGINEERING-BACKLOG.md), [architecture](ARCHITECTURE.md), [PRD](../PRD.md), [regulated baseline](REGULATED-ENTERPRISE-REQUIREMENTS.md), [threat model](THREAT-MODEL.md), [security policies](SECURITY-POLICIES.md).
 
@@ -39,7 +39,7 @@ F01 is required at G2; G3 covers F01–F13 including all event families and form
 
 ## 3. Functional acceptance tests
 
-Each row represents a group of independently recorded subcases. Implementation must produce actual assertions, expected result, fixture revision, output and evidence. All status **not run**. G2 executes the relevant subset marked in ENG-016; G3 executes every V group.
+Each row represents a group of independently recorded subcases. Implementation must produce actual assertions, expected result, fixture revision, output and evidence. Cases without an executed evidence record remain **not run**. G2 executes the relevant subset marked in ENG-016; G3 executes every V group.
 
 | ID | Requirement | Procedure / success condition |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ Each row represents a group of independently recorded subcases. Implementation m
 
 ### AI security and governance validation groups
 
-All status not run. These validate P1 schemas and disabled behavior, not a live model's safety.
+Unrecorded cases remain not run. These validate P1 schemas and disabled behavior, not a live model's safety.
 
 | ID | P1 verification |
 | --- | --- |
@@ -90,7 +90,7 @@ See [AI governance baseline](AI-GOVERNANCE.md) AI-T01–AI-T15 for future model/
 
 ## 4. Security acceptance groups
 
-Each group has multiple mandatory named subcases. P1 verifies only scoped local evaluation controls. Future applicability and operating evidence must be independently assessed for real deployments. S groups align to REG IDs and [THREAT-MODEL.md](THREAT-MODEL.md). Execution status: **not run**.
+Each group has multiple mandatory named subcases. P1 verifies only scoped local evaluation controls. Future applicability and operating evidence must be independently assessed for real deployments. S groups align to REG IDs and [THREAT-MODEL.md](THREAT-MODEL.md). See evidence manifests for executed boundaries and remaining blocked/not-run cases.
 
 | ID | Design requirement | P1 positive/negative verification and evidence | Later gate / limitation |
 | --- | --- | --- | --- |
@@ -143,7 +143,7 @@ Tests count as executed only with actual recorded assertion or documented manual
 | Gate | Required evidence before acceptance | Current status |
 | --- | --- | --- |
 | G0 | Maintainer design approval, scoped ownership, verified source/rights/artifact pins plan and resolved preconditions, explicit P1 data and test boundaries, planned test IDs and reviewed threat register; no implementation started | Planning prepared; approvals/artifact verification outstanding |
-| G1 | Minimal scaffold, locked deps/artifacts, clean migrations, runtime policy/tenant isolation and local synthetic fixture controls; S01–S04/S06/S08/S09 negatives applicable to foundation; any applicable failure blocks dependent work | In progress: scaffold, S01c PostgreSQL and S01a/e development identity boundaries passed in CI; audit, connectors, jobs, evidence, complete fixture controls and independent review remain |
+| G1 | Minimal scaffold, locked deps/artifacts, clean migrations, runtime policy/tenant isolation and local synthetic fixture controls; S01–S04/S06/S08/S09 negatives applicable to foundation; any applicable failure blocks dependent work | In progress: scaffold, S01c PostgreSQL, S01a/e identity and bounded ENG-005 read-only audit passed in CI run 10. S04b storage scope passed; full S04a/c/d blocked on job/export/source-time coverage. Connectors, jobs, evidence, complete fixture controls and independent review remain. |
 | G2 | Network fixture end-to-end report, replay and required V/S subset tests; no secret/egress/tenant/source-write/audit integrity blocker; demonstrable local setup and limitations | Not started |
 | G3 | All 15 P1 PRD requirements traced and V00–V19 plus applicable named S and A subcases passed or explicitly scope-approved N/A; four documented event families including synthetic AI operation/agent activity, four format cases, UI, replay, synthetic setup/restore, dependency scan/SBOM and review; no unresolved critical/high in-scope risk | Not started |
 | G4 | Approved external non-production lab and read-only adapter-specific authorization, credential, TLS/egress, query and resilience tests, support evidence; no real customer data | Future |

@@ -2,7 +2,7 @@
 
 **Execution date:** 2026-12-15  
 **Scope:** ENG-002 foundation, ENG-003 database boundary, ENG-004 synthetic development identity
-boundary, and ENG-029 AI contract subset. This is not G1 completion.
+boundary, ENG-005 protected read-only audit boundary, and ENG-029 AI contract subset. This is not G1 completion.
 
 ## Environment and artifacts
 
@@ -27,6 +27,7 @@ boundary, and ENG-029 AI contract subset. This is not G1 completion.
 | `uv build` | Pass | Built wheel and source archive locally; `dist/` is ignored and not released |
 | CycloneDX environment SBOM generation/validation | Pass | Includes development environment components; not a production image SBOM |
 | GitHub Actions `ci` run 8 on `e3d3cda` | Pass: 43 tests | Repeated lock sync, lint, type, audit, build and SBOM; included PostgreSQL isolation plus development identity/authorization tests |
+| GitHub Actions `ci` run 10 on `90d2fb4` | Pass: 62 tests | Repeated lock sync, lint, type, dependency audit, build and SBOM; includes protected audit role/RLS, correlated decision/outcome and fail-closed API tests |
 
 Initial scaffold build artifact SHA-256 values from the earlier `d8ffaf8` verification (not the
 current tree and not released):
@@ -54,12 +55,14 @@ current tree and not released):
 - Development sessions resolve server-owned tenant membership, roles and purpose; missing,
   forged, expired and revoked identity fails closed with safe API errors.
 - P1 refuses production mode unconditionally and unavailable/stale policy denies.
+- The protected read-only audit guard commits decisions and outcomes, denies unrecorded disclosure,
+  and writes through a dedicated INSERT-only role. See [ENG-005 verification](ENG-005-PROTECTED-AUDIT.md).
 
 ## Not executed / not verified
 
 - Local Docker/Compose build, non-root runtime, healthcheck and network enforcement.
 - Tenant backup/restore isolation and production database operations.
-- Audit persistence/failure behavior, durable jobs, evidence storage, fixtures, normalization,
+- Transactional job/mutation and actual export audit, independent checkpoints, durable jobs, evidence storage, fixtures, normalization,
   OCSF schema validation, reports, backup/restore and browser/UI.
 - Live connectors, vendor credentials, model providers, model/agent execution or regulated data.
 

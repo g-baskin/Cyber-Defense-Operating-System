@@ -1,0 +1,16 @@
+{
+  "test_id": "S04b",
+  "status": "pass",
+  "requirement_ids": ["REG-04", "REG-02", "REG-12"],
+  "threat_ids": ["TM-03", "TM-09"],
+  "engineering_task_ids": ["ENG-005"],
+  "expected_outcome": "Verify protected append-only privileges and tenant context; runtime and append roles cannot read or mutate stored audit events; unauthorized changes do not alter the compared record digest.",
+  "actual_outcome": "CI run 10 verified forced RLS, dedicated INSERT-only role, missing/wrong tenant rejection, duplicate decision/phase rejection, runtime and append role mutation/read rejection, pool reset and digest equality through the admin test verifier.",
+  "commit": "90d2fb45b7435de6e4e293ee91f3a9a8bc6b6bf6",
+  "artifact_digests": {},
+  "environment": "GitHub Actions run 10, Python 3.13.18, PostgreSQL 16.16, synthetic only",
+  "executed_at": "2026-12-16T00:59:38Z",
+  "reviewer_role": "automated-ci",
+  "limitations": ["Storage boundary only; privileged database owner and compromised append identity are outside this test.", "Record digest is not a protected external checkpoint, hash chain or WORM assertion.", "Independent review remains required."],
+  "exception_id": null
+}
