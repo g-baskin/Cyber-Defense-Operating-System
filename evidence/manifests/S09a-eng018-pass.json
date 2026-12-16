@@ -1,0 +1,24 @@
+{
+  "test_id": "S09a",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-09"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-018"
+  ],
+  "expected_outcome": "Overbound samples are denied with a reason, never treated as full success.",
+  "actual_outcome": "Samples over 2 MiB, 1,000 lines, 8,192-character lines, nesting depth 8, 50 fields per record, 200 distinct fields or 128-character names are rejected with stable codes; a sample exactly at 2 MiB is accepted; extreme nesting is rejected before JSON parsing.",
+  "commit": "9d17e2cfcd1249a743eab6014cd211432a38ed91",
+  "artifact_digests": {},
+  "fixture_revision": "F09-format-samples-v1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv sync --frozen, no PostgreSQL (18 integration tests skipped), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T03:45:20Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Bounded to ENG-018 onboarding inputs; window, concurrency, queue and deadline caps are out of scope.",
+    "Local run on a non-pinned interpreter; hosted CI is the authoritative run. Independent review remains required."
+  ],
+  "exception_id": null
+}

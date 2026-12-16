@@ -1,0 +1,6 @@
+{"event_time":"2026-01-15T12:00:00Z","action":"deny","user_name":"user_ash","source_address":"192.0.2.20","destination_address":"198.51.100.30","bytes_out":512,"allowed":false,"rule_label":"rule_0"}
+{"event_time":"2026-01-15T12:01:00Z","action":"allow","user_name":"user_birch","source_address":"192.0.2.21","destination_address":"198.51.100.31","bytes_out":1024,"allowed":true,"rule_label":"rule_1"}
+{"event_time":"2026-01-15T12:02:00Z","action":"allow","user_name":"user_cedar","source_address":"192.0.2.22","destination_address":"198.51.100.32","bytes_out":1536,"allowed":true,"rule_label":null}
+{"event_time":"2026-01-15T12:03:00Z","action":"deny","user_name":"user_ash","source_address":"192.0.2.23","destination_address":"198.51.100.33","bytes_out":2048,"allowed":false,"rule_label":"rule_3"}
+{"event_time":"2026-01-15T12:04:00Z","action":"allow","user_name":"user_dogwood","source_address":"192.0.2.24","destination_address":"198.51.100.34","bytes_out":2560,"allowed":true,"rule_label":"rule_4"}
+{"event_time":"2026-01-15T12:05:00Z","action":"allow","user_name":"user_birch","source_address":"192.0.2.25","destination_address":"198.51.100.35","bytes_out":3072,"allowed":true,"rule_label":"rule_5"}

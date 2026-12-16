@@ -1,0 +1,24 @@
+{
+  "test_id": "S02a",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-02"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-018"
+  ],
+  "expected_outcome": "Onboarding accepts only approved in-memory samples and rejects arbitrary paths or destinations.",
+  "actual_outcome": "classify_sample accepts bytes, bytearray or memoryview only; str, Path, None and int return invalid_input_type; no file, network or model access in the onboarding package.",
+  "commit": "9d17e2cfcd1249a743eab6014cd211432a38ed91",
+  "artifact_digests": {},
+  "fixture_revision": "F09-format-samples-v1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv sync --frozen, no PostgreSQL (18 integration tests skipped), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T03:45:20Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Approved-fixture-ID enforcement and runtime network denial are not part of this subset.",
+    "Local run on a non-pinned interpreter; hosted CI is the authoritative run. Independent review remains required."
+  ],
+  "exception_id": null
+}

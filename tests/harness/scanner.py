@@ -14,7 +14,7 @@ DOCUMENTATION_NETWORKS = tuple(
 RESERVED_TLDS = frozenset({"example", "test", "invalid", "localhost"})
 RESERVED_DOMAINS = frozenset({"example.com", "example.net", "example.org"})
 # File references inside manifests and documentation are not host names.
-FILE_SUFFIXES = frozenset({"json", "md", "py"})
+FILE_SUFFIXES = frozenset({"csv", "json", "log", "md", "ndjson", "py"})
 
 _IPV4 = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d.])")
 _IPV6 = re.compile(r"(?<![0-9A-Za-z:])([0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,7})(?![0-9A-Za-z:])")

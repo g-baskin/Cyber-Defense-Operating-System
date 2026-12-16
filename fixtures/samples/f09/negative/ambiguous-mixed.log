@@ -1,0 +1,6 @@
+{"event_time":"2026-01-15T12:00:00Z","user_name":"user_ash","action":"allow"}
+time=2026-01-15T12:00:01Z user=user_birch action=allow
+{"event_time":"2026-01-15T12:00:02Z","user_name":"user_cedar","action":"deny"}
+time=2026-01-15T12:00:03Z user=user_dogwood action=deny
+{"event_time":"2026-01-15T12:00:04Z","user_name":"user_ash","action":"allow"}
+time=2026-01-15T12:00:05Z user=user_birch action=allow

@@ -1,0 +1,4 @@
+<999>1 2026-01-15T12:00:01Z fw01.example.com cdosfw 1 TRAFFIC - priority out of range
+<13>1 not-a-time fw01.example.com cdosfw 1 TRAFFIC - bad timestamp
+<13>Foo 15 12:00:01 host01 app: unknown month
+<13>1 2026-01-15T12:00:01Z fw01.example.com cdosfw 1 TRAFFIC [unterminated sd
