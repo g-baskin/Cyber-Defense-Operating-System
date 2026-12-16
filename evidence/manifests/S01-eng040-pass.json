@@ -1,0 +1,27 @@
+{
+  "test_id": "S01",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-01",
+    "KNOW-002",
+    "TEL-015"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-040"
+  ],
+  "expected_outcome": "A cross-tenant edge is denied in the model, the store, the runtime role and a privileged writer; another tenant's node reads as absent through the service and API.",
+  "actual_outcome": "connect() raised cross_tenant_edge; in-memory store and batch rejected foreign endpoints; trigger raised 23503 for runtime role and admin; service GraphNotFound and API 404 bodies identical for foreign and random node IDs; tenant B RLS context saw only tenant B rows. Tests: tests/test_graph.py::test_cross_tenant_edge_is_denied, tests/integration/test_security_graph_db.py::test_trigger_rejects_cross_tenant_and_disallowed_edges, tests/integration/test_security_graph_db.py::test_derived_graph_is_recorded_once_read_bounded_and_tenant_scoped, tests/integration/test_security_graph_db.py::test_neighbors_api_is_audited_bounded_and_cross_tenant_404",
+  "commit": "0d663d44e05c6e4b0a391025243cfba1c428d7c0",
+  "artifact_digests": {},
+  "fixture_revision": "ENG-016 two-tenant vertical slice (fixture adapter, F01 tenant-a/b v1); detection use-case library 1.0.0 and evidence-control mapping 1.0.0 (candidates, used with allow_candidates); harness network-traffic profile promoted in memory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Migration 0014 must be rechained at merge if 0013 lands first."
+  ],
+  "exception_id": null
+}
