@@ -374,6 +374,15 @@
       "title": "Mapping Id",
       "type": "string"
     },
+    "ocsf_profiles": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Ocsf Profiles",
+      "type": "array"
+    },
     "profile_id": {
       "maxLength": 100,
       "minLength": 1,
