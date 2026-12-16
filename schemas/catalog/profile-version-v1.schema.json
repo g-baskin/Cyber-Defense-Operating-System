@@ -1,0 +1,555 @@
+{
+  "$defs": {
+    "Cadence": {
+      "enum": [
+        "event_driven",
+        "periodic",
+        "scheduled",
+        "unknown"
+      ],
+      "title": "Cadence",
+      "type": "string"
+    },
+    "Conditionality": {
+      "enum": [
+        "required",
+        "conditional",
+        "optional"
+      ],
+      "title": "Conditionality",
+      "type": "string"
+    },
+    "DataType": {
+      "enum": [
+        "string",
+        "integer",
+        "boolean",
+        "ip_address",
+        "port",
+        "timestamp",
+        "enum"
+      ],
+      "title": "DataType",
+      "type": "string"
+    },
+    "EventFamily": {
+      "enum": [
+        "network_traffic",
+        "authentication",
+        "cloud_audit",
+        "ai_operation"
+      ],
+      "title": "EventFamily",
+      "type": "string"
+    },
+    "FieldKind": {
+      "description": "Which layer a native field describes; only native event semantics are event content.",
+      "enum": [
+        "native_event",
+        "collection_storage",
+        "transport_process"
+      ],
+      "title": "FieldKind",
+      "type": "string"
+    },
+    "NativeField": {
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Condition"
+        },
+        "conditionality": {
+          "$ref": "#/$defs/Conditionality"
+        },
+        "data_type": {
+          "$ref": "#/$defs/DataType"
+        },
+        "editions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Editions",
+          "type": "array"
+        },
+        "enum_values": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Enum Values",
+          "type": "array"
+        },
+        "kind": {
+          "$ref": "#/$defs/FieldKind"
+        },
+        "meaning": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Meaning",
+          "type": "string"
+        },
+        "nullable": {
+          "default": false,
+          "title": "Nullable",
+          "type": "boolean"
+        },
+        "path": {
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.\\[\\]-]{0,199}$",
+          "title": "Path",
+          "type": "string"
+        },
+        "semantic_role": {
+          "$ref": "#/$defs/SemanticRole"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimestampSemantics"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "path",
+        "kind",
+        "semantic_role",
+        "data_type",
+        "conditionality",
+        "meaning"
+      ],
+      "title": "NativeField",
+      "type": "object"
+    },
+    "NativeFormat": {
+      "enum": [
+        "json",
+        "csv",
+        "syslog",
+        "key_value"
+      ],
+      "title": "NativeFormat",
+      "type": "string"
+    },
+    "Review": {
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "pattern": "^[a-z0-9][a-z0-9:._-]{2,99}$",
+          "title": "Author",
+          "type": "string"
+        },
+        "decision_note": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decision Note"
+        },
+        "reviewed_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewed On"
+        },
+        "reviewer": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9][a-z0-9:._-]{2,99}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewer"
+        },
+        "status": {
+          "$ref": "#/$defs/ReviewStatus"
+        }
+      },
+      "required": [
+        "status",
+        "author"
+      ],
+      "title": "Review",
+      "type": "object"
+    },
+    "ReviewStatus": {
+      "description": "Stored statuses are candidate/approved/rejected/retired.\n\n``superseded`` is derived by the catalog for an approved revision that a later approved\nrevision replaced; it is never written into a record, so old revisions stay byte-identical.",
+      "enum": [
+        "candidate",
+        "approved",
+        "rejected",
+        "superseded",
+        "retired"
+      ],
+      "title": "ReviewStatus",
+      "type": "string"
+    },
+    "RightsStatus": {
+      "description": "Permission to hold source content in this public catalog.",
+      "enum": [
+        "cdos_original",
+        "open_license",
+        "metadata_only",
+        "unknown",
+        "restricted"
+      ],
+      "title": "RightsStatus",
+      "type": "string"
+    },
+    "SemanticRole": {
+      "enum": [
+        "event_time",
+        "receipt_time",
+        "observer_identity",
+        "source_address",
+        "source_port",
+        "destination_address",
+        "destination_port",
+        "translated_source_address",
+        "translated_destination_address",
+        "network_protocol",
+        "policy_action",
+        "rule_identifier",
+        "session_identifier",
+        "event_stage",
+        "bytes_to_destination",
+        "bytes_to_source",
+        "collector_identity",
+        "other"
+      ],
+      "title": "SemanticRole",
+      "type": "string"
+    },
+    "SourceReference": {
+      "additionalProperties": false,
+      "description": "Pointer to an authoritative source. Never a copy of its text.",
+      "properties": {
+        "access": {
+          "enum": [
+            "public",
+            "authenticated"
+          ],
+          "title": "Access",
+          "type": "string"
+        },
+        "document_version": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document Version"
+        },
+        "license_spdx": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9.+-]{2,64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "License Spdx"
+        },
+        "publisher": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Publisher",
+          "type": "string"
+        },
+        "retrieved_on": {
+          "format": "date",
+          "title": "Retrieved On",
+          "type": "string"
+        },
+        "rights": {
+          "$ref": "#/$defs/RightsStatus"
+        },
+        "snapshot_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Snapshot Sha256"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "maxLength": 500,
+          "minLength": 12,
+          "pattern": "^https://[^\\s<>\\\"']+$",
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "title",
+        "publisher",
+        "retrieved_on",
+        "access",
+        "rights"
+      ],
+      "title": "SourceReference",
+      "type": "object"
+    },
+    "TimestampSemantics": {
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "enum": [
+            "source_device",
+            "receiver",
+            "collector",
+            "storage"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "precision": {
+          "enum": [
+            "second",
+            "millisecond",
+            "microsecond",
+            "unknown"
+          ],
+          "title": "Precision",
+          "type": "string"
+        },
+        "timezone": {
+          "enum": [
+            "utc",
+            "offset_in_value",
+            "device_local",
+            "unknown"
+          ],
+          "title": "Timezone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "origin",
+        "timezone",
+        "precision"
+      ],
+      "title": "TimestampSemantics",
+      "type": "object"
+    }
+  },
+  "$id": "https://cdos.example/schemas/catalog/profile-version-v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cadence": {
+      "$ref": "#/$defs/Cadence"
+    },
+    "content_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Content Digest",
+      "type": "string"
+    },
+    "documented_conditions": {
+      "default": [],
+      "items": {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Documented Conditions",
+      "type": "array"
+    },
+    "editions": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Editions",
+      "type": "array"
+    },
+    "event_family": {
+      "$ref": "#/$defs/EventFamily"
+    },
+    "fields": {
+      "items": {
+        "$ref": "#/$defs/NativeField"
+      },
+      "maxItems": 200,
+      "title": "Fields",
+      "type": "array"
+    },
+    "limitations": {
+      "default": [],
+      "items": {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Limitations",
+      "type": "array"
+    },
+    "native_event_type": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Native Event Type",
+      "type": "string"
+    },
+    "native_format": {
+      "$ref": "#/$defs/NativeFormat"
+    },
+    "product": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Product",
+      "type": "string"
+    },
+    "product_versions": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Product Versions",
+      "type": "array"
+    },
+    "profile_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "pattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?){0,4}$",
+      "title": "Profile Id",
+      "type": "string"
+    },
+    "record_format": {
+      "const": "cdos.catalog.profile/v1",
+      "default": "cdos.catalog.profile/v1",
+      "title": "Record Format",
+      "type": "string"
+    },
+    "review": {
+      "$ref": "#/$defs/Review"
+    },
+    "revision": {
+      "maximum": 10000,
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/SourceReference"
+      },
+      "maxItems": 20,
+      "title": "Sources",
+      "type": "array"
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Supersedes"
+    },
+    "synthetic": {
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "vendor": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Vendor",
+      "type": "string"
+    }
+  },
+  "required": [
+    "revision",
+    "synthetic",
+    "sources",
+    "review",
+    "content_digest",
+    "profile_id",
+    "vendor",
+    "product",
+    "product_versions",
+    "editions",
+    "event_family",
+    "native_event_type",
+    "native_format",
+    "cadence",
+    "fields"
+  ],
+  "title": "CDOS catalog profile revision v1",
+  "type": "object"
+}

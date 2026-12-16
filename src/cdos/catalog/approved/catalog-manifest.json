@@ -1,0 +1,16 @@
+{
+  "manifest_format": "cdos.catalog.manifest/v1",
+  "catalog_release": "2026.12.15-1",
+  "released_on": "2026-12-15",
+  "contains_tenant_data": false,
+  "license": "Apache-2.0",
+  "entries": [
+    {
+      "kind": "profile",
+      "record_id": "synthetic-firewall.network-traffic",
+      "revision": 1,
+      "path": "profiles/synthetic-firewall.network-traffic/r1.json",
+      "sha256": "0674e0591fc8b3684ed5a35edce3546e13648d829095a11c5fbcf37cbcdf381c"
+    }
+  ]
+}
