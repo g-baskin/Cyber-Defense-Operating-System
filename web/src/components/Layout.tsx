@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { SECTIONS, type Section } from "../routes";
 
 export interface LayoutProps {
@@ -11,6 +11,13 @@ export interface LayoutProps {
 
 export function Layout({ current, principalLabel, onSignOut, children }: LayoutProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+
+  // The URL hash carries the route, so the skip link moves focus without navigating.
+  function skipToContent(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    mainRef.current?.focus();
+  }
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -18,7 +25,7 @@ export function Layout({ current, principalLabel, onSignOut, children }: LayoutP
 
   return (
     <div className="shell">
-      <a className="skip-link" href="#main">
+      <a className="skip-link" href="#main" onClick={skipToContent}>
         Skip to content
       </a>
       <header className="topbar">
@@ -46,7 +53,7 @@ export function Layout({ current, principalLabel, onSignOut, children }: LayoutP
             ))}
           </ul>
         </nav>
-        <main id="main" className="content" tabIndex={-1}>
+        <main id="main" ref={mainRef} className="content" tabIndex={-1}>
           <h1 ref={headingRef} tabIndex={-1}>
             {current.label}
           </h1>

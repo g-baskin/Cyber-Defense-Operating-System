@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../api/client";
 import { SECTIONS, sectionFromHash } from "../routes";
@@ -30,6 +30,22 @@ describe("Layout", () => {
     render(<Layout current={sectionFromHash("#/agents")} principalLabel="actor" onSignOut={vi.fn()} />);
     expect(screen.getByRole("link", { name: "Skip to content" }).getAttribute("href")).toBe("#main");
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1, name: "Agents" }));
+  });
+
+  it("skip link focuses main content without changing the routed section", () => {
+    window.location.hash = "#/compliance";
+    render(
+      <Layout current={sectionFromHash(window.location.hash)} principalLabel="actor" onSignOut={vi.fn()} />,
+    );
+    const skip = screen.getByRole("link", { name: "Skip to content" });
+    skip.focus();
+    const notPrevented = fireEvent.click(skip);
+    expect(notPrevented).toBe(false);
+    expect(window.location.hash).toBe("#/compliance");
+    expect(sectionFromHash(window.location.hash).id).toBe("compliance");
+    expect(document.activeElement).toBe(screen.getByRole("main"));
+    expect(screen.getByRole("main").tabIndex).toBe(-1);
+    window.location.hash = "";
   });
 
   it("falls back to Sources for an unknown hash", () => {

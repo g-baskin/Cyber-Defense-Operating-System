@@ -93,3 +93,28 @@ async def test_symlink_out_of_build_is_refused(dist: Path) -> None:
         response = await client.get("/link.txt")
     assert response.status_code == 404
     assert "outside the build" not in response.text
+
+
+@pytest.mark.asyncio
+async def test_symlinked_index_outside_build_is_not_registered(tmp_path: Path) -> None:
+    root = tmp_path / "dist"
+    root.mkdir()
+    (tmp_path / "outside.html").write_text("outside the build")
+    (root / "index.html").symlink_to(tmp_path / "outside.html")
+    async with _client(root) as client:
+        for path in ("/", "/sources", "/coverage/view"):
+            response = await client.get(path)
+            assert response.status_code == 404
+            assert "outside the build" not in response.text
+
+
+@pytest.mark.asyncio
+async def test_index_swapped_for_outside_symlink_after_start_is_not_served(dist: Path) -> None:
+    async with _client(dist) as client:
+        assert (await client.get("/")).status_code == 200
+        (dist / "index.html").unlink()
+        (dist / "index.html").symlink_to(dist.parent / "secret.txt")
+        for path in ("/", "/sources"):
+            response = await client.get(path)
+            assert response.status_code == 404
+            assert "outside the build" not in response.text
