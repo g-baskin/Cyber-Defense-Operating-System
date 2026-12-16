@@ -2,12 +2,13 @@
 
 Traceability: ENG-026, REG-08, S08a/S08c (artifact-to-commit trace), S08d (planned only).
 
-Hashes (SHA-256) every wheel and sdist in ``--dist`` (``uv build`` output) and every file in
-``--web-dist`` (``npm run build`` output, plus one tree digest), and the lock files, SBOM and
-traceability matrix. Optional ``--scan NAME=PATH`` entries record scan output digests and a
-parsed vulnerability count for ``pip-audit`` and ``npm audit`` JSON; a scan that is not supplied
-is recorded as ``not available``. No signing happens here: the signing/provenance path is
-recorded as planned. Output is deterministic (sorted, no timestamp).
+Hashes (SHA-256) every wheel and sdist in ``--dist`` (``uv build`` output), every file in
+``--web-dist`` (``npm run build`` output, plus one tree digest), the lock files, the SBOM and
+the generated traceability matrix (``--traceability``). Optional ``--scan NAME=PATH`` entries
+record scan output digests and a parsed vulnerability count for ``pip-audit`` and
+``npm audit`` JSON; a scan that is not supplied is recorded as ``not available``. No signing
+happens here: the signing/provenance path is recorded as planned. Output is deterministic
+(sorted, no timestamp).
 
 Usage:
     python scripts/release_manifest.py --dist dist --web-dist web/dist \
@@ -32,7 +33,6 @@ INPUTS = (
     "requirements.lock",
     "web/package-lock.json",
     "docs/assurance/sbom.cdx.json",
-    "docs/assurance/traceability.json",
 )
 KNOWN_SCANS = ("pip-audit", "npm-audit")
 SIGNING = {
@@ -133,6 +133,7 @@ def build_manifest(
     web_dist: Path,
     commit: str,
     scans: dict[str, Path],
+    traceability: Path | None = None,
 ) -> Json:
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     inputs = []
@@ -141,6 +142,11 @@ def build_manifest(
         if not path.is_file():
             raise ManifestError(f"missing release input {relative}")
         inputs.append({"path": relative, "sha256": sha256_file(path)})
+    if traceability is not None:
+        if not traceability.is_file():
+            raise ManifestError(f"traceability output not found: {traceability}")
+        # Generated per commit by scripts/build_traceability.py; not a committed file.
+        inputs.append({"path": "generated:traceability.json", "sha256": sha256_file(traceability)})
     web_entries, web_tree = web_artifacts(web_dist)
     scan_entries = []
     for name in sorted(set(KNOWN_SCANS) | set(scans)):
@@ -185,11 +191,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--web-dist", type=Path, default=Path("web/dist"))
     parser.add_argument("--commit", default=os.environ.get("GITHUB_SHA", "unknown"))
     parser.add_argument("--scan", action="append", default=[], metavar="NAME=PATH")
+    parser.add_argument("--traceability", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=Path("release-manifest.json"))
     args = parser.parse_args(argv)
     try:
         manifest = build_manifest(
-            args.root.resolve(), args.dist, args.web_dist, args.commit, _parse_scans(args.scan)
+            args.root.resolve(),
+            args.dist,
+            args.web_dist,
+            args.commit,
+            _parse_scans(args.scan),
+            args.traceability,
         )
     except (ManifestError, OSError, KeyError, tomllib.TOMLDecodeError) as error:
         print(f"release_manifest: {error}", file=sys.stderr)

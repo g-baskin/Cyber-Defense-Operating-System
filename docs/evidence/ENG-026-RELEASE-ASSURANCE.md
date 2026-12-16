@@ -11,14 +11,15 @@ Trace: ENG-026; REG-08 (S08a-d), REG-10 (S10a), REG-11 (S11a); TM-15. Maintainer
   - Licenses come only from the lock files. npm records them; `uv.lock` does not, so Python components carry `cdos:license = unknown (not recorded in uv.lock)`.
   - The output is deterministic: no timestamp, and a serial number derived from the content. `--check` detects a stale file.
   - The official schema is vendored in `schemas/cyclonedx/1.6/` from tag 1.6.2, commit `e833d732…`, under Apache-2.0, with per-file SHA-256 recorded in its README.
-- `scripts/build_traceability.py` produces `docs/assurance/TRACEABILITY.md` and `traceability.json` from the backlog task table, the requirement and REG matrices, the validation plan rows and every evidence manifest.
+- `scripts/build_traceability.py` produces `TRACEABILITY.md` and `traceability.json` in `build/assurance/` (git-ignored) from the backlog task table, the requirement and REG matrices, the validation plan rows and every evidence manifest.
   - Status rules: `no_test`, `no_evidence`, `blocked`/`not_run`, `fail` (which dominates), `partial_pass_evidence` (a pass beside a blocked or not-run manifest, or planned sub-cases not covered by a pass) and `pass_evidence`.
-  - No output says "verified". Gaps are listed explicitly, manifest paths are repository-relative and `--check` detects a stale file.
+  - No output says "verified". Gaps are listed explicitly and manifest paths are repository-relative.
+  - **Not committed (PR #41 review decision).** Every package adds manifests, so a committed matrix would always be stale and would conflict between pull requests. The generator writes to `build/assurance/`; CI generates it per commit and uploads it in the `assurance-evidence-<sha>` artifact, which is the authoritative copy. The script exits 1 only on structural errors (a manifest naming a test outside the validation plan or an unknown ENG task) and 2 on unparseable inputs or invalid statuses; missing evidence is reported as a gap. The figures below are a snapshot at commit `42fe5dc`.
 - `scripts/release_manifest.py` records the SHA-256 and size of the wheel, the sdist and each `web/dist` file, plus a tree digest. It also records the commit, the digests of the locks, SBOM and traceability files, and parsed `pip-audit`/`npm audit` counts; a scan that was not supplied shows as `not available`.
   - Signing is recorded as **planned**: GitHub artifact attestations (Sigstore-backed SLSA provenance) via `actions/attest-build-provenance`, verified with `gh attestation verify`.
   - It is not enabled because it needs `id-token: write` and `attestations: write`, which require maintainer approval and a release workflow separate from pull-request CI.
 - `.github/workflows/ci.yml` has a new `assurance` job with read-only permissions and every action pinned by SHA (`upload-artifact` v7.0.2 is `cf430e03…`). It runs:
-  1. the SBOM and traceability `--check` steps;
+  1. the SBOM `--check` (freshness enforced: it changes only with the lock files) and traceability generation, which fails only on structural errors;
   2. `uv build`, then `npm ci` and the web build;
   3. `pip-audit` (already in the lock) and `npm audit --omit=dev`;
   4. the release manifest;
@@ -28,9 +29,9 @@ Trace: ENG-026; REG-08 (S08a-d), REG-10 (S10a), REG-11 (S11a); TM-15. Maintainer
 
 ## Executed checks (local)
 
-- `tests/test_release_assurance.py`: 19 passed.
+- `tests/test_release_assurance.py`: 19 passed at `42fe5dc`; 20 after the PR #41 review change (traceability generated, not committed).
   - SBOM: schema validity against the vendored schema, faithful hashes, purls and scopes, licenses never guessed, refusal of unhashed or unsupported entries, determinism and drift detection; the committed SBOM is current and valid.
-  - Traceability: range and sub-case expansion, every status rule, gap detection, unknown references, invalid statuses, the never-"verified" check, determinism and drift; the committed matrix is current.
+  - Traceability: range and sub-case expansion, every status rule, gap detection, unknown references, invalid statuses, the never-"verified" check, determinism, out-dir output, structural-error exit codes, and no structural errors in the repository's own manifests.
   - Release manifest: hashes, determinism, scan parsing, tree digest, refusal of a missing sdist, a symlink or a missing input.
   - CI: a static workflow check for read-only permissions, SHA pins, no secrets and no `pull_request_target`.
 - `ruff check .`: pass. `mypy src`: pass (150 files). `mypy --strict` on the three scripts: pass.
@@ -48,7 +49,7 @@ Trace: ENG-026; REG-08 (S08a-d), REG-10 (S10a), REG-11 (S11a); TM-15. Maintainer
 | `S10a-eng026-blocked` | blocked | Package register done; Python licenses unknown |
 | `S11a-eng026-pass` | pass | Evidence mapped as untested vs tested, no automatic pass |
 
-Traceability after this package: 33 requirements, of which 11 have pass evidence, 17 partial, 4 blocked and 1 with no evidence. There are 40 tests and 144 manifests; no test has failed.
+Traceability snapshot at commit `42fe5dc`: 33 requirements, of which 11 have pass evidence, 17 partial, 4 blocked and 1 with no evidence. There are 40 tests and 144 manifests; no test has failed.
 
 ## Release-gate open list (P1)
 

@@ -146,8 +146,9 @@ jobs:
       - name: SBOM is up to date with the lock files
         run: uv run python scripts/build_sbom.py --check
 
-      - name: Traceability matrix is up to date
-        run: uv run python scripts/build_traceability.py --check
+      - name: Generate traceability matrix (fails only on structural errors)
+        # Not a freshness check: the matrix is generated per commit and uploaded below.
+        run: uv run python scripts/build_traceability.py --out-dir build/assurance
 
       - name: Build Python distributions
         run: uv build --out-dir build/assurance/dist
@@ -172,6 +173,7 @@ jobs:
           --dist build/assurance/dist --web-dist web/dist --commit "$GITHUB_SHA"
           --scan pip-audit=build/assurance/pip-audit.json
           --scan npm-audit=build/assurance/npm-audit.json
+          --traceability build/assurance/traceability.json
           --out build/assurance/release-manifest.json
 
       - name: Upload assurance evidence
@@ -183,8 +185,8 @@ jobs:
             build/assurance/pip-audit.json
             build/assurance/npm-audit.json
             docs/assurance/sbom.cdx.json
-            docs/assurance/traceability.json
-            docs/assurance/TRACEABILITY.md
+            build/assurance/traceability.json
+            build/assurance/TRACEABILITY.md
           if-no-files-found: error
           retention-days: 30
 

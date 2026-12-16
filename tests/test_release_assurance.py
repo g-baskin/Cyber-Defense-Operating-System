@@ -329,17 +329,36 @@ def test_never_claims_verification(trace_root: Path) -> None:
     assert "verified" not in stripped.lower()
 
 
-def test_traceability_is_deterministic_and_check_detects_drift(trace_root: Path) -> None:
+def test_traceability_is_deterministic_and_written_to_out_dir(trace_root: Path) -> None:
     assert trace.render_json(trace.build(trace_root)) == trace.render_json(trace.build(trace_root))
-    assert trace.main(["--root", str(trace_root)]) == 0
-    assert trace.main(["--root", str(trace_root), "--check"]) == 0
+    out = trace_root / "out"
+    assert trace.main(["--root", str(trace_root), "--out-dir", str(out)]) == 0
+    first = (out / "traceability.json").read_text()
+    assert trace.main(["--root", str(trace_root), "--out-dir", str(out)]) == 0
+    assert (out / "traceability.json").read_text() == first
+    assert (out / "TRACEABILITY.md").is_file()
+    # A new manifest changes the output but is not an error: freshness is not enforced.
     manifests = trace_root / "evidence" / "manifests"
     (manifests / "V04-pass.json").write_text(json.dumps(_manifest("V04", "pass", "ENG-002")))
-    assert trace.main(["--root", str(trace_root), "--check"]) == 1
+    assert trace.main(["--root", str(trace_root), "--out-dir", str(out)]) == 0
+    assert (out / "traceability.json").read_text() != first
+    # Missing evidence is a gap, never a structural error.
+    assert trace.build(trace_root)["gaps"]["tests_without_evidence"] == ["V05"]
 
 
-def test_committed_traceability_is_current() -> None:
-    assert trace.main(["--root", str(ROOT), "--check"]) == 0
+def test_structural_errors_fail_after_writing(trace_root: Path) -> None:
+    manifests = trace_root / "evidence" / "manifests"
+    (manifests / "V99.json").write_text(json.dumps(_manifest("V99", "pass", "ENG-999")))
+    out = trace_root / "out"
+    assert trace.main(["--root", str(trace_root), "--out-dir", str(out)]) == 1
+    assert (out / "traceability.json").is_file()
+    (manifests / "V01-odd.json").write_text(json.dumps(_manifest("V01", "verified")))
+    assert trace.main(["--root", str(trace_root), "--out-dir", str(out)]) == 2
+
+
+def test_repository_traceability_has_no_structural_errors(tmp_path: Path) -> None:
+    assert trace.main(["--root", str(ROOT), "--out-dir", str(tmp_path)]) == 0
+    assert not (ROOT / "docs" / "assurance" / "TRACEABILITY.md").exists()
 
 
 # --------------------------------------------------------------------------- release manifest
@@ -357,6 +376,7 @@ def release_root(tmp_path: Path) -> Path:
     (dist / "demo-0.1.0-py3-none-any.whl").write_bytes(b"wheel")
     (dist / "demo-0.1.0.tar.gz").write_bytes(b"sdist")
     (dist / ".gitignore").write_text("*")
+    (tmp_path / "trace.json").write_text("{}")
     web = tmp_path / "web" / "dist"
     (web / "assets").mkdir(parents=True)
     (web / "index.html").write_text("<!doctype html>")
@@ -366,7 +386,7 @@ def release_root(tmp_path: Path) -> Path:
 
 def _manifest_for(root: Path, scans: dict[str, Path] | None = None) -> dict[str, Any]:
     result: dict[str, Any] = release.build_manifest(
-        root, root / "dist", root / "web" / "dist", "c" * 40, scans or {}
+        root, root / "dist", root / "web" / "dist", "c" * 40, scans or {}, root / "trace.json"
     )
     return result
 
@@ -452,5 +472,10 @@ def test_assurance_ci_job_is_read_only_and_pinned() -> None:
             ref = line.split("@", 1)[1].split()[0]
             assert len(ref) == 40 and all(c in "0123456789abcdef" for c in ref), line
         assert ": write" not in line, line
-    for check in ("build_sbom.py --check", "build_traceability.py --check", "release_manifest.py"):
+    for check in (
+        "build_sbom.py --check",
+        "build_traceability.py --out-dir",
+        "release_manifest.py",
+    ):
         assert check in job
+    assert "build_traceability.py --check" not in job

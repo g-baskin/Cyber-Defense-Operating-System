@@ -4,7 +4,10 @@ Traceability: ENG-026, REG-08/REG-11, S08, S11.
 
 Inputs (read-only): ``docs/ENGINEERING-BACKLOG.md`` (task table, requirement matrix and REG
 table), ``docs/VALIDATION-PLAN.md`` (V, S and A test rows) and ``evidence/manifests/*.json``.
-Outputs: ``docs/assurance/TRACEABILITY.md`` and ``docs/assurance/traceability.json``.
+Outputs: ``TRACEABILITY.md`` and ``traceability.json`` in ``--out-dir`` (default
+``build/assurance/``, git-ignored). The matrix is not committed: every package adds manifests,
+so a committed copy would always be stale and conflict between pull requests. CI generates it and
+uploads it as an artifact; that artifact is the authoritative copy for a given commit.
 
 Status rules. A test with at least one ``pass`` manifest has *pass evidence*; that is a local
 tested result for the manifest's stated scope, never independent verification or acceptance,
@@ -16,8 +19,12 @@ specific sub-case. No manifest is ``no_evidence``. A
 requirement takes the worst status of its tests; a requirement with no test is ``no_test``.
 Gaps are listed explicitly. Output is deterministic and contains no timestamps.
 
+Exit codes: 0 written; 1 written but structural errors found (a manifest names a test that is not
+in the validation plan or an unknown ENG task); 2 inputs could not be parsed (including an invalid
+manifest status). Missing evidence is reported as a gap, not an error.
+
 Usage:
-    python scripts/build_traceability.py [--root .] [--check]
+    python scripts/build_traceability.py [--root .] [--out-dir build/assurance]
 """
 
 from __future__ import annotations
@@ -35,8 +42,14 @@ from typing import Any
 BACKLOG = Path("docs/ENGINEERING-BACKLOG.md")
 PLAN = Path("docs/VALIDATION-PLAN.md")
 MANIFESTS = Path("evidence/manifests")
-OUT_MD = Path("docs/assurance/TRACEABILITY.md")
-OUT_JSON = Path("docs/assurance/traceability.json")
+OUT_DIR = Path("build/assurance")
+OUT_MD = "TRACEABILITY.md"
+OUT_JSON = "traceability.json"
+STRUCTURAL_GAPS = (
+    "manifests_with_unknown_test",
+    "manifests_with_unknown_task",
+    "tests_not_in_validation_plan",
+)
 
 TEST_TOKEN = re.compile(r"\b([VSA])(\d{2})[a-z]*(?:/[a-z]\b)*(?:\s*[–-]\s*([VSA])?(\d{2})\b)?")
 TASK_ROW = re.compile(r"^\|\s*(ENG-\d{3})\s*\|")
@@ -417,27 +430,24 @@ def render_json(data: Json) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=Path("."))
-    parser.add_argument("--check", action="store_true", help="fail if outputs are stale")
+    parser.add_argument("--out-dir", type=Path, default=None)
     args = parser.parse_args(argv)
     root = args.root.resolve()
+    out_dir = args.out_dir if args.out_dir is not None else root / OUT_DIR
     try:
         data = build(root)
     except (TraceabilityError, OSError, json.JSONDecodeError) as error:
         print(f"build_traceability: {error}", file=sys.stderr)
         return 2
-    outputs = {root / OUT_MD: render_markdown(data), root / OUT_JSON: render_json(data)}
-    if args.check:
-        stale = [
-            p for p, text in outputs.items() if not p.is_file() or p.read_text("utf-8") != text
-        ]
-        for path in stale:
-            print(f"build_traceability: {path} is out of date", file=sys.stderr)
-        return 1 if stale else 0
+    outputs = {out_dir / OUT_MD: render_markdown(data), out_dir / OUT_JSON: render_json(data)}
     for path, text in outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         print(f"build_traceability: wrote {path}")
-    return 0
+    errors = {key: data["gaps"][key] for key in STRUCTURAL_GAPS if data["gaps"][key]}
+    for key, values in errors.items():
+        print(f"build_traceability: structural error {key}: {', '.join(values)}", file=sys.stderr)
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":
