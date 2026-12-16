@@ -80,11 +80,8 @@ def upgrade() -> None:
             ["finding.tenant_id", "finding.finding_id"],
             name="fk_finding_status_event_finding_tenant",
         ),
-        sa.ForeignKeyConstraint(
-            ["tenant_id", "evidence_id"],
-            ["evidence_record.tenant_id", "evidence_record.evidence_id"],
-            name="fk_finding_status_event_evidence_tenant",
-        ),
+        # evidence_id existence in the same tenant is checked by the audited service precheck;
+        # no FK so evidence lifecycle (ENG-024) stays independent of finding history.
         sa.CheckConstraint("sequence >= 1", name="ck_finding_status_event_sequence"),
         sa.CheckConstraint(
             f"from_status IN ({_STATUSES}) AND to_status IN ({_STATUSES}) "

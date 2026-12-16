@@ -1,0 +1,25 @@
+{
+  "test_id": "V10",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-010"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-015"
+  ],
+  "expected_outcome": "Findings derive only from sealed assessments; canonical report sealed as evidence kind report; replay gives an identical canonical digest.",
+  "actual_outcome": "Report re-run over re-sealed assessments (new evidence IDs) gave the same finding IDs and canonical digest (unit and PostgreSQL). Full run: 1092 passed, 0 skipped.",
+  "commit": "334bd23b533b8a0ad59c980cfeaf34c3bc6bdaaf",
+  "artifact_digests": {},
+  "fixture_revision": "F05 time-quality-v1; constructed query states; harness catalog r1 candidates promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Report content is bounded by the 16 KiB evidence cap; larger scopes are rejected, not paged."
+  ],
+  "exception_id": null
+}

@@ -1,0 +1,24 @@
+{
+  "test_id": "S07",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-07"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-015"
+  ],
+  "expected_outcome": "Findings and report carry profile/mapping/schema/evaluator versions and assessment digests.",
+  "actual_outcome": "Provenance fields asserted; tampered, wrong-kind, redacted, cross-tenant or window-mismatched assessments rejected.",
+  "commit": "334bd23b533b8a0ad59c980cfeaf34c3bc6bdaaf",
+  "artifact_digests": {},
+  "fixture_revision": "F05 time-quality-v1; constructed query states; harness catalog r1 candidates promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data."
+  ],
+  "exception_id": null
+}
