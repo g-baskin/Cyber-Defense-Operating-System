@@ -1,0 +1,27 @@
+{
+  "test_id": "S04",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-04",
+    "KNOW-002",
+    "TEL-015"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-040"
+  ],
+  "expected_outcome": "Graph writes and reads are audited; an audit outcome failure rolls the batch back; rows are append-only.",
+  "actual_outcome": "create and read audit rows recorded under resource type security_graph; failing outcome left no graph rows; UPDATE/DELETE rejected for runtime role and admin (42501); analyst record denied. Tests: tests/integration/test_security_graph_db.py::test_derived_graph_is_recorded_once_read_bounded_and_tenant_scoped, tests/integration/test_security_graph_db.py::test_audit_failure_rolls_back_the_graph_write, tests/integration/test_security_graph_db.py::test_graph_rows_are_append_only",
+  "commit": "0d663d44e05c6e4b0a391025243cfba1c428d7c0",
+  "artifact_digests": {},
+  "fixture_revision": "ENG-016 two-tenant vertical slice (fixture adapter, F01 tenant-a/b v1); detection use-case library 1.0.0 and evidence-control mapping 1.0.0 (candidates, used with allow_candidates); harness network-traffic profile promoted in memory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Migration 0014 is chained to 0013; tests ran with it chained to 0011 before rebasing, and the schema is unchanged."
+  ],
+  "exception_id": null
+}

@@ -137,6 +137,8 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             # ENG-032: persisted agent-control decisions (V19) and AI assurance views.
             "ai_control_decision",
             "ai_assurance",
+            # ENG-040: record derived graph batches; bounded graph reads.
+            "security_graph",
         }
     ),
     Role.ANALYST: frozenset(
@@ -152,6 +154,7 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "finding",
             "case",
             "ai_assurance",
+            "security_graph",
         }
     ),
     Role.EVIDENCE_REVIEWER: frozenset(
@@ -164,6 +167,7 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "compliance_assessment",
             "case",
             "ai_assurance",
+            "security_graph",
         }
     ),
     # ENG-036: an agent runtime identity may only propose (assess) on cases; never review.

@@ -1,0 +1,27 @@
+{
+  "test_id": "S07",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-07",
+    "KNOW-002",
+    "TEL-015"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-040"
+  ],
+  "expected_outcome": "Every node and edge carries shape-checked provenance (source record, evidence digest or catalog revision); rows without it are rejected.",
+  "actual_outcome": "Malformed and missing provenance rejected by the model (7 malformed cases) and by the schema (NULL 23502, malformed 23514); derived batch rows all carry provenance; migration rules match EDGE_RULES. Tests: tests/test_graph.py::test_malformed_provenance_is_rejected, tests/test_graph.py::test_node_and_edge_without_provenance_are_rejected, tests/test_graph.py::test_migration_mirrors_the_closed_vocabulary_and_edge_rules, tests/integration/test_security_graph_db.py::test_trigger_rejects_cross_tenant_and_disallowed_edges",
+  "commit": "0d663d44e05c6e4b0a391025243cfba1c428d7c0",
+  "artifact_digests": {},
+  "fixture_revision": "ENG-016 two-tenant vertical slice (fixture adapter, F01 tenant-a/b v1); detection use-case library 1.0.0 and evidence-control mapping 1.0.0 (candidates, used with allow_candidates); harness network-traffic profile promoted in memory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Migration 0014 is chained to 0013; tests ran with it chained to 0011 before rebasing, and the schema is unchanged."
+  ],
+  "exception_id": null
+}

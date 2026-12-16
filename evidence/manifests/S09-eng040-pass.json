@@ -1,0 +1,27 @@
+{
+  "test_id": "S09",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-09",
+    "KNOW-002",
+    "TEL-015"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-040"
+  ],
+  "expected_outcome": "Traversal is bounded: depth at most 3, node and edge caps, truncated flag set when a cap stops expansion; no free-form query.",
+  "actual_outcome": "Depth 4 and over-cap queries rejected (model and API 422); hub of 40 sources truncated at 10 nodes and 5 edges; uncapped depth-3 read complete with 41 nodes; unknown query parameter and repeated edge_type rejected. Tests: tests/test_graph.py::test_depth_is_capped_at_three, tests/test_graph.py::test_node_and_edge_caps_truncate, tests/test_graph.py::test_paths_are_bounded_and_tenant_scoped, tests/integration/test_security_graph_db.py::test_traversal_is_bounded_and_truncation_is_reported, tests/integration/test_security_graph_db.py::test_neighbors_api_is_audited_bounded_and_cross_tenant_404",
+  "commit": "0d663d44e05c6e4b0a391025243cfba1c428d7c0",
+  "artifact_digests": {},
+  "fixture_revision": "ENG-016 two-tenant vertical slice (fixture adapter, F01 tenant-a/b v1); detection use-case library 1.0.0 and evidence-control mapping 1.0.0 (candidates, used with allow_candidates); harness network-traffic profile promoted in memory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Migration 0014 is chained to 0013; tests ran with it chained to 0011 before rebasing, and the schema is unchanged."
+  ],
+  "exception_id": null
+}

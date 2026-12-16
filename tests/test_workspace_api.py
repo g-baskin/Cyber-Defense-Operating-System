@@ -192,8 +192,8 @@ def test_every_workspace_route_is_get_only() -> None:
     paths = client.app.openapi()["paths"]  # type: ignore[attr-defined]
     workspace = {path: set(ops) for path, ops in paths.items() if path.startswith("/api/v1/")}
     # 15 ENG-023a + ENG-039 assessment-results + ENG-023d health and findings list/get
-    # + 5 ENG-032 AI assurance paths
-    assert len(workspace) == 25
+    # + 5 ENG-032 AI assurance paths + ENG-040 graph neighbors
+    assert len(workspace) == 26
     assert all(methods == {"get"} for methods in workspace.values())
     assert client.post("/api/v1/sources", headers=headers("a.admin")).status_code == 405
 

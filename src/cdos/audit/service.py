@@ -54,6 +54,8 @@ _RESOURCE_TYPES = frozenset(
         "case",
         "ai_control_decision",
         "ai_assurance",
+        # ENG-040: security context graph batches and bounded reads.
+        "security_graph",
     }
 )
 _POLICY_REASONS = frozenset(
@@ -142,6 +144,7 @@ class AuditRecord(BaseModel):
         "evidence_export",
         "ai_control_decision",
         "ai_assurance",
+        "security_graph",
         "unrecognized",
         "redacted",
     ]
