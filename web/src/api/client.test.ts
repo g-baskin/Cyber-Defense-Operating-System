@@ -203,3 +203,30 @@ describe("workspace endpoints", () => {
   });
 });
 
+
+describe("AI assurance and cases endpoints", () => {
+  it("maps the cases write-path error codes", () => {
+    for (const code of ["request_too_large", "unsupported_media_type"]) {
+      expect(toApiError(413, errorBody(code)).code).toBe(code);
+    }
+  });
+
+  it("refuses path-like asset and case IDs before any request", async () => {
+    const fetchImpl = vi.fn();
+    const client = new ApiClient({ tokens: new TokenStore(), fetchImpl });
+    await expect(client.aiAsset("../ai/coverage")).rejects.toMatchObject({ code: "invalid_request" });
+    await expect(client.caseTimeline("a/b")).rejects.toMatchObject({ code: "invalid_request" });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("treats a missing conformance field as not assessed and any other value as invalid", async () => {
+    const register = { register_version: "1", retrieved_on: "2026-12-15", items: [] };
+    const ok = new ApiClient({ tokens: new TokenStore(), fetchImpl: vi.fn().mockResolvedValue(jsonResponse(200, register)) });
+    expect((await ok.aiFrameworks()).conformance).toBe("not_assessed");
+    const bad = new ApiClient({
+      tokens: new TokenStore(),
+      fetchImpl: vi.fn().mockResolvedValue(jsonResponse(200, { ...register, conformance: "pass" })),
+    });
+    expect((await caught(bad.aiFrameworks())).code).toBe("invalid_response");
+  });
+});

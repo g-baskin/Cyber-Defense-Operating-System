@@ -1,5 +1,5 @@
 import { NotYetAvailable } from "../components/common";
-import type { Route } from "../routes";
+import { CASES_API_ENABLED, type Route } from "../routes";
 import { AgentsScreen } from "./Agents";
 import { AiAssuranceScreen } from "./AiAssurance";
 import { CasesScreen } from "./Cases";
@@ -32,7 +32,7 @@ export function Screen({ route }: { route: Route }) {
     case "ai-assurance":
       return <AiAssuranceScreen id={route.id} />;
     case "cases":
-      return <CasesScreen id={route.id} />;
+      return CASES_API_ENABLED ? <CasesScreen id={route.id} /> : <NotYetAvailable />;
     case "source-health":
     case "coverage":
     case "findings":
