@@ -14,7 +14,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any, NoReturn, Protocol, TypeVar
+from typing import Any, NoReturn, Protocol, TypeVar, cast
 from uuid import UUID, uuid4
 
 from pydantic import TypeAdapter
@@ -53,7 +53,8 @@ from cdos.policy.engine import (
 
 _LOGGER = logging.getLogger(__name__)
 _T = TypeVar("_T")
-_PARAMETERS: TypeAdapter[Any] = TypeAdapter(JobParameters)  # type: ignore[arg-type]
+# The discriminated union is not a ``type`` for every checker version; widen it explicitly.
+_PARAMETERS: TypeAdapter[Any] = TypeAdapter(cast(Any, JobParameters))
 _PURPOSE = "synthetic telemetry assessment"
 _POLICY_VERSION = "p1-evaluation-v1"
 _AUDIT_SQL = text(
@@ -182,6 +183,8 @@ class JobService:
                     existing["job_type"] == submission.job_type.value
                     and existing["parameters_digest"] == digest
                     and existing["max_attempts"] == submission.max_attempts
+                    and existing["deadline_at"] - existing["created_at"]
+                    == timedelta(seconds=submission.deadline_seconds)
                 ):
                     self._allow(
                         ctx,
@@ -437,7 +440,11 @@ class JobService:
                 self._require(ctx, worker, Operation.ASSESS, job_id, audit_id=job_id)
                 if ctx.now >= row["deadline_at"]:
                     self._time_out(ctx, worker, row, JobErrorCode.DEADLINE_EXCEEDED, deny=False)
-                elif row["attempt_count"] >= row["max_attempts"]:
+                elif (
+                    row["attempt_count"] >= row["max_attempts"]
+                    or self._count(ctx, {JobStatus.QUEUED}) >= P1_MAX_QUEUED_PER_TENANT
+                ):
+                    # Bounded policy: never requeue past the attempt cap or a full tenant queue.
                     self._time_out(ctx, worker, row, JobErrorCode.LEASE_EXPIRED, deny=False)
                 else:
                     self._update(
@@ -741,6 +748,11 @@ class JobService:
             text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
             {"key": f"cdos.job_run:{ctx.tenant_id}"},
         )
+        self._refresh(ctx)
+
+    def _refresh(self, ctx: _Ctx) -> None:
+        """Re-read the trusted clock after a possibly blocking lock, before any time check."""
+        ctx.now = max(ctx.now, self._now())
 
     def _count(self, ctx: _Ctx, statuses: frozenset[JobStatus] | set[JobStatus]) -> int:
         value = ctx.connection.scalar(
@@ -757,9 +769,11 @@ class JobService:
         statement = select(job_run).where(
             job_run.c.tenant_id == ctx.tenant_id, job_run.c.job_id == job_id
         )
-        if lock:
-            statement = statement.with_for_update()
-        return ctx.connection.execute(statement).mappings().first()
+        if not lock:
+            return ctx.connection.execute(statement).mappings().first()
+        row = ctx.connection.execute(statement.with_for_update()).mappings().first()
+        self._refresh(ctx)
+        return row
 
     def _row(self, ctx: _Ctx, job_id: UUID) -> RowMapping:
         row = self._find(ctx, job_id, lock=False)

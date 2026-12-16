@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -329,10 +330,13 @@ def test_submit_is_idempotent_and_conflicting_reuse_is_denied(
     with pytest.raises(JobDenied) as error:
         jobs.submit(analyst, submission(source="source-b"))
     assert error.value.reason == "idempotency_conflict"
+    with pytest.raises(JobDenied) as error:
+        jobs.submit(analyst, submission(deadline_seconds=10))  # deadline is part of identity
+    assert error.value.reason == "idempotency_conflict"
     assert len(admin("SELECT job_id FROM job_run")) == 1
     outcomes = [row["reason"] for row in audit(TENANT_A) if row["phase"] == "outcome"]
     assert outcomes == ["job_queued", "job_submit_replayed"]
-    assert len(denied(TENANT_A, "idempotency_conflict")) == 1
+    assert len(denied(TENANT_A, "idempotency_conflict")) == 2
     # Same key in tenant B is an independent job.
     other = jobs.submit(ids.principal("b_analyst", clock), submission())
     assert other.job_id != first.job_id and other.tenant_id == TENANT_B
@@ -678,3 +682,74 @@ def test_audit_failure_rolls_back_the_transition(
         broken.cancel(analyst, record.job_id)
     assert error.value.reason == "operation_not_allowed"
     assert audit(TENANT_A) == before_audit
+
+
+def wait_for_lock_waiter(timeout: float = 10.0) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if admin(
+            "SELECT 1 FROM pg_stat_activity WHERE usename = 'cdos_runtime' "
+            "AND wait_event_type = 'Lock'"
+        ):
+            return
+        time.sleep(0.05)
+    raise AssertionError("worker never blocked on the job row lock")
+
+
+@pytest.mark.parametrize("advance", [11, 31])
+def test_clock_is_refreshed_after_blocking_lock_so_resumed_complete_is_rejected(
+    engine: Engine, ids: Identities, clock: Clock, advance: int
+) -> None:
+    jobs = service(engine, ids, clock)
+    record = jobs.submit(ids.principal("a_analyst", clock), submission())
+    worker = ids.principal("a_worker", clock)
+    lease = jobs.lease(worker, worker_id=uuid4())
+    assert lease is not None
+    jobs.start(worker, lease)
+    outcome: list[BaseException | object] = []
+
+    def finish() -> None:
+        try:
+            outcome.append(jobs.complete(worker, lease))
+        except BaseException as error:  # noqa: BLE001 - recorded for the assertion
+            outcome.append(error)
+
+    with tenant_transaction(engine, TENANT_A) as holder:
+        holder.execute(
+            text("SELECT 1 FROM job_run WHERE job_id = :j FOR UPDATE"), {"j": record.job_id}
+        )
+        thread = threading.Thread(target=finish)
+        thread.start()  # complete() reads the clock, then blocks on the row lock
+        wait_for_lock_waiter()
+        clock.advance(advance)  # lease (10 s) or deadline (30 s) passes while blocked
+    thread.join(timeout=10)
+    (result,) = outcome
+    assert isinstance(result, JobDenied)
+    expected = "lease_expired" if advance == 11 else "deadline_exceeded"
+    assert result.reason == expected
+    row = job_row(record.job_id)
+    assert row["status"] == ("running" if advance == 11 else "timed_out")
+    assert row["status"] != "succeeded"
+
+
+def test_expiry_does_not_requeue_past_the_tenant_queue_quota(
+    engine: Engine, ids: Identities, clock: Clock
+) -> None:
+    jobs = service(engine, ids, clock)
+    analyst = ids.principal("a_analyst", clock)
+    first = jobs.submit(analyst, submission(key="active-key-0001"))
+    worker = ids.principal("a_worker", clock)
+    lease = jobs.lease(worker, worker_id=uuid4())
+    assert lease is not None and lease.job_id == first.job_id
+    for index in range(5):
+        jobs.submit(analyst, submission(key=f"queued-key-{index:04d}"))
+    clock.advance(11)
+    assert jobs.expire_stale_leases(worker) == 1
+    row = job_row(first.job_id)
+    assert (row["status"], row["error_code"], row["attempt_count"]) == (
+        "timed_out",
+        "lease_expired",
+        1,
+    )
+    queued = admin("SELECT count(*) AS n FROM job_run WHERE status = 'queued'")
+    assert queued[0]["n"] == 5

@@ -67,6 +67,26 @@ with redacted audit; audit failure rolls back submit, lease and cancel.
 **Toolchain deviation:** Python 3.13.9 and uv 0.9.13 locally; hosted CI (3.13.18 / uv 0.13.15) is
 authoritative. `uv build`, `pip-audit` and SBOM generation were left to CI.
 
+### Review fix round (PR #10)
+
+Rebased onto `main` after PR #7 and #8 (migration head still `20261215_0002`; no conflicts). Fixes:
+mypy no longer needs a `type: ignore` (explicit `cast(Any, ...)` for the parameter TypeAdapter);
+the trusted clock is re-read after every blocking advisory or row lock, so a `complete()` that
+resumes after its lease or deadline passed is denied (`lease_expired` / `deadline_exceeded`);
+`expire_stale_leases` times out instead of requeueing when the tenant queue is at its cap of 5;
+the requested deadline duration is part of the idempotency comparison. Three new integration
+cases; with the clock refresh disabled, the two blocked-complete cases fail (mutation check).
+
+| Command | Result |
+| --- | --- |
+| `uv run pytest` | 360 passed, 0 failed, 0 skipped |
+| `uv run pytest -m integration` | 40 passed (22 ENG-007) |
+| `uv run pytest -m "not integration"` | 320 passed |
+| `uv run ruff check .` / `uv run mypy src` | pass / pass (41 files) |
+
+Fresh throwaway container, provisioning, `upgrade head`, `downgrade -1` and re-upgrade succeeded.
+The manifests still reference the first-round commit; this round's commit is recorded in git.
+
 Manifests: `evidence/manifests/S01d-eng007-pass.json`, `S04c-eng007-pass.json`,
 `S09b-eng007-pass.json`, `V04-eng007-blocked.json`.
 
