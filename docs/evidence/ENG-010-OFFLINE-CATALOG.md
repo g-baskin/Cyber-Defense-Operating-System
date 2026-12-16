@@ -22,7 +22,9 @@ implementation only; independent review is outstanding.
   never rewritten. Authors cannot review their own records. `superseded` is derived, not stored.
   `Catalog` validates contiguous chains, allowed transitions, digests and mapping references
   (an approved mapping needs an approved profile revision). It offers exact-revision replay
-  (`get`) separately from new use (`require_approved`, `current_approved`).
+  (`get`) separately from new use (`require_approved`, `current_approved`). New use of a mapping
+  also requires its pinned profile revision to be *effectively* approved, so retiring or
+  superseding that profile revision withdraws the mapping from new use; `get` still returns both.
 - `load_approved_catalog()` takes no path and reads only the packaged `approved/` directory with
   no network access. Manifest entries must sit at their canonical relative path. Traversal,
   absolute paths, backslashes, symlinks, non-regular files, files over 256 KiB, a file SHA-256
@@ -42,12 +44,19 @@ implementation only; independent review is outstanding.
 Local run, Python 3.13.9, PostgreSQL 16.16 pinned image on 127.0.0.1. Preflight, role
 provisioning and `alembic upgrade head` (head `20261215_0002`, unchanged) passed.
 `uv run pytest`: **115 passed** (53 catalog tests, 46 other unit tests, 16 PostgreSQL integration
-tests). `ruff check .` and `mypy src` (strict) passed. `uv build` wheel contains both
+tests). `ruff check .` and `mypy src` (strict) passed.
+
+Review fix round (2026-12-15, after code commit `aa82067`): mapping new-use eligibility now
+follows the pinned profile revision's effective status. `uv run pytest tests/test_catalog.py`:
+**57 passed** (4 added: approved, retired-profile, superseded-profile and pending-candidate cases).
+Full suite without the database: **103 passed, 16 skipped** (integration skipped; the container
+was already removed). `ruff check .` and `mypy src` passed. The fix touches only in-memory
+accessors, not persistence; the 16 integration tests were not re-run. `uv build` wheel contains both
 `cdos/catalog/approved/*.json` files; a test guards the wheel configuration.
 
 | Test group | Bounded result | Deferred |
 | --- | --- | --- |
-| V01 | 19 invalid-record cases, 7 refused promotions, superseded/retired preservation, version/edition rules | Approved shipped profiles; auth/cloud families (ENG-017) |
+| V01 | 19 invalid-record cases, 7 refused promotions, superseded/retired preservation, version/edition rules, mapping withdrawn when pinned profile retired/superseded | Approved shipped profiles; auth/cloud families (ENG-017) |
 | V09 | Immutable revisions, append-only decisions, replay lookup | Snapshot import, diff, stale flag, rollback (ENG-019) |
 | V12 | Rights/metadata-only/licence enforcement on references | OCSF/ATT&CK import (ENG-013/020) |
 | S07b | File and content tamper detected, unapproved use refused | Native/schema input quarantine (ENG-013) |

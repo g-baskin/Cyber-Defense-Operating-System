@@ -119,23 +119,42 @@ class Catalog:
         return record
 
     def current_approved(self, kind: RecordKind, record_id: str) -> CatalogRecord | None:
-        """Newest approved revision eligible for new use; None if none or retired."""
+        """Newest approved revision eligible for new use.
+
+        None if there is none, the chain is retired, or (for a mapping) the pinned profile
+        revision is no longer effectively approved.
+        """
         for record in reversed(self._chains.get((kind, record_id), ())):
             if record.review.status is ReviewStatus.RETIRED:
                 return None
             if record.review.status is ReviewStatus.APPROVED:
-                return record
+                return record if self._dependencies_eligible(record) else None
         return None
 
     def require_approved(self, kind: RecordKind, record_id: str, revision: int) -> CatalogRecord:
-        """Exact revision only if it is the current approved one; anything else is refused."""
+        """Exact revision only if it and its dependencies are eligible for new use.
+
+        ``get`` still returns any historical revision for replay.
+        """
         record = self.get(kind, record_id, revision)
         if self.status_of(kind, record_id, revision) is not ReviewStatus.APPROVED:
             raise CatalogError(
                 CatalogErrorCode.NOT_APPROVED,
                 f"{record_id} r{revision}: not approved for new use",
             )
+        if not self._dependencies_eligible(record):
+            raise CatalogError(
+                CatalogErrorCode.NOT_APPROVED,
+                f"{record_id} r{revision}: referenced profile revision is not approved for new use",
+            )
         return record
+
+    def _dependencies_eligible(self, record: CatalogRecord) -> bool:
+        """A mapping is usable only while its pinned profile revision is effectively approved."""
+        if not isinstance(record, MappingVersion):
+            return True
+        status = self.status_of("profile", record.profile_id, record.profile_revision)
+        return status is ReviewStatus.APPROVED
 
     def status_of(self, kind: RecordKind, record_id: str, revision: int) -> ReviewStatus:
         """Effective status; an approved revision replaced by a later one reads superseded."""

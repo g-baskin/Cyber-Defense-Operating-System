@@ -458,3 +458,66 @@ def test_wheel_configuration_ships_the_approved_catalog_directory() -> None:
     assert APPROVED_CATALOG_DIR.is_relative_to(REPOSITORY_ROOT / "src/cdos")
     gitignore = (REPOSITORY_ROOT / ".gitignore").read_text()
     assert "*.json" not in gitignore and "approved" not in gitignore
+
+
+def approved_profile_and_mapping() -> tuple[list[Any], MappingVersion]:
+    r1 = shipped_profile()
+    r2 = promote(r1, REVIEWER, DAY)
+    m1 = build_mapping(r2)
+    m2 = promote(m1, REVIEWER, DAY)
+    return [r1, r2, m1, m2], m2
+
+
+def test_mapping_is_usable_while_pinned_profile_is_approved() -> None:
+    records, mapping = approved_profile_and_mapping()
+    catalog = Catalog(records)
+    assert catalog.current_approved("mapping", mapping.mapping_id) is mapping
+    assert catalog.require_approved("mapping", mapping.mapping_id, 2) is mapping
+
+
+def test_mapping_not_usable_after_pinned_profile_is_retired() -> None:
+    records, mapping = approved_profile_and_mapping()
+    retired = retire(records[1], REVIEWER, DAY)
+    catalog = Catalog([*records, retired])
+
+    assert catalog.status_of("profile", PROFILE_ID, 2) is ReviewStatus.RETIRED
+    assert catalog.current_approved("mapping", mapping.mapping_id) is None
+    with pytest.raises(CatalogError) as caught:
+        catalog.require_approved("mapping", mapping.mapping_id, 2)
+    assert caught.value.code is CatalogErrorCode.NOT_APPROVED
+    assert catalog.get("mapping", mapping.mapping_id, 2) is mapping
+
+
+def test_mapping_not_usable_after_pinned_profile_is_superseded() -> None:
+    records, mapping = approved_profile_and_mapping()
+    data = records[1].model_dump(mode="json")
+    data.update(
+        revision=3,
+        supersedes=2,
+        review={"status": "candidate", "author": "cdos:eng-010-builder"},
+        content_digest="0" * 64,
+    )
+    r3 = seal(ProfileVersion.model_validate(data))
+    r4 = promote(r3, REVIEWER, DAY)
+    catalog = Catalog([*records, r3, r4])
+
+    assert catalog.status_of("profile", PROFILE_ID, 2) is ReviewStatus.SUPERSEDED
+    assert catalog.current_approved("mapping", mapping.mapping_id) is None
+    with pytest.raises(CatalogError) as caught:
+        catalog.require_approved("mapping", mapping.mapping_id, 2)
+    assert caught.value.code is CatalogErrorCode.NOT_APPROVED
+    assert catalog.get("mapping", mapping.mapping_id, 2) is mapping
+    assert catalog.get("profile", PROFILE_ID, 2) is records[1]
+
+
+def test_pending_profile_candidate_does_not_revoke_pinned_mapping() -> None:
+    records, mapping = approved_profile_and_mapping()
+    data = records[1].model_dump(mode="json")
+    data.update(
+        revision=3,
+        supersedes=2,
+        review={"status": "candidate", "author": "cdos:eng-010-builder"},
+        content_digest="0" * 64,
+    )
+    catalog = Catalog([*records, seal(ProfileVersion.model_validate(data))])
+    assert catalog.require_approved("mapping", mapping.mapping_id, 2) is mapping
