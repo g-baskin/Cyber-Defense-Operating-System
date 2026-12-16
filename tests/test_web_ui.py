@@ -118,3 +118,23 @@ async def test_index_swapped_for_outside_symlink_after_start_is_not_served(dist:
             response = await client.get(path)
             assert response.status_code == 404
             assert "outside the build" not in response.text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/v1/sources",
+        "/api/v1/agents",
+        "/api/v1/catalog/profiles",
+        "/api/v1/evidence/00000000-0000-4000-8000-000000000001",
+        "/api/v1/sources/not/a/route",
+    ],
+)
+async def test_workspace_api_routes_are_never_served_the_index(dist: Path, path: str) -> None:
+    async with _client(dist) as client:
+        response = await client.get(path)
+    assert response.headers["content-type"].startswith("application/json")
+    assert response.text != INDEX
+    assert response.status_code in {401, 403, 404, 405, 422, 503}
+    assert isinstance(response.json()["error"]["code"], str)

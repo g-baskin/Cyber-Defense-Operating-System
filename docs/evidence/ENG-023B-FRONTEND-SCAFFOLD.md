@@ -17,7 +17,7 @@
 
 - `npm ci`, `npm run lint`, `npm run typecheck`, `npm test -- --run` (2 files, 27 tests after the PR #27 review fix), `npm run build` (`web/dist`, JS 226 kB / 71 kB gzip): pass. Built HTML contains the CSP meta tag.
 - `npm audit --omit=dev`: 0 vulnerabilities (2026-12-15).
-- `uv run --frozen ruff check .`, `uv run --frozen mypy src`, `uv run --frozen pytest -q` after rebasing onto `origin/main` (2026-12-16): ruff pass, mypy pass (103 files), pytest 980 passed, 104 skipped; after the PR #27 review fix 982 passed, 104 skipped (PostgreSQL integration URLs not configured locally). `tests/test_web_ui.py` (14 tests, including a symlinked `index.html` outside the build, at startup and swapped after start): no mount without a build, index headers, assets, SPA fallback, missing asset 404, API/health paths never fall back, API routes take precedence, traversal and symlink refusal.
+- `uv run --frozen ruff check .`, `uv run --frozen mypy src`, `uv run --frozen pytest -q` after rebasing onto `origin/main` (2026-12-16): ruff pass, mypy pass (103 files), pytest 980 passed, 104 skipped; after the PR #27 review fix 982 passed, 104 skipped; after rebasing onto ENG-023a (#28) workspace routes, 1029 passed, 111 skipped, `mypy src` 115 files (PostgreSQL integration URLs not configured locally). `tests/test_web_ui.py` (19 tests, including ENG-023a `/api/v1/*` workspace routes never served the index, including a symlinked `index.html` outside the build, at startup and swapped after start): no mount without a build, index headers, assets, SPA fallback, missing asset 404, API/health paths never fall back, API routes take precedence, traversal and symlink refusal.
 - Python 3.13.9 is a local deviation from the pinned 3.13.18. Hosted CI is authoritative.
 
 ## Limitations
