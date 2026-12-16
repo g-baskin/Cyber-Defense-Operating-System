@@ -187,14 +187,33 @@ def without_request_id(response: Any) -> dict[str, Any]:
     return body
 
 
-def test_every_workspace_route_is_get_only() -> None:
+CASE_WRITE_PATHS = {
+    "/api/v1/cases",
+    "/api/v1/cases/{case_id}/links",
+    "/api/v1/cases/{case_id}/status",
+    "/api/v1/cases/{case_id}/owner",
+    "/api/v1/cases/{case_id}/verdicts",
+    "/api/v1/cases/{case_id}/verdicts/{verdict_id}/review",
+    "/api/v1/cases/{case_id}/answers",
+    "/api/v1/cases/{case_id}/export",
+}
+
+
+def test_every_workspace_route_is_get_only_except_case_writes() -> None:
     client, _ = make()
     paths = client.app.openapi()["paths"]  # type: ignore[attr-defined]
     workspace = {path: set(ops) for path, ops in paths.items() if path.startswith("/api/v1/")}
     # 15 ENG-023a + ENG-039 assessment-results + ENG-023d health and findings list/get
     # + 5 ENG-032 AI assurance paths + ENG-040 graph neighbors + 2 ENG-038 coverage paths
-    assert len(workspace) == 28
-    assert all(methods == {"get"} for methods in workspace.values())
+    # + 12 ENG-036b case paths (40, the printed /api/v1 path count after rebasing on #40).
+    assert len(workspace) == 40
+    for path, methods in workspace.items():
+        if path == "/api/v1/cases":
+            assert methods == {"get", "post"}
+        elif path in CASE_WRITE_PATHS:
+            assert methods == {"post"}, path
+        else:
+            assert methods == {"get"}, path
     assert client.post("/api/v1/sources", headers=headers("a.admin")).status_code == 405
 
 

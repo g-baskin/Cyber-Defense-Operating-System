@@ -43,6 +43,7 @@ from cdos.cases.models import (
     OwnerLabel,
     QuestionAnswer,
     ReviewDecision,
+    Severity,
     TimelineEvent,
     TimelineKind,
     Verdict,
@@ -65,6 +66,7 @@ from cdos.detection import UseCaseLibrary
 from cdos.domain.identity import PrincipalContext, Role, TenantResource
 from cdos.evidence.models import (
     Classification,
+    EvidenceContractError,
     EvidenceDraft,
     EvidenceKind,
     RedactionTransform,
@@ -75,8 +77,13 @@ from cdos.evidence.models import (
     validate_content,
     verify_integrity,
 )
-from cdos.evidence.redaction import RedactionRule, RedactionRuleSet, redact
-from cdos.evidence.service import EvidenceAuditUnavailable, EvidenceDenied, EvidenceService
+from cdos.evidence.redaction import RedactionRule, RedactionRuleSet, RedactionUnavailable, redact
+from cdos.evidence.service import (
+    EvidenceAuditUnavailable,
+    EvidenceDenied,
+    EvidenceService,
+    EvidenceUnavailable,
+)
 from cdos.findings.persistence import finding
 from cdos.persistence.database import tenant_transaction
 from cdos.persistence.schema import evidence_record
@@ -149,6 +156,23 @@ class PostgresCaseAuditWriter:
         values = record.model_dump(mode="json")
         values["record_digest"] = record.digest()
         connection.execute(_AUDIT_SQL, values)
+
+
+class CaseSummary(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    case_id: UUID
+    title: str
+    severity: Severity
+    status: CaseStatus
+    created_at: datetime
+
+
+def _tenant_uuid(principal: PrincipalContext) -> UUID:
+    try:
+        return UUID(principal.tenant_id)
+    except ValueError:
+        raise CaseDenied("identity_invalid") from None
 
 
 class CaseRead(BaseModel):
@@ -458,6 +482,61 @@ class CaseService:
 
     # ------------------------------------------------------------------ reads and export
 
+    def list_cases(
+        self, principal: PrincipalContext, *, limit: int, after: UUID | None = None
+    ) -> tuple[tuple[CaseSummary, ...], UUID | None]:
+        """Audited page of the caller's cases ordered by ID; status folded from the timeline."""
+        limit = max(1, min(limit, 100))
+
+        def body(ctx: _Ctx) -> tuple[tuple[CaseSummary, ...], UUID | None]:
+            query = select(investigation_case).order_by(investigation_case.c.case_id)
+            if after is not None:
+                query = query.where(investigation_case.c.case_id > after)
+            rows = list(ctx.connection.execute(query.limit(limit + 1)))
+            page = [Case.model_validate(dict(r._mapping)) for r in rows[:limit]]
+            statuses: dict[UUID, CaseStatus] = {}
+            if page:
+                for row in ctx.connection.execute(
+                    select(case_timeline_event.c.case_id, case_timeline_event.c.value)
+                    .where(
+                        case_timeline_event.c.case_id.in_([c.case_id for c in page]),
+                        case_timeline_event.c.kind == TimelineKind.STATUS_CHANGED.value,
+                    )
+                    .order_by(case_timeline_event.c.sequence)
+                ):
+                    statuses[row.case_id] = CaseStatus(row.value)
+            items = tuple(
+                CaseSummary(
+                    case_id=c.case_id,
+                    title=c.title,
+                    severity=c.severity,
+                    status=statuses.get(c.case_id, CaseStatus.OPEN),
+                    created_at=c.created_at,
+                )
+                for c in page
+            )
+            return items, page[-1].case_id if len(rows) > limit else None
+
+        return self._transact(principal, Operation.READ, _tenant_uuid(principal), body)
+
+    def list_alerts(
+        self, principal: PrincipalContext, *, limit: int, after: UUID | None = None
+    ) -> tuple[tuple[Alert, ...], UUID | None]:
+        limit = max(1, min(limit, 100))
+
+        def body(ctx: _Ctx) -> tuple[tuple[Alert, ...], UUID | None]:
+            query = select(security_alert).order_by(security_alert.c.alert_id)
+            if after is not None:
+                query = query.where(security_alert.c.alert_id > after)
+            rows = list(ctx.connection.execute(query.limit(limit + 1)))
+            items = tuple(
+                Alert.model_validate(dict(r._mapping) | {"evidence": _citations(r.evidence)})
+                for r in rows[:limit]
+            )
+            return items, items[-1].alert_id if len(rows) > limit else None
+
+        return self._transact(principal, Operation.READ, _tenant_uuid(principal), body)
+
     def load_case(self, principal: PrincipalContext, case_id: UUID) -> CaseRead:
         """Audited read; people fields are redacted below confidential clearance."""
 
@@ -539,6 +618,8 @@ class CaseService:
             raise CaseDenied("evidence_seal_denied") from None
         except EvidenceAuditUnavailable:
             raise CaseAuditUnavailable() from None
+        except (EvidenceUnavailable, RedactionUnavailable, EvidenceContractError):
+            raise CaseUnavailable() from None
         return SealedCaseExport(evidence=sealed, canonical_digest=digest)
 
     # ------------------------------------------------------------------ internals

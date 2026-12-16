@@ -1,4 +1,4 @@
-"""ENG-023a read-only /api/v1 workspace routers (GET only; no mutations in this package)."""
+"""ENG-023a /api/v1 workspace routers (GET only), plus ENG-036b case writes (POST, audited)."""
 
 from collections.abc import Callable, Sequence
 
@@ -8,6 +8,7 @@ from cdos.api.routes import (
     agents,
     ai,
     attack,
+    cases,
     catalog,
     compliance,
     coverage,
@@ -39,6 +40,7 @@ _BUILDERS = (
     findings,
     ai,
     graph,
+    cases,
 )
 
 

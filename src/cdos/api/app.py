@@ -13,8 +13,10 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict
 from starlette.middleware.base import RequestResponseEndpoint
 
 from cdos import __version__
+from cdos.api.body_limit import BodyLimitMiddleware
 from cdos.api.errors import CDOSAPIError, ErrorBody, ErrorResponse
 from cdos.api.routes import WorkspaceServices, build_workspace_router
+from cdos.api.routes.cases import MAX_BODY_BYTES
 from cdos.api.web import register_web_ui
 from cdos.audit.service import (
     AuditedAuthorizationDenied,
@@ -347,6 +349,8 @@ def create_app(
     )
     # Registered last so every API and health route takes precedence over the SPA fallback.
     register_web_ui(app, resolved.web_dist_dir)
+    # ENG-036b: outermost user middleware; counts received bytes for every request body.
+    app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_BODY_BYTES)
     return app
 
 

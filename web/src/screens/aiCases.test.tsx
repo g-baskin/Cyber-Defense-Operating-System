@@ -3,9 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ApiClient, TokenStore } from "../api/client";
 import { ClientContext } from "../components/common";
 import { Layout } from "../components/Layout";
-import { parseRoute } from "../routes";
+import { CASES_API_ENABLED, parseRoute, SECTIONS } from "../routes";
 import * as fx from "../test/fixtures";
-import { CasesScreen } from "./Cases";
 import { Screen } from "./index";
 
 afterEach(() => {
@@ -13,7 +12,7 @@ afterEach(() => {
   window.location.hash = "";
 });
 
-/** Renders the routed screen; `#/cases` routes render CasesScreen directly while the cases API is gated. */
+/** Renders the routed screen through the app router (the cases API is served, so Cases is enabled). */
 function renderAt(hash: string, routes: Parameters<typeof fx.fakeFetch>[0]) {
   const fetch = fx.fakeFetch(routes);
   const tokens = new TokenStore();
@@ -23,7 +22,7 @@ function renderAt(hash: string, routes: Parameters<typeof fx.fakeFetch>[0]) {
   const view = render(
     <ClientContext.Provider value={client}>
       <Layout current={route.section} principalLabel="synthetic actor" onSignOut={() => undefined}>
-        {route.section.id === "cases" ? <CasesScreen id={route.id} /> : <Screen route={route} />}
+        <Screen route={route} />
       </Layout>
     </ClientContext.Provider>,
   );
@@ -115,16 +114,13 @@ describe("AI assurance", () => {
 });
 
 describe("Cases", () => {
-  it("is gated as not yet available in the app until the cases API merges", () => {
-    const fetch = fx.fakeFetch({});
-    const client = new ApiClient({ tokens: new TokenStore(), fetchImpl: fetch.impl });
-    render(
-      <ClientContext.Provider value={client}>
-        <Screen route={parseRoute(`#/cases/${fx.CASE_A}`)} />
-      </ClientContext.Provider>,
-    );
-    expect(screen.getByRole("status").textContent).toContain("Not yet available.");
-    expect(fetch.calls).toEqual([]);
+  it("is enabled now that the cases API is served, and routes through the app", async () => {
+    expect(CASES_API_ENABLED).toBe(true);
+    expect(SECTIONS.find((section) => section.id === "cases")?.available).toBe(true);
+    const { calls } = renderAt("#/cases", { "/api/v1/cases": [200, fx.page([fx.caseSummary()])] });
+    expect(await screen.findByRole("link", { name: "Synthetic authentication burst" })).toBeTruthy();
+    expect(screen.queryByText(/Not yet available/)).toBeNull();
+    expect(calls).toEqual(["/api/v1/cases"]);
   });
 
   it("lists cases with links and narrows the loaded page with labelled filters", async () => {

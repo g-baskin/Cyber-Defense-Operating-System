@@ -22,10 +22,10 @@ export interface Section {
 }
 
 /**
- * The cases read API (ENG-036b) is not merged yet. The Cases screen is built and tested against
- * its provisional OpenAPI contract; set this to true when that API is served on main.
+ * The cases read API (ENG-036b) is served, so the Cases screen is enabled. Its client types match
+ * the served OpenAPI contract (docs/api/openapi-v1.json).
  */
-export const CASES_API_ENABLED = false;
+export const CASES_API_ENABLED = true;
 
 export const SECTIONS: readonly Section[] = [
   { id: "sources", label: "Sources", summary: "Inventoried telemetry sources in your tenant.", available: true },

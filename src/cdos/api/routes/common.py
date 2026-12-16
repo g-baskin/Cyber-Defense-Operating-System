@@ -27,12 +27,14 @@ from cdos.audit.service import (
     AuditService,
     AuditUnavailable,
 )
+from cdos.cases.service import CaseService
 from cdos.catalog import Catalog
 from cdos.compliance.export import ComplianceExportService
 from cdos.detection.coverage import TenantAttackAssurance
 from cdos.detection.usecases import UseCaseLibrary
 from cdos.domain.identity import PrincipalContext, TenantResource
 from cdos.evidence.models import EvidenceRef, SealedEvidence
+from cdos.evidence.service import EvidenceService
 from cdos.findings.generator import FindingScope
 from cdos.findings.models import FindingView
 from cdos.graph.service import GraphService
@@ -155,6 +157,9 @@ class WorkspaceServices:
     ai_frameworks: FrameworkRegister | None = None
     ai_assurance: AIAssuranceReader | None = None
     graph: GraphService | None = None
+    # ENG-036b: case reads/writes and the evidence service that seals case exports.
+    cases: CaseService | None = None
+    case_evidence: EvidenceService | None = None
 
 
 # -- fixed errors ---------------------------------------------------------------------------
