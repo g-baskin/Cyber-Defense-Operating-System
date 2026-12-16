@@ -116,14 +116,29 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "job",
             # ENG-029: versioned AI inventory (register/update/read).
             "ai_inventory",
+            # ENG-023a: read-only workspace views of packaged reference knowledge and the
+            # agent registry definitions (never execution).
+            "workspace_knowledge",
+            "agent_definition",
         }
     ),
     Role.ANALYST: frozenset(
-        {"principal", "source", "assessment", "evidence", "job", "ai_inventory"}
+        {
+            "principal",
+            "source",
+            "assessment",
+            "evidence",
+            "job",
+            "ai_inventory",
+            "workspace_knowledge",
+            "agent_definition",
+        }
     ),
-    Role.EVIDENCE_REVIEWER: frozenset({"principal", "evidence", "report"}),
+    Role.EVIDENCE_REVIEWER: frozenset({"principal", "evidence", "report", "workspace_knowledge"}),
     Role.RUNTIME_WORKER: frozenset({"principal", "source", "assessment", "job"}),
-    Role.CATALOG_REVIEWER: frozenset({"principal", "catalog_profile"}),
+    Role.CATALOG_REVIEWER: frozenset(
+        {"principal", "catalog_profile", "workspace_knowledge", "agent_definition"}
+    ),
 }
 
 

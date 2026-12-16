@@ -1,6 +1,6 @@
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, Request, Response
@@ -11,6 +11,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 
 from cdos import __version__
 from cdos.api.errors import CDOSAPIError, ErrorBody, ErrorResponse
+from cdos.api.routes import WorkspaceServices, build_workspace_router
 from cdos.audit.service import (
     AuditedAuthorizationDenied,
     AuditedOperationFailed,
@@ -66,12 +67,26 @@ def _identity_status(code: IdentityErrorCode) -> int:
     return 401
 
 
+def _validation_code(errors: Sequence[Any]) -> str:
+    """Stable code for a rejected request; query-only problems get a specific code."""
+    locations = [tuple(error.get("loc", ())) for error in errors if isinstance(error, dict)]
+    if not locations or not all(len(loc) >= 2 and loc[0] == "query" for loc in locations):
+        return "invalid_request"
+    names = {loc[1] for loc in locations}
+    if names == {"limit"}:
+        return "invalid_page_size"
+    if names == {"cursor"}:
+        return "invalid_cursor"
+    return "invalid_filter"
+
+
 def create_app(
     settings: Settings | None = None,
     *,
     identity_provider: DevelopmentIdentityProvider | None = None,
     audit_service: AuditService | None = None,
     clock: Callable[[], datetime] = utc_now,
+    workspace: WorkspaceServices | None = None,
 ) -> FastAPI:
     resolved = settings or get_settings()
     if resolved.mode != "evaluation" and identity_provider is not None:
@@ -85,7 +100,12 @@ def create_app(
     @app.middleware("http")
     async def assign_request_id(request: Request, call_next: RequestResponseEndpoint) -> Response:
         request.state.request_id = str(uuid4())
-        return await call_next(request)
+        response = await call_next(request)
+        # API responses are JSON data only: never sniffed as HTML and never cached.
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.exception_handler(CDOSAPIError)
     async def api_error_handler(_request: Request, error: CDOSAPIError) -> JSONResponse:
@@ -100,11 +120,11 @@ def create_app(
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(
-        request: Request, _error: RequestValidationError
+        request: Request, error: RequestValidationError
     ) -> JSONResponse:
         response = ErrorResponse(
             error=ErrorBody(
-                code="invalid_request",
+                code=_validation_code(error.errors()),
                 message="The request contract is invalid.",
                 request_id=request.state.request_id,
             )
@@ -235,6 +255,14 @@ def create_app(
                 request_id=principal.request_id,
             ) from None
 
+    app.include_router(
+        build_workspace_router(
+            principal=current_principal,
+            audit=audit_service,
+            validator=identity_provider,
+            services=workspace or WorkspaceServices(),
+        )
+    )
     return app
 
 
