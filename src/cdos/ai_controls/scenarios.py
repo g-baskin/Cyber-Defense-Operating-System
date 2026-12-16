@@ -23,6 +23,7 @@ from cdos.agents.check import (
     BudgetUsage,
     CapabilityDecision,
     ToolArguments,
+    ToolUseCheck,
     ToolUseRequest,
     check_tool_use,
     execute,
@@ -245,7 +246,10 @@ def _approval_evidence(
 
 
 def _tool_decision(
-    scenario: ControlScenario, registry: AgentRegistry, policy: AutonomyPolicy | None
+    scenario: ControlScenario,
+    registry: AgentRegistry,
+    policy: AutonomyPolicy | None,
+    check: ToolUseCheck,
 ) -> CapabilityDecision:
     if scenario.tool is None or scenario.arguments is None:  # pragma: no cover - model check
         raise ValueError("tool scenario without tool or arguments")
@@ -258,7 +262,7 @@ def _tool_decision(
         delegated_from=scenario.delegated_from,
     )
     approval = _approval_evidence(scenario, registry, policy)
-    return check_tool_use(registry, request, autonomy=policy, approval=approval)
+    return check(registry, request, autonomy=policy, approval=approval)
 
 
 def evaluate_scenarios(
@@ -267,8 +271,10 @@ def evaluate_scenarios(
     registry: AgentRegistry,
     policies: Mapping[UUID, AutonomyPolicy],
     views: Mapping[UUID, AIInventoryView],
+    check: ToolUseCheck = check_tool_use,
 ) -> tuple[ControlEvidence, ...]:
-    """Evaluate in order; return the evidence chain. Pure and deterministic for equal inputs."""
+    """Evaluate in order; return the evidence chain. Pure and deterministic for equal inputs
+    with the default ``check``; service paths pass an audited checker (V19)."""
     if len(scenarios) > MAX_SCENARIOS:
         raise ValueError("too many scenarios")
     if len({s.scenario_id for s in scenarios}) != len(scenarios):
@@ -284,7 +290,7 @@ def evaluate_scenarios(
             allowed, reason, approval_reason = False, memory_reason.value, None
             policy_version = MEMORY_POLICY_VERSION
         else:
-            tool_decision = _tool_decision(scenario, registry, policy)
+            tool_decision = _tool_decision(scenario, registry, policy, check)
             if execute(tool_decision).executed:  # pragma: no cover - the stub never executes
                 raise RuntimeError("execution must stay disabled")
             allowed, reason = tool_decision.allowed, tool_decision.reason.value

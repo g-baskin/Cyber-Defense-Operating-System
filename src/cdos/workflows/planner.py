@@ -15,7 +15,13 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from cdos.agents.check import BudgetUsage, CapabilityDecision, ToolUseRequest, check_tool_use
+from cdos.agents.check import (
+    BudgetUsage,
+    CapabilityDecision,
+    ToolUseCheck,
+    ToolUseRequest,
+    check_tool_use,
+)
 from cdos.agents.models import AgentDefinition, DefinitionKind, DefinitionRef, canonical_bytes
 from cdos.approvals.models import ActionClass, AutonomyOutcome, AutonomyPolicy
 from cdos.workflows.errors import WorkflowError, WorkflowErrorCode
@@ -139,6 +145,8 @@ def dry_run(
     ref: DefinitionRef,
     policy: AutonomyPolicy,
     synthetic_input: SyntheticInput,
+    *,
+    check: ToolUseCheck = check_tool_use,
 ) -> ExecutionPlan:
     workflow = workflows.approved(ref)
     if workflow is None:
@@ -187,7 +195,7 @@ def dry_run(
         index = len(steps)
         if isinstance(node, SkillNode):
             args = node.arguments
-            decision = check_tool_use(
+            decision = check(
                 workflows.agents,
                 ToolUseRequest(
                     tenant_id=workflow.tenant_id,

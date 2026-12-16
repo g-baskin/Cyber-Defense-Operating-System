@@ -14,8 +14,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime
-from enum import StrEnum
-from typing import Literal
+from typing import Literal, Protocol
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -31,6 +30,7 @@ from cdos.agents.models import (
     TenantId,
     canonical_bytes,
 )
+from cdos.agents.reasons import CapabilityReason as CapabilityReason  # re-exported
 from cdos.agents.registry import AgentRegistry
 from cdos.approvals.models import (
     SIDE_EFFECT_ACTION,
@@ -54,29 +54,6 @@ from cdos.connectors.capabilities import FieldName, QueryOperation, UnsupportedC
 from cdos.connectors.limits import P1_MAX_RESULT_BYTES, P1_MAX_SAMPLE_ROWS
 
 POLICY_VERSION = "p1-agent-capability-v1"
-
-
-class CapabilityReason(StrEnum):
-    ALLOWED = "allowed_contract_only"
-    DELEGATION_DENIED = "delegation_denied"
-    UNKNOWN_AGENT = "unknown_agent"
-    AGENT_NOT_APPROVED = "agent_not_approved"
-    AGENT_RETIRED = "agent_retired"
-    CROSS_TENANT_DENIED = "cross_tenant_denied"
-    TOOL_NOT_IN_SCOPE = "tool_not_in_scope"
-    UNKNOWN_TOOL = "unknown_tool"
-    TOOL_NOT_APPROVED = "tool_not_approved"
-    TOOL_RETIRED = "tool_retired"
-    CAPABILITY_UNAVAILABLE = "capability_unavailable"
-    SIDE_EFFECT_DENIED = "side_effect_denied"
-    APPROVAL_REQUIRED = "approval_required"
-    OPERATION_OUT_OF_SCOPE = "operation_out_of_scope"
-    FIELD_OUT_OF_SCOPE = "field_out_of_scope"
-    CLASSIFICATION_EXCEEDED = "classification_exceeded"
-    BUDGET_EXHAUSTED = "budget_exhausted"
-    CAPABILITY_LIMIT_EXCEEDED = "capability_limit_exceeded"
-    FORBIDDEN_BY_POLICY = "forbidden_by_policy"
-    APPROVAL_INVALID = "approval_invalid"
 
 
 R = CapabilityReason
@@ -177,6 +154,26 @@ def _decide(
         tool_digest=tool,
         approval_reason=approval_reason,
     )
+
+
+class ToolUseCheck(Protocol):
+    """Signature shared by :func:`check_tool_use` and audited wrappers of it."""
+
+    def __call__(
+        self,
+        registry: AgentRegistry,
+        request: ToolUseRequest,
+        *,
+        autonomy: AutonomyPolicy | None = None,
+        approval: ApprovalEvidence | None = None,
+    ) -> CapabilityDecision: ...
+
+
+def deny_tool_use(request: ToolUseRequest, reason: CapabilityReason) -> CapabilityDecision:
+    """A denied decision for a boundary check made outside :func:`check_tool_use`."""
+    if reason is R.ALLOWED:
+        raise ValueError("deny_tool_use cannot allow")
+    return _decide(request, reason, None, None)
 
 
 def _status_reason(status: ReviewStatus | None, missing: R, unapproved: R, retired: R) -> R | None:

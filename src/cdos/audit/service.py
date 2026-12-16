@@ -12,6 +12,7 @@ from uuid import UUID, uuid4
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
+from cdos.agents.reasons import CAPABILITY_AUDIT_REASONS
 from cdos.approvals.reasons import APPROVAL_AUDIT_REASONS
 from cdos.cases.reasons import CASE_AUDIT_REASONS
 from cdos.evidence.models import EVIDENCE_AUDIT_REASONS
@@ -86,6 +87,7 @@ _POLICY_REASONS = frozenset(
     | JOB_AUDIT_REASONS
     | EVIDENCE_AUDIT_REASONS
     | APPROVAL_AUDIT_REASONS
+    | CAPABILITY_AUDIT_REASONS
     | MEMORY_AUDIT_REASONS
     | FINDING_AUDIT_REASONS
     | CASE_AUDIT_REASONS
