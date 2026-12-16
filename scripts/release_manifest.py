@@ -144,13 +144,13 @@ def build_manifest(
     web_entries, web_tree = web_artifacts(web_dist)
     scan_entries = []
     for name in sorted(set(KNOWN_SCANS) | set(scans)):
-        path = scans.get(name)
-        if path is None:
+        scan_path = scans.get(name)
+        if scan_path is None:
             scan_entries.append({"name": name, "status": "not available"})
-        elif not path.is_file():
-            raise ManifestError(f"scan output for {name} not found: {path}")
+        elif not scan_path.is_file():
+            raise ManifestError(f"scan output for {name} not found: {scan_path}")
         else:
-            scan_entries.append(scan_summary(name, path))
+            scan_entries.append(scan_summary(name, scan_path))
     return {
         "format": FORMAT,
         "project": {"name": project["name"], "version": project["version"]},
