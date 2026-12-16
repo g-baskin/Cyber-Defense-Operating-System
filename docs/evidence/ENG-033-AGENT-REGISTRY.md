@@ -66,6 +66,6 @@ Manifests: `evidence/manifests/A04-eng033-pass.json`, `A05-eng033-pass.json`,
   scope includes the use case tenant.
 
 After rebasing onto `origin/main` (ENG-013, ENG-018): `pytest tests/test_agent_registry.py`
-56 passed; full `pytest` 560 passed, 52 skipped (PostgreSQL not configured); `ruff check .` and
+55 passed; full `pytest` 560 passed, 52 skipped (PostgreSQL not configured); `ruff check .` and
 `mypy src` (63 files) pass. Same local toolchain deviation; manifests still cite the original
 commit.
