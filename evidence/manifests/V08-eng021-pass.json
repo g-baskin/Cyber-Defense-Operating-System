@@ -9,7 +9,7 @@
     "ENG-021"
   ],
   "expected_outcome": "Invalid, ambiguous timezone, late, receipt-before-event, delay-unknown and duplicate distinguished per record; stale per source by cadence.",
-  "actual_outcome": "Oracle time classes match (invalid a-f02-0006, ambiguous_tz b-f03-0004); constructed records flag late, receipt_before_event and duplicate; stale remains the ENG-014 cadence rule. Full run after rebase on origin/main 8fdab2f: 1011 passed, 104 skipped.",
+  "actual_outcome": "Oracle time classes match (invalid a-f02-0006, ambiguous_tz b-f03-0004); constructed records flag late, receipt_before_event and duplicate; stale remains the ENG-014 cadence rule. Full run after rebase on origin/main 8fdab2f: 1013 passed, 104 skipped.",
   "commit": "7fb751b3add23b792ac041de209420958d5874cb",
   "artifact_digests": {},
   "fixture_revision": "F02/F03 tenants A and B, F04 tenant A; synthetic-idp.authentication and synthetic-cloud.audit r2 candidates promoted in memory; r1 replayed",

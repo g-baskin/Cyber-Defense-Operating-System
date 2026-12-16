@@ -815,6 +815,7 @@ def owner_inputs() -> tuple[
 
 def test_tenant_admin_sees_owners_and_history() -> None:
     sources, owners, history = owner_inputs()
+    history = {**history, sources[2].source_id: []}  # loaded, no entries
     view = build_owner_view(
         principal(Role.FIXTURE_TENANT_ADMIN),
         now=NOW,
@@ -898,3 +899,31 @@ def test_history_gaps_or_foreign_entries_rejected() -> None:
             history=foreign,
         )
     assert raised.value.code is OwnerViewErrorCode.CROSS_TENANT_INPUT
+
+
+def test_history_not_supplied_is_not_loaded_not_empty() -> None:
+    sources, owners, _ = owner_inputs()
+    admin = principal(Role.FIXTURE_TENANT_ADMIN)
+    omitted = build_owner_view(admin, now=NOW, sources=sources, owners=owners)
+    assert omitted.history_visibility is HistoryVisibility.VISIBLE
+    for item in omitted.items:
+        assert item.history_visibility is HistoryVisibility.NOT_LOADED
+        assert item.history is None and item.history_agrees is None
+
+
+def test_source_missing_from_history_mapping_is_not_loaded() -> None:
+    sources, owners, history = owner_inputs()
+    partial = {sources[0].source_id: history[sources[0].source_id], sources[1].source_id: []}
+    view = build_owner_view(
+        principal(Role.FIXTURE_TENANT_ADMIN),
+        now=NOW,
+        sources=sources,
+        owners=owners,
+        history=partial,
+    )
+    loaded, empty, missing = view.items
+    assert loaded.history_visibility is HistoryVisibility.VISIBLE and loaded.history_agrees is True
+    # Explicitly supplied empty history is loaded: agreement is decided against the current owner.
+    assert empty.history == () and empty.history_agrees is True
+    assert missing.history_visibility is HistoryVisibility.NOT_LOADED
+    assert missing.history is None and missing.history_agrees is None

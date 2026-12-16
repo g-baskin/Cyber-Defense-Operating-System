@@ -25,12 +25,12 @@
   - `HealthAssessment.owner` (`OwnerReference`) states unassigned explicitly and is ready for ENG-015.
 - **Owner view** (`src/cdos/inventory/owners.py`, V11) joins sources to their current owners. Each source is `assigned`, `unassigned` or `owner_unresolved`.
   - Owner history is visible only to roles that the deny-default policy engine permits for `source_owner_history`, which in P1 is the tenant admin. For anyone else it is `None` (withheld), never an empty list.
-  - The view rejects cross-tenant inputs, an expired principal and history sequence gaps. It also reports whether the latest history entry agrees with the current owner.
+  - The view rejects cross-tenant inputs, an expired principal and history sequence gaps. It also reports whether the latest history entry agrees with the current owner. History that the caller did not supply for a source is reported as `not_loaded`, with agreement unknown (`None`). That is distinct from `withheld`, and from an explicitly supplied empty history.
 - No migration and no persistence change.
 
 ## Tests (executed)
 
-`tests/test_quality_eng021.py` has 43 tests:
+`tests/test_quality_eng021.py` has 45 tests:
 
 - **Hand-authored per-record and per-field oracles** for F02 authentication (tenants A and B), F03 cloud audit (tenants A and B) and F04 annotated authentication and cloud audit (tenant A), with hand-counted `unknown` totals of 7, 7, 12, 9, 16 and 23.
 - **Constructed records** cover an applicable missing conditional field (defect, adequate `no`), late, receipt-before-event, duplicate, and the cloud sufficient rule.
@@ -45,7 +45,7 @@ Local run (macOS, Python 3.13.9; this deviates from the pinned 3.13.18):
 - `ruff check .`: pass.
 - `ruff format --check`: passes for every changed file. Three files that this branch did not touch (`migrations/versions/20261215_0001_tenant_resources.py`, `scripts/provision_database.py` and `tests/integration/test_tenant_database.py`) were already unformatted on `origin/main` and were left alone.
 - `mypy src`: pass, 105 files.
-- `pytest` after rebasing on `origin/main` 8fdab2f: **1011 passed, 104 skipped**. The skips are the PostgreSQL integration tests, because no database URLs were configured.
+- `pytest` after rebasing on `origin/main` 8fdab2f: **1013 passed, 104 skipped**. The skips are the PostgreSQL integration tests, because no database URLs were configured.
 
 ## Limitations
 
@@ -55,3 +55,4 @@ Local run (macOS, Python 3.13.9; this deviates from the pinned 3.13.18):
 - F04 annotated fixtures exist for tenant A only; tenant B is covered by F02 and F03.
 - The owner view is a pure function over records the caller has already read under tenant scope. There is no new API route or audit event for it yet.
 - No independent review has been done. Hosted CI is the authoritative run.
+- Roadmap update pending batch checkpoint: ROADMAP.md is updated by the coordinator's separate batch chore PR, not by this PR.

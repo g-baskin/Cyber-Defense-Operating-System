@@ -9,7 +9,7 @@
     "ENG-021"
   ],
   "expected_outcome": "Per-source field completeness and time classes reported per event family with explicit unknowns.",
-  "actual_outcome": "Health assessment carries per-field class counts, event-time classes and time flags for authentication; applicable missing conditional field is a defect (adequate no). Full run after rebase on origin/main 8fdab2f: 1011 passed, 104 skipped.",
+  "actual_outcome": "Health assessment carries per-field class counts, event-time classes and time flags for authentication; applicable missing conditional field is a defect (adequate no). Full run after rebase on origin/main 8fdab2f: 1013 passed, 104 skipped.",
   "commit": "7fb751b3add23b792ac041de209420958d5874cb",
   "artifact_digests": {},
   "fixture_revision": "F02/F03 tenants A and B, F04 tenant A; synthetic-idp.authentication and synthetic-cloud.audit r2 candidates promoted in memory; r1 replayed",

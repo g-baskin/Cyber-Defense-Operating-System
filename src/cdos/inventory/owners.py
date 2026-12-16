@@ -59,6 +59,8 @@ class OwnerState(StrEnum):
 class HistoryVisibility(StrEnum):
     VISIBLE = "visible"
     WITHHELD = "withheld"
+    NOT_LOADED = "not_loaded"
+    """Permitted, but the caller supplied no history for this source: unknown, not empty."""
 
 
 class OwnerReference(_Frozen):
@@ -90,7 +92,8 @@ class SourceOwner(_Frozen):
     history_visibility: HistoryVisibility
     history: tuple[OwnerHistoryEntry, ...] | None
     history_agrees: bool | None
-    """Whether the latest history entry matches the current owner; None when withheld."""
+    """Whether the latest history entry matches the current owner; None when withheld or not
+    loaded (unknown), never inferred from missing input."""
 
 
 class OwnerView(_Frozen):
@@ -165,9 +168,15 @@ def build_owner_view(
             state = OwnerState.UNRESOLVED
         entries: tuple[OwnerHistoryEntry, ...] | None = None
         agrees: bool | None = None
+        item_visibility = visibility
         if visible:
-            entries = _checked_history(source, (history or {}).get(source.source_id, ()))
-            agrees = _agrees(source, entries)
+            supplied = None if history is None else history.get(source.source_id)
+            if supplied is None:
+                # An explicit empty sequence means "loaded, no changes"; absence means unknown.
+                item_visibility = HistoryVisibility.NOT_LOADED
+            else:
+                entries = _checked_history(source, supplied)
+                agrees = _agrees(source, entries)
         items.append(
             SourceOwner(
                 source_id=source.source_id,
@@ -177,7 +186,7 @@ def build_owner_view(
                 state=state,
                 owner=OwnerReference.from_source(source),
                 owner_label=labels.get(source.owner_id) if source.owner_id else None,
-                history_visibility=visibility,
+                history_visibility=item_visibility,
                 history=entries,
                 history_agrees=agrees,
             )

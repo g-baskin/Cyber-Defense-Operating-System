@@ -9,7 +9,7 @@
     "ENG-021"
   ],
   "expected_outcome": "Adequacy reflects per-family required/conditional semantics from the closed condition language.",
-  "actual_outcome": "Condition grammar, reference validation, bounds and three-valued evaluation tests pass; exact/necessary/sufficient modes map truth to applicability as specified. Full run after rebase on origin/main 8fdab2f: 1011 passed, 104 skipped.",
+  "actual_outcome": "Condition grammar, reference validation, bounds and three-valued evaluation tests pass; exact/necessary/sufficient modes map truth to applicability as specified. Full run after rebase on origin/main 8fdab2f: 1013 passed, 104 skipped.",
   "commit": "7fb751b3add23b792ac041de209420958d5874cb",
   "artifact_digests": {},
   "fixture_revision": "F02/F03 tenants A and B, F04 tenant A; synthetic-idp.authentication and synthetic-cloud.audit r2 candidates promoted in memory; r1 replayed",
