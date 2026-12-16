@@ -139,6 +139,9 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "ai_assurance",
             # ENG-040: record derived graph batches; bounded graph reads.
             "security_graph",
+            # ENG-041: synthetic indicator feed import, correlation matches and reads.
+            "intel_indicator",
+            "intel_match",
         }
     ),
     Role.ANALYST: frozenset(
@@ -155,6 +158,8 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "case",
             "ai_assurance",
             "security_graph",
+            "intel_indicator",
+            "intel_match",
         }
     ),
     Role.EVIDENCE_REVIEWER: frozenset(
