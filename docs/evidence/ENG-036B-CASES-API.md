@@ -36,7 +36,8 @@
   - analyst redaction and timeline paging;
   - export, and the alert list scoped to the tenant;
   - case audit rows written, and an oversized body getting 413 with no audit row.
-- `tests/test_workspace_api.py`: passed after rebasing on #41; it expects 37 `/api/v1` paths, with POST only on the case write paths.
+- `tests/test_workspace_api.py`: passed after rebasing on #40; it expects 40 `/api/v1` paths (the printed count), with POST only on the case write paths.
+- Web: `CASES_API_ENABLED` is now true in `web/src/routes.ts`. The client case types match the served OpenAPI; the server also returns an `index` object on case detail, which the client does not read. `npm ci`, lint, typecheck, test (101 passed) and build pass.
 
 ## Limitations
 
