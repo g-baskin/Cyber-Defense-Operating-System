@@ -1,0 +1,28 @@
+{
+  "test_id": "V12",
+  "status": "pass",
+  "requirement_ids": [
+    "KNOW-001"
+  ],
+  "expected_outcome": "Selected ATT&CK identifiers come from the pinned, attributed 20.1 subset; revoked/deprecated/unknown IDs rejected; OCSF references validated against the pinned 1.10.0 subset; no unapproved import.",
+  "actual_outcome": "All 37 technique IDs in the 35 use cases resolve to current ATT&CK 20.1 techniques; revoked T1562.008 is rejected and names replacement T1685.002; unknown T9999 rejected; library pinned to attack_version 20.1 and ocsf_version 1.10.0, other versions rejected. No new external data imported.",
+  "limitations": [
+    "Scope is ENG-020 use-case references only; the ATT&CK and OCSF imports keep their G0-05/G0-06 evidence.",
+    "Independent review outstanding."
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-020"
+  ],
+  "commit": null,
+  "artifact_digests": {
+    "src/cdos/detection/data/cdos-detection-usecases-1.0.0.json": "7e766739c9630bc25e4c4235df154c894bf66b19c9cbf52fdcd00dd4066ae5d9",
+    "library_digest (cdos-detection-usecases 1.0.0)": "d40b507d9c8cfaa2379b0293f11ac832f8fce7f8de39fe2e0f463e7c2bc5fdb6",
+    "src/cdos/knowledge/attack/data/enterprise-20.1.json": "1a211bce953fd5b5fdaa224901237dd599cd3d1d333a93a304e7069a084e332d"
+  },
+  "fixture_revision": "cdos-detection-usecases 1.0.0 (35 candidate use cases, revision 1)",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), synthetic only",
+  "executed_at": "2026-12-16T05:00:00Z",
+  "reviewer_role": "automated-local",
+  "exception_id": null
+}
