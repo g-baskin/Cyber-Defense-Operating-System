@@ -28,17 +28,19 @@ Traceability: ENG-032 backend portion; AI-001, AI-002, AI-005, AI-006; V17, V18 
 
 ## Verification
 
-- `uv run --frozen ruff check .` and `uv run --frozen mypy src` pass (136 files).
+- After rebasing onto main with ENG-036 (#37): `uv run --frozen ruff check .` and `uv run --frozen mypy src` pass (146 files).
 - **Local tests covered only the new and affected test files. Hosted CI runs the full suite on the PR and is authoritative.**
-  - Unit: `tests/test_ai_assurance_api.py` (24 cases), `tests/test_workspace_api.py`, `tests/test_ai_fixture.py`, `tests/test_policy.py`, `tests/test_audit.py`, `tests/test_repository_artifacts.py`.
-  - Integration on PostgreSQL 16.16 (pinned digest, own container on a random loopback port, since removed): `tests/integration/test_ai_control_decisions_db.py` (4 cases), `test_workspace_api_db.py`, `test_protected_audit.py`.
-  - Total: **116 passed, 0 skipped.**
-  - The migration was verified by downgrade 0013→0010 and upgrade again.
+  - Unit: `tests/test_ai_assurance_api.py` (26 cases), `tests/test_workspace_api.py`, `tests/test_ai_fixture.py`, `tests/test_policy.py`, `tests/test_audit.py`, `tests/test_repository_artifacts.py`, `tests/test_compliance_oscal.py`, `tests/test_cases.py`: **141 passed, 0 skipped.**
+  - Integration on PostgreSQL 16.16 (pinned digest, own container on a random loopback port, since removed): `tests/integration/test_ai_control_decisions_db.py` (4 cases), `test_workspace_api_db.py`, `test_protected_audit.py`: **19 passed, 0 skipped.**
+  - The migration chain 0011→0013 was applied, downgraded to 0011 and upgraded again, with a single head.
+- Codex review on #38, both fixed:
+  - P1: a snapshot is refused at construction (including `dataclasses.replace`) unless every nested `tenant_id` in inventory, view, coverage, linkage and framework report matches `snapshot.tenant_id`. Tested by swapping each part and a nested report tenant.
+  - P2: minimization references are deduplicated in first-seen order, so retransmitted rejected records no longer raise `DUPLICATE_EVIDENCE`. Tested by feeding the rejected results twice; the report is unchanged.
 - Manifests: `evidence/manifests/V19-eng032-pass.json` (V19 moves from blocked to pass), `V17-eng032-pass.json`, `A08-eng032-pass.json`, `A01-eng032-pass.json`.
 
 ## Limitations
 
-- **Migration numbering.** The migration is numbered 0013 and chained to `20261216_0010` for this run. ENG-036 (0011) and ENG-024 (0012) are in flight, so `down_revision` must be set to main's head at merge (`# NOTE: rebase at merge`).
+- **Migration numbering.** The migration is numbered 0013 and chained to main's head `20261216_0011` (ENG-036). ENG-024 (0012) is in flight; if it merges first, `down_revision` must become `20261216_0012` (`# NOTE: rebase at merge`).
 - Local run on Python 3.13.9 (pin 3.13.18). No independent review. The register and the AI framework mapping remain candidates. `evidence_present` means a typed evidence reference exists, not that a control operates or a framework is met.
 - AI views are rendered from in-memory snapshots, not from the ENG-029 database inventory service. Snapshots are not yet persisted or versioned per request.
 - No React screen yet; that follows the data views PR.

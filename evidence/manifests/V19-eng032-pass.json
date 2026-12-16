@@ -18,7 +18,7 @@
     "ENG-032"
   ],
   "expected_outcome": "With model/network/tool unavailable, policy contract denies unknown tool/target/arg/budget/stale approval and records decision without executing; fixture content cannot change policy.",
-  "actual_outcome": "ENG-030 control decisions (F14: 16 scenarios, 14 denied, 2 allowed_contract_only, none executed) are persisted through AuditService.execute_mutation into the append-only, RLS, chain-checked ai_control_decision table: decision and success outcome audited, outcome-audit failure rolls the rows back, forged/foreign chains and the analyst/runtime-worker roles are denied with audit rows, cross-tenant reads are not_found, storage refuses update/delete, a broken previous_digest and executed=true. tests/integration/test_ai_control_decisions_db.py: 4 passed; downgrade/upgrade of 20261216_0013 verified.",
+  "actual_outcome": "ENG-030 control decisions (F14: 16 scenarios, 14 denied, 2 allowed_contract_only, none executed) are persisted through AuditService.execute_mutation into the append-only, RLS, chain-checked ai_control_decision table: decision and success outcome audited, outcome-audit failure rolls the rows back, forged/foreign chains and the analyst/runtime-worker roles are denied with audit rows, cross-tenant reads are not_found, storage refuses update/delete, a broken previous_digest and executed=true. tests/integration/test_ai_control_decisions_db.py: 4 passed (rerun after rebase onto 20261216_0011); downgrade/upgrade of 20261216_0013 verified.",
   "commit": "3e8435e4de7cebed9697daea71c2a3f2a6c36203",
   "artifact_digests": {},
   "fixture_revision": "F14-ai-fixture-v1",
@@ -26,7 +26,7 @@
   "executed_at": "2026-12-16T05:44:07Z",
   "reviewer_role": "none (local run; independent review pending)",
   "limitations": [
-    "Migration 20261216_0013 is chained to 20261216_0010 for this run and must be rebased onto main's head at merge (0011/0012 are in flight).",
+    "Migration 20261216_0013 is chained to main's head 20261216_0011; if 20261216_0012 (ENG-024) merges first, down_revision must be rebased onto it.",
     "Control decisions are contract-only; P1 has no execution path to test.",
     "Local run on a non-pinned interpreter; hosted CI is authoritative. Independent review has not been performed."
   ],
