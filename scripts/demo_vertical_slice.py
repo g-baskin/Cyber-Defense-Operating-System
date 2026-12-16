@@ -359,6 +359,7 @@ class SourceRun:
     record: SourceRecord
     job: JobRecord | None = None
     retry_denial: str | None = None
+    job_key: str | None = None
     events: tuple[NormalizedEvent, ...] = ()
     assessment: HealthAssessment | None = None
     evidence_id: UUID | None = None
@@ -523,9 +524,9 @@ class VerticalSlice:
             prefix = tenant_key.lower()
             for index, run in enumerate(runs, start=1):
                 source_id = str(run.record.source_id)
+                run.job_key = f"eng016-collect-{prefix}-{index:02d}"
                 queued = self.jobs.submit(
-                    self.p(f"{prefix}.analyst"),
-                    self.submission(source_id, f"eng016-collect-{prefix}-{index:02d}"),
+                    self.p(f"{prefix}.analyst"), self.submission(source_id, run.job_key)
                 )
                 done = worker.run_once(self.p(f"{prefix}.worker"), worker_id=uuid4())
                 if done is None or done.job_id != queued.job_id:
@@ -588,7 +589,8 @@ class VerticalSlice:
                     ref: str | None = "fixture:f01:" + run.plan.display_name
                 else:
                     result = worker.results.get(str(run.record.source_id)) if worker else None
-                    ref = f"job:{run.job.job_id}" if run.job else None
+                    # Stable idempotency key, not the generated job ID, so replays compare equal.
+                    ref = f"job-key:{run.job_key}" if run.job_key else None
                 run.assessment = assess_source_health(
                     source=run.record,
                     window=WINDOW,
