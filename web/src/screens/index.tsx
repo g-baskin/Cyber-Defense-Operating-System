@@ -1,0 +1,36 @@
+import { NotYetAvailable } from "../components/common";
+import type { Route } from "../routes";
+import { AgentsScreen } from "./Agents";
+import { AttackScreen } from "./Attack";
+import { CatalogScreen } from "./Catalog";
+import { ComplianceScreen } from "./Compliance";
+import { DetectionScreen } from "./Detection";
+import { EvidenceScreen } from "./Evidence";
+import { JobsScreen } from "./Jobs";
+import { SourcesScreen } from "./Sources";
+
+export function Screen({ route }: { route: Route }) {
+  switch (route.section.id) {
+    case "sources":
+      return <SourcesScreen id={route.id} />;
+    case "catalog":
+      return <CatalogScreen />;
+    case "evidence":
+      return <EvidenceScreen id={route.id} />;
+    case "jobs":
+      return <JobsScreen id={route.id} />;
+    case "attack":
+      return <AttackScreen id={route.id} />;
+    case "detection":
+      return <DetectionScreen />;
+    case "compliance":
+      return <ComplianceScreen />;
+    case "agents":
+      return <AgentsScreen />;
+    case "ai-inventory":
+    case "source-health":
+    case "coverage":
+    case "findings":
+      return <NotYetAvailable />;
+  }
+}

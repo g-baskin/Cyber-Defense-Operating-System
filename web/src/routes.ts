@@ -1,23 +1,65 @@
+export type SectionId =
+  | "sources"
+  | "catalog"
+  | "evidence"
+  | "jobs"
+  | "attack"
+  | "detection"
+  | "compliance"
+  | "agents"
+  | "ai-inventory"
+  | "source-health"
+  | "coverage"
+  | "findings";
+
 export interface Section {
-  id: string;
+  id: SectionId;
   label: string;
   summary: string;
+  /** False for reserved views with no API endpoint yet. */
+  available: boolean;
 }
 
-/** Workspace sections. Data views arrive in later work packages (ENG-023 follow-ups). */
 export const SECTIONS: readonly Section[] = [
-  { id: "sources", label: "Sources", summary: "Registered telemetry sources and product profiles." },
-  { id: "coverage", label: "Coverage", summary: "Expected, observed and required telemetry." },
-  { id: "evidence", label: "Evidence", summary: "Evidence records behind each result." },
-  { id: "detection", label: "Detection", summary: "Detection use cases and their telemetry needs." },
-  { id: "compliance", label: "Compliance", summary: "Control mappings with evidence references." },
-  { id: "ai-inventory", label: "AI inventory", summary: "Registered AI systems, models and owners." },
-  { id: "agents", label: "Agents", summary: "Registered agents, tools and approvals." },
+  { id: "sources", label: "Sources", summary: "Inventoried telemetry sources in your tenant.", available: true },
+  { id: "catalog", label: "Catalog", summary: "Product profiles and mappings with their revision status.", available: true },
+  { id: "evidence", label: "Evidence", summary: "Sealed evidence records, shown with redactions applied.", available: true },
+  { id: "jobs", label: "Jobs", summary: "Assessment job summaries.", available: true },
+  { id: "attack", label: "ATT&CK", summary: "Pinned MITRE ATT&CK tactics and techniques.", available: true },
+  { id: "detection", label: "Detection", summary: "Detection use case requirements. These are not validated detections.", available: true },
+  { id: "compliance", label: "Compliance", summary: "Control catalogs for reference mapping.", available: true },
+  { id: "agents", label: "Agents", summary: "Registered agent, skill and tool definitions.", available: true },
+  { id: "ai-inventory", label: "AI inventory", summary: "Registered AI systems, models and owners.", available: false },
+  { id: "source-health", label: "Source health", summary: "Field health and source status.", available: false },
+  { id: "coverage", label: "Coverage", summary: "Expected, observed and required telemetry.", available: false },
+  { id: "findings", label: "Findings", summary: "Assessment findings.", available: false },
 ];
 
-export const DEFAULT_SECTION_ID = "sources";
+export interface Route {
+  section: Section;
+  /** Untrusted identifier from the URL; validated by the client before use. */
+  id: string | null;
+}
+
+export function parseRoute(hash: string): Route {
+  const [first = "", ...rest] = hash.replace(/^#\/?/, "").split("/");
+  const section = SECTIONS.find((candidate) => candidate.id === first) ?? (SECTIONS[0] as Section);
+  const raw = section.id === first ? rest.join("/") : "";
+  let id: string | null = null;
+  if (raw !== "") {
+    try {
+      id = decodeURIComponent(raw);
+    } catch {
+      id = null;
+    }
+  }
+  return { section, id };
+}
 
 export function sectionFromHash(hash: string): Section {
-  const id = hash.replace(/^#\/?/, "");
-  return SECTIONS.find((section) => section.id === id) ?? (SECTIONS[0] as Section);
+  return parseRoute(hash).section;
+}
+
+export function hrefFor(section: SectionId, id?: string): string {
+  return id === undefined ? `#/${section}` : `#/${section}/${encodeURIComponent(id)}`;
 }

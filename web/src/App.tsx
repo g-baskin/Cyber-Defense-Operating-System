@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { ApiClient, ApiError, TokenStore, type WhoAmI } from "./api/client";
+import { ClientContext } from "./components/common";
 import { Layout } from "./components/Layout";
 import { SignIn } from "./components/SignIn";
-import { sectionFromHash } from "./routes";
+import { parseRoute } from "./routes";
+import { Screen } from "./screens";
 
 export interface AppProps {
   client?: ApiClient;
@@ -11,9 +13,20 @@ export interface AppProps {
 
 export function App({ client: injected, tokens: injectedTokens }: AppProps) {
   const tokens = useMemo(() => injectedTokens ?? new TokenStore(), [injectedTokens]);
-  const client = useMemo(() => injected ?? new ApiClient({ tokens }), [injected, tokens]);
   const [principal, setPrincipal] = useState<WhoAmI | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
+  const client = useMemo(
+    () =>
+      injected ??
+      new ApiClient({
+        tokens,
+        onUnauthenticated: (expired) => {
+          setPrincipal(null);
+          setError(expired);
+        },
+      }),
+    [injected, tokens],
+  );
   const [busy, setBusy] = useState(false);
   const [hash, setHash] = useState(() => window.location.hash);
 
@@ -45,11 +58,16 @@ export function App({ client: injected, tokens: injectedTokens }: AppProps) {
   if (principal === null) {
     return <SignIn onSubmit={(token) => void signIn(token)} busy={busy} error={error} />;
   }
+  const route = parseRoute(hash);
   return (
-    <Layout
-      current={sectionFromHash(hash)}
-      principalLabel={`${principal.actor_id} · tenant ${principal.tenant_id}`}
-      onSignOut={signOut}
-    />
+    <ClientContext.Provider value={client}>
+      <Layout
+        current={route.section}
+        principalLabel={`${principal.actor_id} · tenant ${principal.tenant_id} · ${principal.roles.join(", ")}`}
+        onSignOut={signOut}
+      >
+        <Screen key={`${route.section.id}:${route.id ?? ""}`} route={route} />
+      </Layout>
+    </ClientContext.Provider>
   );
 }

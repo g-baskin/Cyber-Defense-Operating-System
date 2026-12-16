@@ -6,6 +6,25 @@
  * The bearer token lives only in a TokenStore instance (memory); it is never persisted.
  */
 
+import { hasShape, isObject as isPlainObject, SPECS, type Spec } from "./shape";
+import type {
+  ControlView,
+  DefinitionView,
+  EvidenceView,
+  FrameworkView,
+  JobSummaryView,
+  MappingSummary,
+  OwnerHistoryView,
+  Page,
+  ProfileSummary,
+  QueryResultSummary,
+  RedactionView,
+  SourceView,
+  TacticView,
+  TechniqueView,
+  UseCaseSummary,
+} from "./types";
+
 export const KNOWN_ERROR_CODES = [
   "identity_missing",
   "identity_invalid",
@@ -17,6 +36,11 @@ export const KNOWN_ERROR_CODES = [
   "audit_unavailable",
   "operation_failed",
   "invalid_request",
+  "not_found",
+  "invalid_filter",
+  "invalid_cursor",
+  "invalid_page_size",
+  "service_unavailable",
 ] as const;
 
 /** Codes produced by the client itself when no valid server error body exists. */
@@ -41,6 +65,11 @@ const ERROR_SUMMARIES: Record<ApiErrorCode, string> = {
   audit_unavailable: "Protected audit is unavailable, so the request was not completed.",
   operation_failed: "The operation failed.",
   invalid_request: "The request was not valid.",
+  not_found: "Not found. Nothing with this identifier is visible to you.",
+  invalid_filter: "A filter value was not accepted.",
+  invalid_cursor: "The page position is no longer valid. Start again from the first page.",
+  invalid_page_size: "The page size was not accepted.",
+  service_unavailable: "This service is not available in this deployment.",
   network_error: "The API could not be reached.",
   invalid_response: "The API returned an unexpected response.",
   unknown_error: "The API returned an unrecognised error.",
@@ -178,6 +207,122 @@ export interface ApiClientOptions {
   fetchImpl?: typeof fetch;
   /** Same-origin path prefix; absolute URLs are rejected so the token never leaves the origin. */
   basePath?: string;
+  /** Called after a 401: the token has already been cleared. */
+  onUnauthenticated?: (error: ApiError) => void;
+}
+
+export type Query = Record<string, string | number | undefined>;
+
+const SEGMENT = /^[A-Za-z0-9._-]{1,128}$/;
+
+/** Validates an identifier before it is placed in a URL path. */
+function segment(value: string): string {
+  const trimmed = value.trim();
+  if (!SEGMENT.test(trimmed) || trimmed === "." || trimmed === "..") {
+    throw new ApiError("invalid_request", null);
+  }
+  return trimmed;
+}
+
+function asPage<T>(item: (value: unknown) => T | null): (value: unknown) => Page<T> | null {
+  return (value) => {
+    if (!isPlainObject(value) || !Array.isArray(value.items) || typeof value.limit !== "number") {
+      return null;
+    }
+    const cursor = value.next_cursor;
+    if (cursor !== undefined && cursor !== null && typeof cursor !== "string") return null;
+    const items: T[] = [];
+    for (const raw of value.items) {
+      const parsed = item(raw);
+      if (parsed === null) return null;
+      items.push(parsed);
+    }
+    return { items, limit: value.limit, next_cursor: cursor ?? null };
+  };
+}
+
+function shaped<T>(spec: Spec, normalize: (value: Record<string, unknown>) => T = (v) => v as T) {
+  return (value: unknown): T | null => (hasShape(value, spec) ? normalize(value) : null);
+}
+
+const parseSource = shaped<SourceView>(SPECS.source, (v) => ({ ...(v as unknown as SourceView), owner_id: (v.owner_id as string | null | undefined) ?? null }));
+const parseOwnerHistory = shaped<OwnerHistoryView>(SPECS.ownerHistory, (v) => ({ ...(v as unknown as OwnerHistoryView), owner_id: (v.owner_id as string | null | undefined) ?? null }));
+const parseProfile = shaped<ProfileSummary>(SPECS.profile);
+const parseMapping = shaped<MappingSummary>(SPECS.mapping);
+const parseTactic = shaped<TacticView>(SPECS.tactic);
+const parseTechnique = shaped<TechniqueView>(SPECS.technique, (v) => ({ ...(v as unknown as TechniqueView), parent_id: (v.parent_id as string | null | undefined) ?? null, revoked_by: (v.revoked_by as string | null | undefined) ?? null }));
+const parseUseCase = shaped<UseCaseSummary>(SPECS.useCase);
+const parseControl = shaped<ControlView>(SPECS.control, (v) => ({ ...(v as unknown as ControlView), parent: (v.parent as string | null | undefined) ?? null }));
+
+function parseFramework(value: unknown): FrameworkView | null {
+  if (!hasShape(value, SPECS.framework)) return null;
+  const claim = value.certification_claim;
+  if (claim !== undefined && typeof claim !== "boolean") return null;
+  return { ...(value as unknown as FrameworkView), certification_claim: claim ?? false };
+}
+
+function parseDefinition(value: unknown): DefinitionView | null {
+  if (!hasShape(value, SPECS.definition)) return null;
+  const enabled = value.execution_enabled;
+  if (enabled !== undefined && typeof enabled !== "boolean") return null;
+  return {
+    ...(value as unknown as DefinitionView),
+    execution_enabled: enabled ?? false,
+    risk_tier: (value.risk_tier as string | null | undefined) ?? null,
+    role: (value.role as string | null | undefined) ?? null,
+  };
+}
+
+function stringList(value: unknown): string[] | null {
+  if (value === undefined) return [];
+  return Array.isArray(value) && value.every((item) => typeof item === "string") ? value : null;
+}
+
+function parseQuerySummary(value: unknown): QueryResultSummary | null {
+  if (!hasShape(value, SPECS.querySummary)) return null;
+  const partial = stringList(value.partial_reasons);
+  const warnings = stringList(value.warnings);
+  if (partial === null || warnings === null) return null;
+  const nullable = (key: string) => (value[key] as string | number | null | undefined) ?? null;
+  return {
+    ...(value as unknown as QueryResultSummary),
+    partial_reasons: partial,
+    warnings,
+    matched_count: nullable("matched_count") as number | null,
+    reason: nullable("reason") as string | null,
+    earliest_event_at: nullable("earliest_event_at") as string | null,
+    latest_event_at: nullable("latest_event_at") as string | null,
+    retrieved_at: nullable("retrieved_at") as string | null,
+  };
+}
+
+function parseJob(value: unknown): JobSummaryView | null {
+  if (!hasShape(value, SPECS.job)) return null;
+  let summary: QueryResultSummary | null = null;
+  if (value.result_summary !== null && value.result_summary !== undefined) {
+    summary = parseQuerySummary(value.result_summary);
+    if (summary === null) return null;
+  }
+  return {
+    ...(value as unknown as JobSummaryView),
+    error_code: (value.error_code as string | null | undefined) ?? null,
+    result_summary: summary,
+  };
+}
+
+function parseEvidence(value: unknown): EvidenceView | null {
+  if (!hasShape(value, SPECS.evidence)) return null;
+  const redactions: RedactionView[] = [];
+  for (const raw of value.redactions as unknown[]) {
+    if (!hasShape(raw, SPECS.redaction)) return null;
+    redactions.push(raw as unknown as RedactionView);
+  }
+  return {
+    ...(value as unknown as EvidenceView),
+    redactions,
+    redaction_ruleset: (value.redaction_ruleset as string | null | undefined) ?? null,
+    supersedes_id: (value.supersedes_id as string | null | undefined) ?? null,
+  };
 }
 
 const SAFE_PATH = /^\/(?!\/)[A-Za-z0-9/_\-.]*$/;
@@ -187,16 +332,19 @@ export class ApiClient {
   readonly #fetch: typeof fetch;
   readonly #basePath: string;
 
-  constructor({ tokens, fetchImpl, basePath = "/api/v1" }: ApiClientOptions) {
+  readonly #onUnauthenticated: ((error: ApiError) => void) | undefined;
+
+  constructor({ tokens, fetchImpl, basePath = "/api/v1", onUnauthenticated }: ApiClientOptions) {
     if (!SAFE_PATH.test(basePath) || basePath.includes("..")) {
       throw new Error("basePath must be a same-origin absolute path");
     }
     this.#tokens = tokens;
     this.#fetch = fetchImpl ?? globalThis.fetch.bind(globalThis);
     this.#basePath = basePath.replace(/\/$/, "");
+    this.#onUnauthenticated = onUnauthenticated;
   }
 
-  async #get<T>(path: string, parse: (value: unknown) => T | null): Promise<T> {
+  async #get<T>(path: string, parse: (value: unknown) => T | null, query: Query = {}): Promise<T> {
     if (!SAFE_PATH.test(path) || path.includes("..")) {
       throw new Error("path must be a same-origin absolute path");
     }
@@ -206,7 +354,12 @@ export class ApiClient {
 
     let response: Response;
     try {
-      response = await this.#fetch(`${this.#basePath}${path}`, {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(query)) {
+        if (value !== undefined && value !== "") params.set(key, String(value));
+      }
+      const search = params.size > 0 ? `?${params.toString()}` : "";
+      response = await this.#fetch(`${this.#basePath}${path}${search}`, {
         method: "GET",
         headers,
         credentials: "omit",
@@ -226,7 +379,10 @@ export class ApiClient {
     }
     if (!response.ok) {
       const error = toApiError(response.status, body);
-      if (error.status === 401) this.#tokens.clear();
+      if (error.status === 401) {
+        this.#tokens.clear();
+        this.#onUnauthenticated?.(error);
+      }
       throw error;
     }
     const parsed = body === undefined ? null : parse(body);
@@ -240,5 +396,57 @@ export class ApiClient {
 
   whoami(): Promise<WhoAmI> {
     return this.#get("/whoami", parseWhoAmI);
+  }
+
+  sources(query: Query = {}): Promise<Page<SourceView>> {
+    return this.#get("/sources", asPage(parseSource), query);
+  }
+
+  source(id: string): Promise<SourceView> {
+    return this.#get(`/sources/${segment(id)}`, parseSource);
+  }
+
+  ownerHistory(id: string, query: Query = {}): Promise<Page<OwnerHistoryView>> {
+    return this.#get(`/sources/${segment(id)}/owner-history`, asPage(parseOwnerHistory), query);
+  }
+
+  profiles(query: Query = {}): Promise<Page<ProfileSummary>> {
+    return this.#get("/catalog/profiles", asPage(parseProfile), query);
+  }
+
+  mappings(query: Query = {}): Promise<Page<MappingSummary>> {
+    return this.#get("/catalog/mappings", asPage(parseMapping), query);
+  }
+
+  evidence(id: string): Promise<EvidenceView> {
+    return this.#get(`/evidence/${segment(id)}`, parseEvidence);
+  }
+
+  job(id: string): Promise<JobSummaryView> {
+    return this.#get(`/jobs/${segment(id)}`, parseJob);
+  }
+
+  tactics(query: Query = {}): Promise<Page<TacticView>> {
+    return this.#get("/attack/tactics", asPage(parseTactic), query);
+  }
+
+  technique(id: string): Promise<TechniqueView> {
+    return this.#get(`/attack/techniques/${segment(id)}`, parseTechnique);
+  }
+
+  useCases(query: Query = {}): Promise<Page<UseCaseSummary>> {
+    return this.#get("/detection/usecases", asPage(parseUseCase), query);
+  }
+
+  frameworks(query: Query = {}): Promise<Page<FrameworkView>> {
+    return this.#get("/compliance/frameworks", asPage(parseFramework), query);
+  }
+
+  controls(query: Query = {}): Promise<Page<ControlView>> {
+    return this.#get("/compliance/controls", asPage(parseControl), query);
+  }
+
+  agents(query: Query = {}): Promise<Page<DefinitionView>> {
+    return this.#get("/agents", asPage(parseDefinition), query);
   }
 }
