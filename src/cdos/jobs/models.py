@@ -102,6 +102,7 @@ class JobDenialReason(StrEnum):
     JOB_TYPE_NOT_ENABLED = "job_type_not_enabled"
     CATALOG_VERSION_MISMATCH = "catalog_version_mismatch"
     ERROR_CODE_NOT_ALLOWED = "error_code_not_allowed"
+    COLLECTION_BATCH_INVALID = "collection_batch_invalid"
 
 
 class JobTransition(StrEnum):
