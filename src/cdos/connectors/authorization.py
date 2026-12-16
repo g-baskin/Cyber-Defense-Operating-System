@@ -3,7 +3,8 @@
 No model participates. A request is allowed only when the base policy engine allows the
 source operation for the freshly revalidated principal *and* one single grant, held through
 one of the principal's roles, covers the source, operation, every referenced field, the time
-window and the budget. Grants are never merged across roles.
+window and the budget, and that same role independently permits the source resource type and
+operation in the base role grants. Grants and permissions are never merged across roles.
 """
 
 from __future__ import annotations
@@ -33,8 +34,16 @@ from cdos.connectors.limits import (
 )
 from cdos.connectors.query import QueryBudget, QuerySpec
 from cdos.domain.identity import PrincipalContext, Role, TenantResource
-from cdos.policy.engine import Operation, PolicyRequest, PrincipalValidator, authorize
+from cdos.policy.engine import (
+    ROLE_GRANTS,
+    ROLE_RESOURCE_TYPES,
+    Operation,
+    PolicyRequest,
+    PrincipalValidator,
+    authorize,
+)
 
+SOURCE_RESOURCE_TYPE = "source"
 POLICY_OPERATION: dict[QueryOperation, Operation] = {
     QueryOperation.METADATA: Operation.READ,
     QueryOperation.SAMPLE: Operation.READ,
@@ -146,6 +155,17 @@ class QueryDecision(BaseModel):
         return self
 
 
+def role_permits_source_operation(role: Role, operation: QueryOperation) -> bool:
+    """The role holding a query grant must itself permit the source operation.
+
+    The base policy unions permissions across a principal's roles; this check prevents one
+    role's grant from borrowing another role's resource type or operation permission.
+    """
+    return SOURCE_RESOURCE_TYPE in ROLE_RESOURCE_TYPES.get(role, frozenset()) and POLICY_OPERATION[
+        operation
+    ] in ROLE_GRANTS.get(role, frozenset())
+
+
 def _within_capability(spec: QuerySpec, capability: ConnectorCapability) -> bool:
     limits = capability.limits
     stats = spec.stats()
@@ -198,7 +218,7 @@ def authorize_query(
             resource=TenantResource(
                 tenant_id=principal.tenant_id,
                 resource_id=spec.source_id,
-                resource_type="source",
+                resource_type=SOURCE_RESOURCE_TYPE,
             ),
             operation=POLICY_OPERATION[spec.operation],
         ),
@@ -234,7 +254,9 @@ def authorize_query(
         (
             grant
             for grant in grants.grants
-            if grant.role in principal.roles and grant.covers(spec, referenced)
+            if grant.role in principal.roles
+            and role_permits_source_operation(grant.role, spec.operation)
+            and grant.covers(spec, referenced)
         ),
         key=lambda grant: grant.grant_id,
     )

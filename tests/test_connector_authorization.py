@@ -310,6 +310,50 @@ def test_operation_specific_grant_pairing() -> None:
     assert worker.reason == "operation_not_allowed"
 
 
+def grant_set(*grants: QueryGrant) -> QueryGrantSet:
+    return QueryGrantSet(tenant_id=TENANT_A, policy_version="p1-evaluation-v1", grants=grants)
+
+
+AGGREGATE = {"operation": "aggregate", "fields": [], "group_by": ["dst_endpoint.port"]}
+
+
+@pytest.mark.parametrize(
+    ("grant_role", "roles"),
+    [
+        # Worker holds the grant and source access; catalog reviewer would supply COUNT.
+        (Role.RUNTIME_WORKER, frozenset({Role.RUNTIME_WORKER, Role.CATALOG_REVIEWER})),
+        (Role.RUNTIME_WORKER, frozenset({Role.RUNTIME_WORKER, Role.EVIDENCE_REVIEWER})),
+        # Catalog reviewer holds the grant and COUNT; worker would supply the source type.
+        (Role.CATALOG_REVIEWER, frozenset({Role.RUNTIME_WORKER, Role.CATALOG_REVIEWER})),
+        (Role.EVIDENCE_REVIEWER, frozenset({Role.RUNTIME_WORKER, Role.EVIDENCE_REVIEWER})),
+    ],
+)
+def test_grant_role_cannot_borrow_base_permission_from_another_role(
+    grant_role: Role, roles: frozenset[Role]
+) -> None:
+    grants = grant_set(ANALYST_GRANT.model_copy(update={"role": grant_role}))
+    # The unioned base policy alone would allow COUNT on a source for this role combination.
+    decision = decide(spec(**AGGREGATE), roles=roles, grants=grants)
+    assert decision.allowed is False
+    assert decision.reason == "no_matching_grant"
+    assert decision.query is None
+
+
+def test_multi_role_grant_is_allowed_when_its_own_role_permits_the_operation() -> None:
+    worker_grant = ANALYST_GRANT.model_copy(update={"role": Role.RUNTIME_WORKER})
+    roles = frozenset({Role.RUNTIME_WORKER, Role.CATALOG_REVIEWER})
+    sample = decide(roles=roles, grants=grant_set(worker_grant))
+    assert sample.allowed is True
+    assert sample.query.grant_id == worker_grant.grant_id
+
+    analyst_roles = frozenset({Role.ANALYST, Role.RUNTIME_WORKER})
+    aggregate = decide(spec(**AGGREGATE), roles=analyst_roles, grants=grant_set(ANALYST_GRANT))
+    assert aggregate.allowed is True
+    # A worker grant does not satisfy aggregate, even with an analyst role present.
+    borrowed = decide(spec(**AGGREGATE), roles=analyst_roles, grants=grant_set(worker_grant))
+    assert borrowed.reason == "no_matching_grant"
+
+
 def test_capability_limits_tighter_than_p1_are_enforced() -> None:
     narrow = CAPABILITY.model_copy(update={"limits": QueryLimits(max_fields=1)})
     registry = CapabilityRegistry((narrow,))

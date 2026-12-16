@@ -20,6 +20,8 @@ not G1 completion or acceptance.
 - `authorization.py`: base policy engine authorization (identity revalidation, tenant, purpose,
   role/resource/operation) then source, capability, field, limit and window checks, then a single
   paired role grant covering source, operation, every referenced field, interval and budget.
+  The role holding that grant must itself permit the `source` resource type and the mapped
+  operation in the base role grants, so no role borrows another role's permission (review fix).
   Grants are never merged across roles. Default deny; no model participates.
 - `results.py`: complete/partial/denied/unavailable/invalid/cancelled/failed states with counts,
   partial reasons, paging, warnings, query reference, UTC retrieval time and separate source
@@ -45,6 +47,23 @@ and `alembic upgrade head` succeeded.
 3.13.18 and uv 0.13.15 are not installed on this machine. Hosted CI (pinned 3.13.18 / uv 0.13.15)
 is the authoritative run. `uv build`, `pip-audit` and SBOM generation were not run locally and
 are left to CI. `ruff format --check .` flags three pre-existing files on `main`; not changed here.
+
+### Review fix round (PR #3, cross-role borrowing)
+
+The base policy unions resource types and operations across a principal's roles, so a query grant
+held by one role could pass with another role's permission (for example a runtime worker grant
+for `aggregate` plus a catalog reviewer supplying COUNT). The fix requires the grant's own role to
+permit both. Four negative borrowing cases and one positive multi-role test were added; the
+negative cases fail when the check is disabled. Same local toolchain; DB code untouched.
+
+| Command | Result |
+| --- | --- |
+| `uv run pytest` (no DB environment) | 132 passed, 0 failed, 16 skipped (PostgreSQL integration not configured) |
+| `uv run pytest -m "not integration"` | 132 passed (86 ENG-006 tests) |
+| `uv run ruff check .` / `uv run mypy src` | pass / pass (27 files) |
+
+The 16 integration tests were not re-run in this round; their last local pass is recorded above
+for commit `154676b`. The manifests record that earlier execution.
 
 Manifests: `evidence/manifests/S02a-eng006-blocked.json`, `S06a-eng006-pass.json`,
 `S09a-eng006-blocked.json`, `V04-eng006-blocked.json`, `V02-eng006-not-run.json`.
