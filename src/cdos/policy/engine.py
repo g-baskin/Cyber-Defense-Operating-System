@@ -24,6 +24,10 @@ class Operation(StrEnum):
     APPROVAL_REQUEST = "approval_request"
     APPROVAL_DECIDE = "approval_decide"
     APPROVAL_CONSUME = "approval_consume"
+    # ENG-037 context memory operations; granted by no role in ROLE_GRANTS.
+    MEMORY_PROPOSE = "memory_propose"
+    MEMORY_REVIEW = "memory_review"
+    MEMORY_REVOKE = "memory_revoke"
 
 
 class PolicyRequest(BaseModel):

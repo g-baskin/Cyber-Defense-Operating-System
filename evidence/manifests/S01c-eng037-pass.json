@@ -1,0 +1,25 @@
+{
+  "test_id": "S01c",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-013"
+  ],
+  "threat_ids": [
+    "T01"
+  ],
+  "engineering_task_ids": [
+    "ENG-037"
+  ],
+  "expected_outcome": "Context facts of one tenant are never readable or writable from another tenant, in the service and in the database.",
+  "actual_outcome": "Tenant B retrieval returns nothing for tenant A facts; tenant B review/edit of an A fact denies with unknown_fact; an agent scoped to A denies with cross_tenant_denied for B; forced RLS hides B rows and rejects a cross-tenant insert (WITH CHECK).",
+  "commit": "25204fbdf6dd7b3acd7fdea4d8abd543a0eb6f89",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv local (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned image on 127.0.0.1:5552, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T04:40:57Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Local run on a non-pinned interpreter/uv against base commit (change uncommitted at run time); hosted CI is authoritative. Independent review has not been performed."
+  ],
+  "exception_id": null
+}

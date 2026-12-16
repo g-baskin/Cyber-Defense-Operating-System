@@ -12,6 +12,8 @@ class Role(StrEnum):
     CATALOG_REVIEWER = "catalog_reviewer"
     # ENG-034: human approver of bound action requests; grants no data operations.
     ACTION_APPROVER = "action_approver"
+    # ENG-037: human reviewer of tenant context facts; grants no data operations.
+    CONTEXT_STEWARD = "context_steward"
 
 
 class PrincipalContext(BaseModel):
