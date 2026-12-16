@@ -7,7 +7,8 @@ export type SectionId =
   | "detection"
   | "compliance"
   | "agents"
-  | "ai-inventory"
+  | "ai-assurance"
+  | "cases"
   | "source-health"
   | "coverage"
   | "findings";
@@ -29,7 +30,8 @@ export const SECTIONS: readonly Section[] = [
   { id: "detection", label: "Detection", summary: "Detection use case requirements. These are not validated detections.", available: true },
   { id: "compliance", label: "Compliance", summary: "Control catalogs for reference mapping.", available: true },
   { id: "agents", label: "Agents", summary: "Registered agent, skill and tool definitions.", available: true },
-  { id: "ai-inventory", label: "AI inventory", summary: "Registered AI systems, models and owners.", available: false },
+  { id: "ai-assurance", label: "AI assurance", summary: "AI inventory, telemetry coverage and framework evidence for your tenant.", available: true },
+  { id: "cases", label: "Cases", summary: "Investigation cases with alerts, verdicts and timeline (read-only).", available: true },
   { id: "source-health", label: "Source health", summary: "Field health and source status.", available: false },
   { id: "coverage", label: "Coverage", summary: "Expected, observed and required telemetry.", available: false },
   { id: "findings", label: "Findings", summary: "Assessment findings.", available: false },
