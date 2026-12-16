@@ -1,0 +1,31 @@
+{
+  "test_id": "V10",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-010"
+  ],
+  "threat_ids": [
+    "TM-10"
+  ],
+  "engineering_task_ids": [
+    "ENG-008",
+    "ENG-015"
+  ],
+  "expected_outcome": "Authorized deterministic report with evidence IDs, digests, scope, versions and replay comparison.",
+  "actual_outcome": "The ENG-015 findings/report that blocked the earlier manifest exists; report replay over re-sealed evidence gives the same canonical digest (tests/test_findings.py, tests/integration/test_findings_db.py, tests/integration/test_adversarial_eng016.py, tests/test_evidence.py, tests/integration/test_evidence_records.py). Full local run on commit 52421d3 with PostgreSQL integration enabled: 1671 passed, 2 skipped (destructive restore test not enabled; web/dist not built).",
+  "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+  "artifact_digests": {},
+  "fixture_revision": "F05 time-quality-v1; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1 (throwaway container, generated credentials), synthetic only; hosted CI run 49811512113 on the same commit passed and is authoritative",
+  "executed_at": "2026-12-16T15:05:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Report content is bounded by the 16 KiB evidence cap; larger scopes are rejected, not paged.",
+    "Reconciliation record: no product code changed; it re-runs existing tests and retires blockers that later packages closed. The superseded manifest is kept unchanged.",
+    "Local run on a non-pinned interpreter; hosted CI is the authoritative pinned run. Independent review remains outstanding."
+  ],
+  "exception_id": null,
+  "supersedes": [
+    "V10-eng008-blocked.json"
+  ]
+}

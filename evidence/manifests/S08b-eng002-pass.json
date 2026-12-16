@@ -1,0 +1,26 @@
+{
+  "test_id": "S08b",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-08"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-002"
+  ],
+  "expected_outcome": "Repository scaffold builds and tests in CI with read-only permissions for untrusted pull requests and no repository secrets.",
+  "actual_outcome": "Every job in .github/workflows/ci.yml declares contents: read only; hosted CI run 49811512113 on 52421d3 passed verify (uv sync --locked, ruff, mypy, pytest with PostgreSQL, pip-audit, build), web and assurance jobs. Local re-run: ruff check pass, mypy src pass, 1671 passed, 2 skipped (destructive restore test not enabled; web/dist not built).",
+  "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1 (throwaway container, generated credentials), synthetic only; hosted CI run 49811512113 on the same commit passed and is authoritative",
+  "executed_at": "2026-12-16T15:05:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Secrets/SAST/license scans (S08a) and signing (S08d) are not covered here.",
+    "Local ruff format --check reports 3 pre-existing unformatted files on main; CI does not run the format check.",
+    "Reconciliation record: no product code changed; it re-runs existing tests and retires blockers that later packages closed. The superseded manifest is kept unchanged.",
+    "Local run on a non-pinned interpreter; hosted CI is the authoritative pinned run. Independent review remains outstanding."
+  ],
+  "exception_id": null
+}

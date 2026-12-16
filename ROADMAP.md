@@ -18,6 +18,7 @@ This roadmap is the authoritative mutable package-status register. Update it at 
 - **G0:** Conditional go; ENG-001 owner, ADR and source-permission decisions remain in review.
 - **G1:** Implemented and tested in bounded scope; independent acceptance and security review outstanding.
 - **G2/G3:** All packages implemented on synthetic data with bounded tested evidence; neither gate is passed. Open release-gate items: V14 real-browser/assistive-technology run, V15 launch from approved signed artifacts (S08d signing planned), S08a/S08c scans and vulnerability triage, S10a Python license review, V00/A08 evidence, independent review of every package. All P1 critical/high risks stay open with owners; none waived.
+- **Evidence reconciliation (2026-12-16, v0.4.1):** stale blocked manifests superseded by dated manifests where later packages closed the blocker; V02/V04/V09/V10/V12 now show pass evidence, V00 partial (pins pass, ADR blocked on ENG-001). See [reconciliation record](docs/evidence/G1-G3-EVIDENCE-RECONCILIATION.md).
 - **G4/G5:** Not started; require separate maintainer approval.
 - **Progress:** 32 core packages: 28 tested-pass (bounded), 1 review (ENG-001), 1 tested-pass groundwork with gate open (ENG-026), 2 planned behind later gates (ENG-027/028); 10 extension packages: 10 tested-pass (bounded).
 
@@ -26,7 +27,7 @@ Status meanings: `tested-pass` = the stated scope has evidence (remaining subcas
 | Work package | Gate | Status | Evidence or next action |
 | --- | --- | --- | --- |
 | ENG-001 — Architecture and readiness review | G0 | Review | [G0 decision](docs/G0-READINESS.md); finalize remaining owners, ADRs, source permissions, preflight and risk review |
-| ENG-002 — Repository scaffold and secure SDLC | G1 | Tested-pass | [Scaffold](docs/evidence/G1-SCAFFOLD-VERIFICATION.md), [container launch](docs/evidence/ENG-025B-CONTAINER-LAUNCH.md); remaining scans and independent review |
+| ENG-002 — Repository scaffold and secure SDLC | G1 | Tested-pass | [Scaffold](docs/evidence/G1-SCAFFOLD-VERIFICATION.md), [container launch](docs/evidence/ENG-025B-CONTAINER-LAUNCH.md), S08b manifest added in [evidence reconciliation](docs/evidence/G1-G3-EVIDENCE-RECONCILIATION.md); remaining scans and independent review |
 | ENG-003 — PostgreSQL isolation and persistence | G1 | Tested-pass | [Isolation evidence](docs/evidence/ENG-003-DATABASE-ISOLATION.md); independent review remains |
 | ENG-004 — Development identity and authorization | G1 | Tested-pass | [Identity evidence](docs/evidence/ENG-004-IDENTITY-AUTHORIZATION.md); development identity only; enterprise IdP is later |
 | ENG-005 — Protected audit | G1 | Tested-pass | [Audit evidence](docs/evidence/ENG-005-PROTECTED-AUDIT.md); SECURITY DEFINER functions need security review |
