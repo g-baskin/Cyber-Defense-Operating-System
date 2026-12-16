@@ -12,6 +12,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from cdos import __version__
 from cdos.api.errors import CDOSAPIError, ErrorBody, ErrorResponse
 from cdos.api.routes import WorkspaceServices, build_workspace_router
+from cdos.api.web import register_web_ui
 from cdos.audit.service import (
     AuditedAuthorizationDenied,
     AuditedOperationFailed,
@@ -263,6 +264,8 @@ def create_app(
             services=workspace or WorkspaceServices(),
         )
     )
+    # Registered last so every API and health route takes precedence over the SPA fallback.
+    register_web_ui(app, resolved.web_dist_dir)
     return app
 
 
