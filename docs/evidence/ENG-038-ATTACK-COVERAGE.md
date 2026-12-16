@@ -48,8 +48,9 @@ Local runs (macOS, Python 3.13.9; this deviates from the pinned 3.13.18):
 
 - `ruff check .`: pass.
 - `ruff format --check` on the changed files: pass. The three files already unformatted on `origin/main` were not touched.
-- `mypy src`: pass, 141 files.
+- `mypy src`: pass, 147 files (after rebasing onto main with #34, #35 and #37).
 - `pytest tests/test_attack_coverage.py tests/test_workspace_api.py tests/test_detection_applicability.py`: 103 passed (44 of them ENG-038).
+- After the rebase: `pytest tests/test_attack_coverage.py tests/test_workspace_api.py tests/test_web_ui.py tests/test_repository_artifacts.py`: 108 passed. The OpenAPI check passes.
 - **Full suite verified by CI:** the full suite is not run locally. Hosted CI on the PR runs it and is authoritative.
 
 ## Limitations
