@@ -1,0 +1,29 @@
+{
+  "test_id": "A04",
+  "status": "pass",
+  "requirement_ids": [
+    "AGT-004",
+    "AI-018",
+    "AI-005"
+  ],
+  "threat_ids": [
+    "AI-T04",
+    "AI-T12"
+  ],
+  "engineering_task_ids": [
+    "ENG-034"
+  ],
+  "expected_outcome": "An action needing approval is allowed (contract only) only with a valid, unconsumed approval matching the exact actor, tool version, tenant, target, arguments and nonce; no model participates.",
+  "actual_outcome": "verify_approval denies mismatched args/target/tenant/tool version/actor/action/nonce, expired, consumed, revoked, rejected, tampered and policy-mismatched approvals; check_tool_use returns approval_required or approval_invalid otherwise and stays execution_disabled (tests/test_approvals.py). The effective requirement is the stricter of the agent's and the tenant's current policy; a newer stricter policy denies with forbidden_by_policy or stale_policy.",
+  "commit": "2283aa23d7639a9294ddfbb9924bd3bed42fecb0",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned image on 127.0.0.1:5548, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T04:25:22Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Contract only: no tool or action execution path exists; contain/remediate remain unpublishable and never executable in P1.",
+    "Local run on a non-pinned interpreter/uv; hosted CI is authoritative. Independent review has not been performed."
+  ],
+  "exception_id": null
+}

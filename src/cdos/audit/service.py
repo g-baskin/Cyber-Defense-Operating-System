@@ -12,6 +12,7 @@ from uuid import UUID, uuid4
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
+from cdos.approvals.reasons import APPROVAL_AUDIT_REASONS
 from cdos.evidence.models import EVIDENCE_AUDIT_REASONS
 from cdos.jobs.models import JOB_AUDIT_REASONS
 from cdos.policy.engine import (
@@ -66,6 +67,7 @@ _POLICY_REASONS = frozenset(
     }
     | JOB_AUDIT_REASONS
     | EVIDENCE_AUDIT_REASONS
+    | APPROVAL_AUDIT_REASONS
 )
 
 
@@ -108,6 +110,7 @@ class AuditRecord(BaseModel):
         "job",
         "catalog_profile",
         "source_owner_history",
+        "approval",
         "unrecognized",
         "redacted",
     ]
