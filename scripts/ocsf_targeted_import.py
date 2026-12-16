@@ -1,12 +1,12 @@
 """Compile a minimized, targeted OCSF 1.10.0 subset for CDOS validation (G0-05).
 
-Reads an already-downloaded upstream archive and its extracted tree as untrusted
-data (JSON parsing only; nothing in the tree is executed), verifies the pinned
-archive digest, resolves the selected classes and writes a deterministic subset.
+Reads the downloaded upstream tag archive once, verifies its pinned SHA-256, then
+extracts those same verified bytes with a restrictive member filter into a fresh
+temporary directory it controls and reads only from there. The archive is treated
+as untrusted data (JSON parsing only; nothing in it is executed).
 
-Usage (run with ``python -I`` from the repository root):
-    python -I scripts/ocsf_targeted_import.py --archive <ocsf-1.10.tar.gz> \
-        --source <extracted ocsf-schema-1.10 directory>
+Usage (Python 3.13, run with ``-I`` from the repository root):
+    uv run python -I scripts/ocsf_targeted_import.py --archive <ocsf-1.10.tar.gz>
 """
 
 from __future__ import annotations
@@ -16,7 +16,11 @@ import hashlib
 import json
 import shutil
 import sys
+import tarfile
+import tempfile
 from collections import deque
+from collections.abc import Callable
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +31,10 @@ PINNED_ARCHIVE_SHA256 = "59d2ca6f6419fb92d0521e9c188350ace7a9819e1d757854bc17352
 ARCHIVE_URL = "https://github.com/ocsf/ocsf-schema/archive/refs/tags/1.10.tar.gz"
 TARGET_CLASSES = ("network_activity", "authentication", "api_activity")
 PRIMITIVES = ("string_t", "integer_t", "long_t", "float_t", "boolean_t", "json_t")
+ARCHIVE_TOP = "ocsf-schema-1.10"
+MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
+MAX_EXTRACTED_BYTES = 256 * 1024 * 1024
+MAX_MEMBERS = 20_000
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = REPOSITORY_ROOT / "schemas" / "ocsf" / PINNED_VERSION
 
@@ -218,15 +226,62 @@ def write_json(path: Path, data: Json) -> None:
     path.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
+class _Budget:
+    def __init__(self) -> None:
+        self.members = 0
+        self.size = 0
+
+
+def safe_member_filter(budget: _Budget) -> Callable[[tarfile.TarInfo, str], tarfile.TarInfo]:
+    """Reject absolute paths, traversal, links/devices and oversized content."""
+
+    def check(member: tarfile.TarInfo, destination: str) -> tarfile.TarInfo:
+        name = member.name
+        parts = Path(name).parts
+        if name.startswith(("/", "\\")) or ".." in parts or not parts:
+            raise SystemExit(f"unsafe archive member path: {name!r}")
+        if parts[0] != ARCHIVE_TOP:
+            raise SystemExit(f"unexpected archive member outside {ARCHIVE_TOP}: {name!r}")
+        if member.issym() or member.islnk():
+            raise SystemExit(f"archive link members are not allowed: {name!r}")
+        if not (member.isfile() or member.isdir()):
+            raise SystemExit(f"unsupported archive member type: {name!r}")
+        budget.members += 1
+        budget.size += member.size
+        if budget.members > MAX_MEMBERS or budget.size > MAX_EXTRACTED_BYTES:
+            raise SystemExit("archive exceeds extraction limits")
+        return tarfile.data_filter(member, destination)
+
+    return check
+
+
+def extract_verified(data: bytes, destination: Path) -> Path:
+    budget = _Budget()
+    with tarfile.open(fileobj=BytesIO(data), mode="r:gz") as archive:
+        # Every member passes safe_member_filter (paths, link types, size caps).
+        archive.extractall(destination, filter=safe_member_filter(budget))  # noqa: S202
+    root = (destination / ARCHIVE_TOP).resolve()
+    if not root.is_dir():
+        raise SystemExit(f"archive does not contain {ARCHIVE_TOP}/")
+    return root
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
-    parser.add_argument("--source", type=Path, required=True)
     args = parser.parse_args(argv)
-    archive_digest = sha256_file(args.archive)
+    if args.archive.stat().st_size > MAX_ARCHIVE_BYTES:
+        raise SystemExit("archive exceeds size limit")
+    data = args.archive.read_bytes()  # hash and extract the same bytes
+    archive_digest = hashlib.sha256(data).hexdigest()
     if archive_digest != PINNED_ARCHIVE_SHA256:
         raise SystemExit(f"archive digest mismatch: {archive_digest}")
-    root = args.source.resolve()
+    with tempfile.TemporaryDirectory(prefix="ocsf-import-") as workdir:
+        root = extract_verified(data, Path(workdir))
+        return build(root, archive_digest)
+
+
+def build(root: Path, archive_digest: str) -> int:
     version = load(root, "version.json")["version"]
     if version != PINNED_VERSION:
         raise SystemExit(f"unexpected OCSF version: {version}")

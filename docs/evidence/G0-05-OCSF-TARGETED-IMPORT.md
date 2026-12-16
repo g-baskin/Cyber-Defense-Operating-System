@@ -12,12 +12,12 @@ Date: 2026-12-15. Scope: synthetic G1-G3 work authorized by the maintainer on 20
 | Not used | `.../archive/2d209039d9c476ab76e83fb58b6f99374d40a994.tar.gz` hashes to `5ef0278456d9ed3443e5391efd9661abe5a5a330f532fe32c1c4688a5e734f8d` (different top-level directory name), so it does not match the pin |
 | License | Apache-2.0; upstream `LICENSE` copied verbatim, attribution `NOTICE` includes upstream NOTICE |
 
-The archive was downloaded to a fresh temporary directory, extracted, and read as JSON only. Nothing from it was executed. The temporary directory was deleted afterwards.
+The archive was downloaded to a fresh temporary directory. The import script reads it once, verifies the pinned SHA-256 over those bytes, then extracts the same bytes itself into a temporary directory it controls. It uses a member filter that rejects absolute paths, `..`, symlinks, hardlinks, special files and members outside `ocsf-schema-1.10/`, and caps the archive at 64 MiB, extraction at 256 MiB and the archive at 20,000 members. It then reads only JSON, LICENSE and NOTICE from that directory. There is no `--source` option, so no unverified tree can be attributed to the pinned digest. Nothing from it was executed. The temporary directory was deleted afterwards.
 
 ## Import
 
 ```
-python3 -I scripts/ocsf_targeted_import.py --archive <ocsf-1.10.tar.gz> --source <ocsf-schema-1.10>
+UV_PYTHON=3.13.9 uv run python -I scripts/ocsf_targeted_import.py --archive <ocsf-1.10.tar.gz>
 classes=3 objects=137 types=21 files=7
 ```
 
