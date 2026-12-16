@@ -1,11 +1,8 @@
 """Retention policies, legal holds, disposition tombstones and guarded deletion (ENG-024).
 
 Revision ID: 20261216_0012
-Revises: 20261216_0010
+Revises: 20261216_0011
 """
-
-# NOTE: rebase at merge. ENG-036 concurrently takes revision 0011; when both land, set
-# down_revision to the ENG-036 revision so the chain stays linear.
 
 from typing import Any
 
@@ -14,7 +11,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = "20261216_0012"
-down_revision = "20261216_0010"
+down_revision = "20261216_0011"
 branch_labels = None
 depends_on = None
 

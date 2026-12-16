@@ -29,7 +29,7 @@
   - Items above the requester's clearance are excluded as `above_clearance`. This always applies to restricted items, because no P1 role is cleared for restricted data.
   - No content or files are produced.
 - **Audit:** every operation, including each denial, is written through `cdos_append_retention_audit` inside the same transaction. A failed audit write rolls back all of the operation's changes. The new role `records_custodian` holds no grants in `ROLE_GRANTS`, and the six new operations are authorized only by the retention service.
-- **Migration** `20261216_0012_retention_hold` (revises `20261216_0010`, with a rebase-at-merge note because ENG-036 is taking 0011):
+- **Migration** `20261216_0012_retention_hold` (revises `20261216_0011` cases, after rebasing onto main with #37):
   - adds five tables, each with forced RLS, owned by `cdos_schema_owner`, runtime-only SELECT/INSERT and append-only triggers;
   - adds the definer functions described above and an audit insert policy limited to retention resource types.
 
