@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -139,18 +140,48 @@ class Launch:
             ),
         }
         self.image_id: str | None = None
+        self.override = output / "compose.networks.yaml"
         self.report: dict[str, Any] = {
             "check": "eng025b-launch",
             "started_at": datetime.now(UTC).isoformat(),
             "steps": {},
         }
 
+    def compose_args(self) -> list[str]:
+        return [_bin("docker"), "compose", "-p", self.project, "-f", "compose.yaml",
+                "-f", str(self.override), "--profile", "app"]  # fmt: skip
+
     def compose(self, *args: str, timeout: int = 900) -> str:
-        return _run(
-            [_bin("docker"), "compose", "-p", self.project, "-f", "compose.yaml",
-             "--profile", "app", *args],
-            self.env, timeout=timeout,
-        )  # fmt: skip
+        return _run([*self.compose_args(), *args], self.env, timeout=timeout)
+
+    def write_network_override(self) -> None:
+        """Explicit small subnets, so the check works when Docker's default pools are
+        exhausted by other projects. Chosen to avoid every subnet already in use."""
+        docker = _bin("docker")
+        ids = _run([docker, "network", "ls", "-q"], self.env).split()
+        used = [
+            ipaddress.ip_network(subnet)
+            for subnet in _run(
+                [docker, "network", "inspect", "-f",
+                 "{{range .IPAM.Config}}{{.Subnet}} {{end}}", *ids],
+                self.env,
+            ).split()
+            if ":" not in subnet
+        ]  # fmt: skip
+        for _ in range(200):
+            block = ipaddress.ip_network(f"10.254.{secrets.randbelow(256)}.0/27")
+            if not any(block.overlaps(net) for net in used):
+                host, internal = list(block.subnets(new_prefix=28))
+                break
+        else:
+            raise CheckFailed("no free private subnet for the check")
+        self.override.write_text(
+            "networks:\n"
+            f"  cdos-host:\n    ipam:\n      config:\n        - subnet: {host}\n"
+            f"  cdos-internal:\n    ipam:\n      config:\n        - subnet: {internal}\n",
+            encoding="utf-8",
+        )
+        self.report["steps"]["networks"] = {"cdos-host": str(host), "cdos-internal": str(internal)}
 
     def container(self, service: str) -> str:
         cid = self.compose("ps", "-q", service).strip()
@@ -197,6 +228,7 @@ class Launch:
         }
 
     def start_and_migrate(self) -> None:
+        self.write_network_override()
         self.compose("up", "-d", "--no-build", "postgres")
         took = _wait(lambda: self.health("postgres") == "healthy", "postgres health")
         uv = _bin("uv")
@@ -253,8 +285,7 @@ class Launch:
         env_args = [arg for key in self.demo_env for arg in ("-e", key)]
         started = time.monotonic()
         stdout = _run(
-            [_bin("docker"), "compose", "-p", self.project, "-f", "compose.yaml", "--profile",
-             "app", "run", "--rm", "--no-deps", "-T", "-v", f"{ROOT}:/src:ro", "-v",
+            [*self.compose_args(), "run", "--rm", "--no-deps", "-T", "-v", f"{ROOT}:/src:ro", "-v",
              f"{out}:/out", "-w", "/src", *env_args, "app", "python",
              "/src/scripts/container_db_forward.py", "--", "python",
              "/src/scripts/demo_vertical_slice.py", "--output", "/out"],
