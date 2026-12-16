@@ -14,6 +14,8 @@ class Role(StrEnum):
     ACTION_APPROVER = "action_approver"
     # ENG-037: human reviewer of tenant context facts; grants no data operations.
     CONTEXT_STEWARD = "context_steward"
+    # ENG-024: human records custodian (retention policy, holds, disposition); no data grants.
+    RECORDS_CUSTODIAN = "records_custodian"
 
 
 class PrincipalContext(BaseModel):

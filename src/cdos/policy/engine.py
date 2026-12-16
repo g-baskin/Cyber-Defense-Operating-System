@@ -28,6 +28,14 @@ class Operation(StrEnum):
     MEMORY_PROPOSE = "memory_propose"
     MEMORY_REVIEW = "memory_review"
     MEMORY_REVOKE = "memory_revoke"
+    # ENG-024 retention, hold and disposition operations; granted by no role in ROLE_GRANTS.
+    # The retention service authorizes them for human records custodians only.
+    RETENTION_PROPOSE = "retention_propose"
+    RETENTION_APPROVE = "retention_approve"
+    HOLD_PLACE = "hold_place"
+    HOLD_RELEASE = "hold_release"
+    DISPOSITION_PLAN = "disposition_plan"
+    DISPOSITION_EXECUTE = "disposition_execute"
 
 
 class PolicyRequest(BaseModel):

@@ -18,6 +18,7 @@ from cdos.evidence.models import EVIDENCE_AUDIT_REASONS
 from cdos.findings.reasons import FINDING_AUDIT_REASONS
 from cdos.jobs.models import JOB_AUDIT_REASONS
 from cdos.memory.reasons import MEMORY_AUDIT_REASONS
+from cdos.retention.reasons import RETENTION_AUDIT_REASONS
 from cdos.policy.engine import (
     Operation,
     PolicyDecision,
@@ -80,6 +81,7 @@ _POLICY_REASONS = frozenset(
     | MEMORY_AUDIT_REASONS
     | FINDING_AUDIT_REASONS
     | CASE_AUDIT_REASONS
+    | RETENTION_AUDIT_REASONS
 )
 
 
@@ -130,6 +132,10 @@ class AuditRecord(BaseModel):
         "context_fact",
         "finding",
         "case",
+        "retention_policy",
+        "legal_hold",
+        "disposition_run",
+        "evidence_export",
         "unrecognized",
         "redacted",
     ]
