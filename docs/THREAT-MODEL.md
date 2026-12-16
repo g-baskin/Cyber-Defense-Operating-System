@@ -110,6 +110,21 @@ These future risks remain open and disabled with no residual rating. Reassess th
 
 [AI-GOVERNANCE.md](AI-GOVERNANCE.md) defines AI-T01–AI-T15 covering shadow AI, model/provider drift, prompt/goal hijack, tool and non-human identity abuse, memory poisoning, inference leakage, unsafe output consumption, hallucination/overreliance, denial/cost cascade, agent supply chain, evaluation manipulation, human trust exploitation, inter-agent trust, privacy attacks and decommission residue. P1 validates only inventory/evidence schemas and model-disabled controls through V16–V19 and A01–A08. Actual model/provider/agent risks remain open and disabled until G4/G5-specific testing. AI framework mapping is not mitigation evidence.
 
+#### AI risk register: P1 synthetic status (ENG-029 to ENG-032)
+
+Status describes tested behavior for the synthetic, model-disabled P1 boundary only. "Open" means the risk remains for any enabled model, provider or tool; no critical or high risk is waived or accepted here, and independent review is pending for every row.
+
+| ID | Inherent | P1 control tested | Status | Owner role | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| AI-T01 shadow/unowned AI | H | Unknown/shadow inventory states, owner-less use case reported as missing links, unreconciled agents and models listed in coverage, unknown denominators | Open; synthetic tests pass | AI governance owner | [ENG-030/031](evidence/ENG-030-031-AI-FIXTURE-TELEMETRY.md), [ENG-032](evidence/ENG-032-AI-ASSURANCE-API.md); V16, V18, A01, A07 |
+| AI-T03 prompt/goal hijack | C | Content cannot change policy: deterministic deny decisions outside any model; prompt/response content rejected before normalization | Open; synthetic tests pass | AI security engineer | V19 (`evidence/manifests/V19-eng032-pass.json`), A03, A05 |
+| AI-T04 tool/identity abuse | C | Per-agent tool scope and approved version, delegation/self-approval/expired/consumed approval denied, decisions persisted through protected audit with a storage-enforced chain | Open; synthetic tests pass | AI security engineer | V19, A04, A06; `tests/integration/test_ai_control_decisions_db.py` |
+| AI-T05 memory/retrieval poisoning | H | Agent memory writes always denied, cross-tenant store denied, memory facts human-approved only (ENG-037) | Open; synthetic tests pass | AI security engineer | V19, A05 |
+| AI-T06 sensitive inference leakage | C | Key-name guard rejects prompt/response/message/reasoning/secret content without retention; values under allowed keys are not scanned (residual) | Open; partial | Privacy engineer | A03 (`evidence/manifests/A03-eng031-pass.json`) |
+| AI-T08 hallucination/overreliance | H | Framework views state `conformance: not_assessed`; candidate mappings decide nothing unless explicitly allowed; coverage is observation only | Open; synthetic tests pass | AI governance owner | V17, A08; `tests/test_ai_assurance_api.py` |
+
+AI-T02, AI-T07 and AI-T09 to AI-T15 have no P1 control beyond disabled execution and remain open and untested.
+
 ## 7. Risk review process and residual evidence
 
 1. Maintainer assigns accountable owners and independent reviewer for each workstream; map each threat to task(s), S/V test IDs, operating boundary and REG requirement. All current risk outcomes are untested.

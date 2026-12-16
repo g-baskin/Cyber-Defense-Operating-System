@@ -1,0 +1,26 @@
+{
+  "test_id": "A01",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-001"
+  ],
+  "threat_ids": [
+    "AI-T01"
+  ],
+  "engineering_task_ids": [
+    "ENG-032"
+  ],
+  "expected_outcome": "Tenant-scoped AI inventory with explicit unknowns; cross-tenant references denied.",
+  "actual_outcome": "GET /api/v1/ai/inventory and /inventory/assets/{id} return only the caller's tenant; another tenant's asset returns the same 404 body as a missing one; runtime worker, catalog reviewer and approver roles are denied and audited.",
+  "commit": "4d2aaa26ec7d08b1da65f30937eb2218880b232a",
+  "artifact_digests": {},
+  "fixture_revision": "F14-ai-fixture-v1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv run --frozen; targeted unit and PostgreSQL 16.16 (pinned digest) integration files only; the full suite runs in hosted CI, which is authoritative",
+  "executed_at": "2026-12-16T05:49:46Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Snapshots are server-configured; P1 ships no tenant AI data, so an unconfigured server answers service_unavailable.",
+    "Local run covered new and affected test files only; hosted CI runs the full suite and is authoritative. Independent review has not been performed."
+  ],
+  "exception_id": null
+}

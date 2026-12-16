@@ -18,6 +18,8 @@ from fastapi import Depends, Query, Request
 from pydantic import BaseModel, ConfigDict
 
 from cdos.agents.registry import AgentRegistry
+from cdos.ai_assurance.frameworks import FrameworkRegister
+from cdos.ai_assurance.workspace import AIAssuranceReader
 from cdos.api.errors import CDOSAPIError, ErrorResponse
 from cdos.audit.service import (
     AuditedAuthorizationDenied,
@@ -143,6 +145,8 @@ class WorkspaceServices:
     compliance_export: ComplianceExportService | None = None
     findings: FindingReader | None = None
     health: HealthReader | None = None
+    ai_frameworks: FrameworkRegister | None = None
+    ai_assurance: AIAssuranceReader | None = None
 
 
 # -- fixed errors ---------------------------------------------------------------------------

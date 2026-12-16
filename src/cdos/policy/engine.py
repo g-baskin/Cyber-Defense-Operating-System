@@ -134,6 +134,9 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "compliance_assessment",
             # ENG-036: cases (alerts, cases, links, verdict review, export).
             "case",
+            # ENG-032: persisted agent-control decisions (V19) and AI assurance views.
+            "ai_control_decision",
+            "ai_assurance",
         }
     ),
     Role.ANALYST: frozenset(
@@ -148,6 +151,7 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "agent_definition",
             "finding",
             "case",
+            "ai_assurance",
         }
     ),
     Role.EVIDENCE_REVIEWER: frozenset(
@@ -159,6 +163,7 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "finding",
             "compliance_assessment",
             "case",
+            "ai_assurance",
         }
     ),
     # ENG-036: an agent runtime identity may only propose (assess) on cases; never review.

@@ -1,0 +1,26 @@
+{
+  "test_id": "V17",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-002"
+  ],
+  "threat_ids": [
+    "AI-T08"
+  ],
+  "engineering_task_ids": [
+    "ENG-032"
+  ],
+  "expected_outcome": "AI framework register exposes exact edition and final/draft/community status; mappings never produce a compliance score or status.",
+  "actual_outcome": "GET /api/v1/ai/frameworks lists the pinned register with status, edition and mappable flag (draft and link-only not mappable); every item and the response carry conformance not_assessed. tests/test_ai_assurance_api.py passes.",
+  "commit": "4d2aaa26ec7d08b1da65f30937eb2218880b232a",
+  "artifact_digests": {},
+  "fixture_revision": "F14-ai-fixture-v1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv run --frozen; targeted unit and PostgreSQL 16.16 (pinned digest) integration files only; the full suite runs in hosted CI, which is authoritative",
+  "executed_at": "2026-12-16T05:49:46Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "The register and the AI framework mapping remain candidates.",
+    "Local run covered new and affected test files only; hosted CI runs the full suite and is authoritative. Independent review has not been performed."
+  ],
+  "exception_id": null
+}
