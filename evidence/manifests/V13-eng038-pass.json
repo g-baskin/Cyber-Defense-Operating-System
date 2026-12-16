@@ -11,7 +11,7 @@
   ],
   "expected_outcome": "Per-technique ATT&CK states kept separate (mapped, telemetry adequate/partial/insufficient/unknown/not applicable, configured, tested); explicit denominators, unknown when the inventory is partial; revoked techniques handled; Navigator layer export validates; rule metadata with attack tags and no execution.",
   "actual_outcome": "Hand-authored per-technique oracles match for both tenants (A: 18 adequate, 14 partial, 2 insufficient, 3 not applicable, 18/37 adequate of mapped; B: 30 partial, 2 insufficient, 5 not applicable, 0/37); partial inventory gives a null denominator; revoked T1562.008 is inactive_mapping with replacement T1685.002 and is excluded from the layer; both layers pass structural validation and 17 malformed variants are rejected by property path; rule metadata is non-executable with sorted attack.* tags; deterministic digests. ENG-038 tests: 44 passed locally (with test_workspace_api.py and test_detection_applicability.py, 103 passed); full suite verified by hosted CI on the PR.",
-  "commit": "6f8daafb3df30e42ed95636385fbb9127683de9c",
+  "commit": "cc73ff39c177d3ad35f585ecdbd33c7e26617e27",
   "artifact_digests": {},
   "fixture_revision": "F01/F02/F03 tenants A and B; harness network r1, authentication r2 and cloud audit r2 approved in memory; ENG-020 library 1.0.0 approved in memory; ATT&CK 20.1; Navigator layer format 4.5; Sigma specification 2.1.0 (metadata subset)",
   "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database, synthetic only; full suite verified by hosted CI (authoritative)",

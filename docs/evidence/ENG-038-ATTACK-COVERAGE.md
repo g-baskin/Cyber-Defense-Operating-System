@@ -14,7 +14,7 @@
 - **Revoked and deprecated techniques** are listed as inactive with their replacement. Their telemetry is never moved to the replacement, and they are left out of the denominator and the layer techniques.
 - **Navigator layer** (`src/cdos/detection/layer.py`). It is written independently against the layer format 4.5 prose specification, with no Navigator code, schema or sample layer copied. Scores are telemetry suitability only (adequate 3, partial 2, insufficient 1; unknown and not applicable are unscored). The layer metadata carries the note "Not a coverage claim: configuration and testing are not assessed", the CDOS digest, the applicability digest, the ATT&CK version, the tenant and the inactive techniques. `validate_layer` checks a closed property set and types and names the offending path.
 - **Rule metadata** (`src/cdos/detection/rule_metadata.py`). It is a Sigma-compatible metadata subset per use case: title, deterministic UUIDv5 id, status `unsupported`, description and sorted `attack.tNNNN[.nnn]` and tactic tags, plus required data roles. `executable` is always false. There is no logsource, detection or condition, and nothing is compiled, deployed or run.
-- **API.** Two read-only routes: `GET /api/v1/coverage` (the view) and `GET /api/v1/coverage/layer` (the validated layer). The tenant comes only from the verified principal, and the store has no way to address another tenant. Reads are audited as resource `assessment`, operation `read`. Another tenant's view, or a reader returning the wrong tenant's view, answers the same `not_found` as an absent tenant. Roles without `assessment` read get an audited 403, and an unconfigured store gives 503. The reserved `/api/v1/coverage` extension point is removed, `docs/api/openapi-v1.json` is regenerated, and the workspace route count is 18 (main's 16 plus 2).
+- **API.** Two read-only routes: `GET /api/v1/coverage` (the view) and `GET /api/v1/coverage/layer` (the validated layer). The tenant comes only from the verified principal, and the store has no way to address another tenant. Reads are audited as resource `assessment`, operation `read`. Another tenant's view, or a reader returning the wrong tenant's view, answers the same `not_found` as an absent tenant. Roles without `assessment` read get an audited 403, and an unconfigured store gives 503. The reserved `/api/v1/coverage` extension point is removed; with ENG-023d's findings and health routes no endpoint remains reserved. `docs/api/openapi-v1.json` is regenerated, and the workspace route count is 22 (main's 20 plus 2).
 - No migration, persistence or dependency change.
 
 ## External format references
@@ -48,9 +48,9 @@ Local runs (macOS, Python 3.13.9; this deviates from the pinned 3.13.18):
 
 - `ruff check .`: pass.
 - `ruff format --check` on the changed files: pass. The three files already unformatted on `origin/main` were not touched.
-- `mypy src`: pass, 147 files (after rebasing onto main with #34, #35 and #37).
+- `mypy src`: pass, 154 files (after rebasing onto main with #36 and #39).
 - `pytest tests/test_attack_coverage.py tests/test_workspace_api.py tests/test_detection_applicability.py`: 103 passed (44 of them ENG-038).
-- After the rebase: `pytest tests/test_attack_coverage.py tests/test_workspace_api.py tests/test_web_ui.py tests/test_repository_artifacts.py`: 108 passed. The OpenAPI check passes.
+- After the rebase onto #36 and #39: `pytest tests/test_attack_coverage.py tests/test_workspace_api.py tests/test_repository_artifacts.py`: 89 passed; `pytest tests/test_findings_health_api.py`: 16 passed. The OpenAPI check passes.
 - **Full suite verified by CI:** the full suite is not run locally. Hosted CI on the PR runs it and is authoritative.
 
 ## Limitations
