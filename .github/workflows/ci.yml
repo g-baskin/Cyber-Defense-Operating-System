@@ -116,3 +116,81 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  assurance:
+    # ENG-026 release and assurance evidence. Read-only token, no secrets, no signing.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Install pinned uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          version: "0.13.15"
+          python-version: "3.13.18"
+          enable-cache: false
+
+      - name: Install pinned Node.js
+        # actions/setup-node v7.2.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22.17.0"
+
+      - name: Sync locked dependencies
+        run: uv sync --locked --all-groups
+
+      - name: SBOM is up to date with the lock files
+        run: uv run python scripts/build_sbom.py --check
+
+      - name: Generate traceability matrix (fails only on structural errors)
+        # Not a freshness check: the matrix is generated per commit and uploaded below.
+        run: uv run python scripts/build_traceability.py --out-dir build/assurance
+
+      - name: Build Python distributions
+        run: uv build --out-dir build/assurance/dist
+
+      - name: Build web workspace
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Dependency scans (pip-audit from the lock; npm audit from npm)
+        run: |
+          set +e
+          uv run pip-audit --skip-editable -f json -o build/assurance/pip-audit.json
+          echo "PIP_AUDIT_EXIT=$?" >> "$GITHUB_ENV"
+          (cd web && npm audit --omit=dev --json > ../build/assurance/npm-audit.json)
+          echo "NPM_AUDIT_EXIT=$?" >> "$GITHUB_ENV"
+
+      - name: Release evidence manifest
+        run: >-
+          uv run python scripts/release_manifest.py
+          --dist build/assurance/dist --web-dist web/dist --commit "$GITHUB_SHA"
+          --scan pip-audit=build/assurance/pip-audit.json
+          --scan npm-audit=build/assurance/npm-audit.json
+          --traceability build/assurance/traceability.json
+          --out build/assurance/release-manifest.json
+
+      - name: Upload assurance evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assurance-evidence-${{ github.sha }}
+          path: |
+            build/assurance/release-manifest.json
+            build/assurance/pip-audit.json
+            build/assurance/npm-audit.json
+            docs/assurance/sbom.cdx.json
+            build/assurance/traceability.json
+            build/assurance/TRACEABILITY.md
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Fail on scan findings
+        run: |
+          test "$PIP_AUDIT_EXIT" = "0" || { echo "pip-audit reported findings"; exit 1; }
+          test "$NPM_AUDIT_EXIT" = "0" || { echo "npm audit reported findings"; exit 1; }

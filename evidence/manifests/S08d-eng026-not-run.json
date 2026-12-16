@@ -1,0 +1,25 @@
+{
+  "test_id": "S08d",
+  "status": "not_run",
+  "requirement_ids": [
+    "REG-08"
+  ],
+  "threat_ids": [
+    "TM-15"
+  ],
+  "engineering_task_ids": [
+    "ENG-026"
+  ],
+  "expected_outcome": "Signed release/provenance verification before distribution when required by the applicable release gate.",
+  "actual_outcome": "Not run. Planned path recorded in the release manifest: GitHub artifact attestations (Sigstore-backed SLSA provenance) via actions/attest-build-provenance and `gh attestation verify`. Not enabled because it needs id-token: write and attestations: write, which require maintainer approval and a release workflow separate from pull-request CI.",
+  "commit": "8e4e35b5eea2704b9e32f69ef057a1f8844522b0",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.13.15, Node 22.17.0; synthetic and repository inputs only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Independent review pending."
+  ],
+  "exception_id": null
+}
