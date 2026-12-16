@@ -1,0 +1,122 @@
+{
+  "check": "eng025b-launch",
+  "finished_at": "2026-12-16T16:05:25.877848+00:00",
+  "passed": true,
+  "started_at": "2026-12-16T16:03:43.130773+00:00",
+  "steps": {
+    "app": {
+      "cap_drop": [
+        "ALL"
+      ],
+      "networks": [
+        "cdos-launch-53a1ee2f_cdos-internal"
+      ],
+      "published_ports": {
+        "8080/tcp": null
+      },
+      "read_only_rootfs": true,
+      "ready_after_s": 10.6,
+      "user": "10001:10001"
+    },
+    "backup_restore": {
+      "dump_sha256": "e76160806d19d75e0254becd98891d73e98a4a4ff3716f5bf67d2a08859cce08",
+      "ready_after_s": 23.0,
+      "verify": {
+        "audit_digests_verified": true,
+        "audit_event_rows": 123,
+        "evidence_record_rows": 7,
+        "evidence_seals_verified": true,
+        "migration_head": "20261216_0016",
+        "server_version_num": 160016
+      }
+    },
+    "build": {
+      "base_images": [
+        "astral/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027",
+        "node:22.17.0-bookworm-slim@sha256:b04ce4ae4e95b522112c2e5c52f781471a5cbc3b594527bcddedee9bc48c03a0",
+        "python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7"
+      ],
+      "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+      "image_id": "sha256:bdd8760bc9698a352b1e89f27c4393eb1f0bdeec51c99fceefd7f2b00a554419",
+      "image_user": "10001:10001",
+      "input_sha256": {
+        ".dockerignore": "4c3c6d60e3dd6e48806c705b9a66d13b9049b4f2d85cfe7cdaccfab7d41e08a4",
+        "Dockerfile": "803cebdc379a19c784d4e1b76db2edc46f08d71ae3cf8cac738bfd96c8e598a0",
+        "compose.yaml": "a5702eeb8e67c6c5b78d68aafbb452c26d1b1ba07efd2ca0ef27b2abd8d11d20",
+        "pyproject.toml": "1721b1bcb6acb20321420938ad496fe05a186de04c4174291bee30d848e362d1",
+        "requirements.lock": "419480f1b55851f80d3b18c5b8af2a97bc92bc6231a40982a713c4579311d27a",
+        "uv.lock": "6f692a33f9f65c76f03f494f3664f14a4b506a06b1658cbdcd32b72f5b3305d8",
+        "web/package-lock.json": "8a015f87dad2921704611d627d0580251481e2bb4e45f8bc3722c833634b5a1e",
+        "web/package.json": "aab7a6fd47fcd1e8e37a5f613cabc81a8b934f4ccc9c28918d76820da46fb7cb"
+      },
+      "worktree_dirty": true
+    },
+    "database": {
+      "healthy_after_s": 12.4,
+      "migration_head": "20261216_0016",
+      "published_binding_is_loopback": true,
+      "repository_head": "20261216_0016"
+    },
+    "demo": {
+      "counts_after": {
+        "audit_event": 123,
+        "evidence_record": 7,
+        "finding": 4,
+        "job_run": 3,
+        "tenant_resource": 0
+      },
+      "exit": 0,
+      "outputs": [
+        "exports/tenant-a-report-export.json",
+        "exports/tenant-a-report.md",
+        "exports/tenant-b-report-export.json",
+        "exports/tenant-b-report.md",
+        "run-evidence.json",
+        "summary.json"
+      ],
+      "seconds": 9.8
+    },
+    "egress_probe": {
+      "passed": true,
+      "result": {
+        "dns_example.com": "failed:gaierror",
+        "dns_pypi.org": "failed:gaierror",
+        "sql_postgres_runtime_role": "ok",
+        "tcp_1.1.1.1:443": "failed:OSError",
+        "tcp_8.8.8.8:53": "failed:OSError",
+        "tcp_postgres:5432": "connected"
+      }
+    },
+    "networks": {
+      "cdos-host": "10.254.19.0/28",
+      "cdos-internal": "10.254.19.16/28"
+    },
+    "restart": {
+      "counts_after": {
+        "audit_event": 123,
+        "evidence_record": 7,
+        "finding": 4,
+        "job_run": 3,
+        "tenant_resource": 0
+      },
+      "counts_before": {
+        "audit_event": 123,
+        "evidence_record": 7,
+        "finding": 4,
+        "job_run": 3,
+        "tenant_resource": 0
+      },
+      "data_kept": true,
+      "ready_after_s": 10.5
+    },
+    "teardown": {
+      "image_removed": true,
+      "leftover": {
+        "container": [],
+        "network": [],
+        "volume": []
+      },
+      "passed": true
+    }
+  }
+}

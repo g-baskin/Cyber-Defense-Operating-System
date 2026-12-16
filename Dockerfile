@@ -14,7 +14,7 @@ RUN npm run build
 FROM astral/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uv
 
 # --- Python environment from uv.lock (frozen, no dev group) ------------------------------
-FROM python:3.13.18-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3 AS build
+FROM python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS build
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_PYTHON_DOWNLOADS=never \
     UV_PYTHON=/usr/local/bin/python3.13 \
@@ -30,12 +30,17 @@ COPY schemas/ocsf ./schemas/ocsf
 RUN uv sync --frozen --no-dev --no-editable
 
 # --- runtime ----------------------------------------------------------------------------
-FROM python:3.13.18-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+FROM python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH=/app/.venv/bin:$PATH \
     CDOS_WEB_DIST_DIR=/app/web/dist
+
+# The app runs from /app/.venv; the base image's system pip (and its vendored packages) is unused
+# and carried scanner findings (docs/assurance/VULNERABILITY-TRIAGE.md R-2).
+RUN python -m pip uninstall --yes --no-input pip \
+    && rm -rf /usr/local/lib/python3.13/ensurepip/_bundled
 
 RUN groupadd --system --gid 10001 cdos \
     && useradd --system --uid 10001 --gid cdos --no-create-home --shell /usr/sbin/nologin cdos
