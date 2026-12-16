@@ -1,6 +1,6 @@
 """Persist ENG-030 agent-control decisions as an append-only, chain-checked log (ENG-032, V19).
 
-Revision ID: 20261216_0011
+Revision ID: 20261216_0013
 Revises: 20261216_0010
 """
 
@@ -8,7 +8,9 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "20261216_0011"
+revision = "20261216_0013"
+# NOTE: rebase at merge. 0011 (ENG-036) and 0012 (ENG-024) are in flight; set
+# down_revision to main's head at merge time. Chained to main's current head for now.
 down_revision = "20261216_0010"
 branch_labels = None
 depends_on = None
