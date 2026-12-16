@@ -64,6 +64,23 @@ describe("Sources", () => {
     await screen.findByText("Synthetic perimeter firewall");
   });
 
+  it("resets to page 1 when a filter changes and is then restored", async () => {
+    const { calls } = renderAt("#/sources", {
+      "/api/v1/sources": (url) => (url.searchParams.get("cursor") === "c2" ? [200, fx.page([fx.source({ display_name: "Page two" })])] : [200, fx.page([fx.source()], "c2")]),
+    });
+    await screen.findByText("Synthetic perimeter firewall");
+    fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
+    await screen.findByText("Page two");
+    fireEvent.change(screen.getByLabelText("Eligibility"), { target: { value: "unknown" } });
+    await screen.findByText("Synthetic perimeter firewall");
+    fireEvent.change(screen.getByLabelText("Eligibility"), { target: { value: "" } });
+    await screen.findByText("Synthetic perimeter firewall");
+    expect(screen.queryByText("Page two")).toBeNull();
+    expect(screen.getByRole("table").querySelector("caption")?.textContent).toBe("sources, page 1");
+    expect(screen.getByRole("button", { name: "Previous page" })).toHaveProperty("disabled", true);
+    expect(calls).toEqual(["/api/v1/sources", "/api/v1/sources?cursor=c2", "/api/v1/sources?eligibility=unknown", "/api/v1/sources"]);
+  });
+
   it("shows an empty list as empty, not as withheld or unknown", async () => {
     renderAt("#/sources", { "/api/v1/sources": [200, fx.page([])] });
     const status = await screen.findByText(/No sources returned/);
@@ -154,6 +171,32 @@ describe("Jobs", () => {
     expect(await screen.findByText("fixture_query")).toBeTruthy();
     expect(screen.getByText(/not verified absence/)).toBeTruthy();
     expect(screen.getByText("source_partial")).toBeTruthy();
+  });
+});
+
+describe("Lookup reload", () => {
+  it("re-submitting the current job ID retries after an error and refetches after success", async () => {
+    let failing = true;
+    const { calls } = renderAt(`#/jobs/${fx.JOB_A}`, {
+      [`/api/v1/jobs/${fx.JOB_A}`]: () => (failing ? [503, fx.error("operation_failed")] : [200, fx.job]),
+    });
+    expect((await screen.findByRole("alert")).textContent).toContain("operation_failed");
+    failing = false;
+    expect((screen.getByLabelText("Job ID") as HTMLInputElement).value).toBe(fx.JOB_A);
+    fireEvent.click(screen.getByRole("button", { name: "Look up" }));
+    expect(await screen.findByText("fixture_query")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Look up" }));
+    await waitFor(() => expect(calls).toHaveLength(3));
+    expect(new Set(calls)).toEqual(new Set([`/api/v1/jobs/${fx.JOB_A}`]));
+    expect(window.location.hash).toBe("");
+  });
+
+  it("submitting a different job ID navigates to it", () => {
+    renderAt(`#/jobs/${fx.JOB_A}`, { [`/api/v1/jobs/${fx.JOB_A}`]: [200, fx.job] });
+    fireEvent.change(screen.getByLabelText("Job ID"), { target: { value: "other-job" } });
+    fireEvent.click(screen.getByRole("button", { name: "Look up" }));
+    expect(window.location.hash).toBe("#/jobs/other-job");
   });
 });
 

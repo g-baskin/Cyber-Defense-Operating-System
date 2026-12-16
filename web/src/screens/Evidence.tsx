@@ -1,9 +1,10 @@
-import { ErrorNotice, Fields, Loading, LookupForm, Table, useClient, useResource, Value } from "../components/common";
+import { ErrorNotice, Fields, Loading, LookupForm, Table, useClient, useLookup, useResource, Value } from "../components/common";
 import { hrefFor } from "../routes";
 
 export function EvidenceScreen({ id }: { id: string | null }) {
   const client = useClient();
-  const resource = useResource(id === null ? null : `evidence:${id}`, () => client.evidence(id ?? ""));
+  const lookup = useLookup("evidence", id);
+  const resource = useResource(id === null ? null : `evidence:${id}:${lookup.attempt}`, () => client.evidence(id ?? ""));
   return (
     <>
       <LookupForm
@@ -11,7 +12,7 @@ export function EvidenceScreen({ id }: { id: string | null }) {
         label="Evidence ID"
         initial={id ?? ""}
         hint="Evidence is opened by its identifier, for example from a job."
-        onSubmit={(value) => window.location.assign(hrefFor("evidence", value))}
+        onSubmit={lookup.submit}
       />
       {resource === null ? null : resource.state === "loading" ? (
         <Loading what="evidence" />

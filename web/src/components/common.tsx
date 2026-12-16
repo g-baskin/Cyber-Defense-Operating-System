@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { ApiError, type ApiClient, type Query } from "../api/client";
 import type { Page } from "../api/types";
+import { hrefFor, type SectionId } from "../routes";
 
 export const ClientContext = createContext<ApiClient | null>(null);
 
@@ -42,7 +43,13 @@ export function useResource<T>(key: string | null, load: () => Promise<T>): Reso
 export function usePaged<T>(name: string, filters: Query, load: (query: Query) => Promise<Page<T>>) {
   const filterKey = JSON.stringify(filters);
   const [stack, setStack] = useState<{ filterKey: string; cursors: string[] }>({ filterKey, cursors: [] });
-  const cursors = stack.filterKey === filterKey ? stack.cursors : [];
+  let cursors = stack.cursors;
+  if (stack.filterKey !== filterKey) {
+    // A filter change discards the stored page position, so restoring an earlier filter
+    // starts again at page 1 rather than reviving a stale cursor.
+    cursors = [];
+    setStack({ filterKey, cursors });
+  }
   const cursor = cursors[cursors.length - 1];
   const resource = useResource(`${name}:${filterKey}:${cursor ?? ""}`, () =>
     load(cursor === undefined ? filters : { ...filters, cursor }),
@@ -53,6 +60,19 @@ export function usePaged<T>(name: string, filters: Query, load: (query: Query) =
     next: (nextCursor: string) => setStack({ filterKey, cursors: [...cursors, nextCursor] }),
     previous: () => setStack({ filterKey, cursors: cursors.slice(0, -1) }),
   };
+}
+
+/**
+ * Lookup by identifier. Submitting a different ID navigates; re-submitting the current ID bumps
+ * `attempt`, which callers include in their resource key so the same ID is fetched again.
+ */
+export function useLookup(section: SectionId, id: string | null) {
+  const [attempt, setAttempt] = useState(0);
+  const submit = (value: string) => {
+    if (value === id) setAttempt((current) => current + 1);
+    else window.location.assign(hrefFor(section, value));
+  };
+  return { attempt, submit };
 }
 
 export function Loading({ what }: { what: string }) {

@@ -1,11 +1,11 @@
 import type { TacticView } from "../api/types";
-import { ErrorNotice, Fields, List, Loading, LookupForm, PagedTable, useClient, usePaged, useResource, Value } from "../components/common";
-import { hrefFor } from "../routes";
+import { ErrorNotice, Fields, List, Loading, LookupForm, PagedTable, useClient, usePaged, useLookup, useResource, Value } from "../components/common";
 
 export function AttackScreen({ id }: { id: string | null }) {
   const client = useClient();
   const tactics = usePaged("tactics", {}, (q) => client.tactics(q));
-  const technique = useResource(id === null ? null : `technique:${id}`, () => client.technique(id ?? ""));
+  const lookup = useLookup("attack", id);
+  const technique = useResource(id === null ? null : `technique:${id}:${lookup.attempt}`, () => client.technique(id ?? ""));
   return (
     <>
       <p className="hint">Reference data from a pinned ATT&amp;CK release. ATT&amp;CK is a MITRE trademark.</p>
@@ -16,7 +16,7 @@ export function AttackScreen({ id }: { id: string | null }) {
           label="Technique ID"
           initial={id ?? ""}
           hint="For example T1059 or T1059.001."
-          onSubmit={(value) => window.location.assign(hrefFor("attack", value))}
+          onSubmit={lookup.submit}
         />
         {technique === null ? null : technique.state === "loading" ? (
           <Loading what="technique" />

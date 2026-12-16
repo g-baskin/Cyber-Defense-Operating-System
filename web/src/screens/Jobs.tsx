@@ -1,9 +1,10 @@
-import { ErrorNotice, Fields, List, Loading, LookupForm, useClient, useResource, Value } from "../components/common";
+import { ErrorNotice, Fields, List, Loading, LookupForm, useClient, useLookup, useResource, Value } from "../components/common";
 import { hrefFor } from "../routes";
 
 export function JobsScreen({ id }: { id: string | null }) {
   const client = useClient();
-  const resource = useResource(id === null ? null : `job:${id}`, () => client.job(id ?? ""));
+  const lookup = useLookup("jobs", id);
+  const resource = useResource(id === null ? null : `job:${id}:${lookup.attempt}`, () => client.job(id ?? ""));
   return (
     <>
       <LookupForm
@@ -11,7 +12,7 @@ export function JobsScreen({ id }: { id: string | null }) {
         label="Job ID"
         initial={id ?? ""}
         hint="Jobs are opened by their identifier."
-        onSubmit={(value) => window.location.assign(hrefFor("jobs", value))}
+        onSubmit={lookup.submit}
       />
       {resource === null ? null : resource.state === "loading" ? (
         <Loading what="job" />
