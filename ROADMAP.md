@@ -42,7 +42,7 @@ Status meanings: `tested-pass` = the stated scope has evidence (remaining subcas
 | ENG-015 — Findings and redacted report | G2 | Tested-pass | [Findings evidence](docs/evidence/ENG-015-FINDINGS-REPORT.md), [findings/health API](docs/evidence/ENG-023D-FINDINGS-HEALTH-API.md) |
 | ENG-016 — Network vertical-slice demo | G2 | Tested-pass | [Demo and adversarial suite](docs/evidence/ENG-016-DEMO-ADVERSARIAL.md), [DEMO](docs/DEMO.md), [collection-to-normalization hand-off](docs/evidence/ENG-016B-COLLECT-NORMALIZE.md) (ENG-016b) |
 | ENG-017 — Authentication and cloud audit families | G3 | Tested-pass | [Families evidence](docs/evidence/ENG-017-AUTH-CLOUD-FAMILIES.md); candidates only |
-| ENG-018 — Synthetic input format onboarding | G3 | Tested-pass | [Onboarding evidence](docs/evidence/ENG-018-FORMAT-ONBOARDING.md) |
+| ENG-018 — Synthetic input format onboarding | G3 | Tested-pass | [Onboarding evidence](docs/evidence/ENG-018-FORMAT-ONBOARDING.md), [V03 catalog-first](docs/evidence/V03-CATALOG-FIRST-ONBOARDING.md) |
 | ENG-019 — Documentation version lifecycle | G3 | Tested-pass | [Lifecycle evidence](docs/evidence/ENG-019-DOC-LIFECYCLE.md) |
 | ENG-020 — ATT&CK and OCSF knowledge | G3 | Tested-pass | [Use-case evidence](docs/evidence/ENG-020-DETECTION-USECASES.md), [ATT&CK import](docs/evidence/G0-06-ATTACK-KNOWLEDGE-IMPORT.md); redistribution review remains |
 | ENG-021 — Data quality and source ownership | G3 | Tested-pass | [Quality evidence](docs/evidence/ENG-021-DATA-QUALITY.md) |
