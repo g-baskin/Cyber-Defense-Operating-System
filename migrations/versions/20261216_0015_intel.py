@@ -1,17 +1,15 @@
 """Create tenant-scoped synthetic intel indicators and append-only matches (ENG-041).
 
 Revision ID: 20261216_0015
-Revises: 20261216_0013
+Revises: 20261216_0014
 """
 
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-# NOTE: rebase at merge. 0014 (graph) is in flight on another branch; re-point down_revision
-# to main's head when this lands.
 revision = "20261216_0015"
-down_revision = "20261216_0013"
+down_revision = "20261216_0014"
 branch_labels = None
 depends_on = None
 
