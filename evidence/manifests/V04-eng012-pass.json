@@ -1,0 +1,27 @@
+{
+  "test_id": "V04",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-004"
+  ],
+  "threat_ids": [
+    "TM-02"
+  ],
+  "engineering_task_ids": [
+    "ENG-012"
+  ],
+  "expected_outcome": "F06 states are explicit: complete nonempty, complete zero, partial (row/byte/deadline/page), denied, throttled/unavailable, invalid, cancelled, failed/timeout; only complete zero supports no matches; sample size distinct from total.",
+  "actual_outcome": "Adapter unit tests cover every state with stable reasons; partial deadline/page results carry an unknown count and match_count_unknown; row-capped samples report 1,000 rows of 1,500 matches with sample_not_population; job summaries preserve state and only complete zero sets supports_no_matches (unit and PostgreSQL). Full run: 438 passed, 0 skipped.",
+  "commit": "a53e897bed617786cc63782a9126be23dbdcf899",
+  "artifact_digests": {},
+  "fixture_revision": "ENG-012 packaged fixtures network-sample-tenant-a-v1/b-v1 (SHA-256 pinned in code), generated network-bulk-tenant-a-v1, F06 fault fixtures",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1:5547, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T04:01:50Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Fixture-level health only; expected-versus-observed evaluation is ENG-014.",
+    "Local run on a non-pinned interpreter; hosted CI is the authoritative run.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
