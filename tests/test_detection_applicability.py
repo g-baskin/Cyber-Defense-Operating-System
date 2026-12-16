@@ -9,7 +9,11 @@ computed by the code under test.
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -25,6 +29,7 @@ from cdos.catalog import (
     promote,
     seal,
 )
+from cdos.catalog.models import Review, ReviewStatus
 from cdos.detection import load_candidate_library
 from cdos.detection.applicability import (
     EVALUATOR_VERSION,
@@ -153,6 +158,7 @@ def source_input(
     return SourceInput(
         source=record,
         environments=frozenset({env}),
+        mapping_id=PAIRS[family][1],
         mapping_revision=mapping_revision,
         quality=quality(tenant, family) if with_quality else None,
         quality_ref=f"evidence:quality:{sid}",
@@ -180,7 +186,7 @@ def run(
     return assess_applicability(
         scope=kwargs.pop("scope", None) or scope(tenant),
         library=library,
-        catalog=CATALOG,
+        catalog=kwargs.pop("catalog", None) or CATALOG,
         sources=sources,
         attack=ATTACK,
         **kwargs,
@@ -423,3 +429,135 @@ def test_versions_digests_and_deterministic_replay() -> None:
         sources=[source_input(TENANT_A, f, with_quality=f != "network_traffic") for f in PAIRS],
     )
     assert changed.assessment_digest != first.assessment_digest
+
+
+# -- Codex review fixes (PR #32) -----------------------------------------------------------------
+
+_REPLAY = """
+import sys
+from uuid import UUID
+from cdos.detection import load_candidate_library
+from cdos.detection.applicability import TenantScope, assess_applicability
+from cdos.detection.usecases import Environment
+from cdos.catalog import load_approved_catalog
+from cdos.knowledge.attack import load_attack_knowledge
+scope = TenantScope(
+    tenant_id=UUID("00000000-0000-4000-8000-00000000000a"),
+    environments=frozenset(Environment),
+    inventory_complete=True,
+    scope_ref="scope:replay:v1",
+)
+result = assess_applicability(
+    scope=scope, library=load_candidate_library(), catalog=load_approved_catalog()[1],
+    sources=[], attack=load_attack_knowledge(), allow_candidates=True,
+)
+print(result.inputs.scope, result.assessment_digest)
+"""
+
+
+def test_digest_is_independent_of_hash_seed() -> None:
+    root = Path(__file__).resolve().parents[1]
+    outputs = []
+    for seed in ("1", "2", "12345"):
+        env = {**os.environ, "PYTHONHASHSEED": seed}
+        done = subprocess.run(  # noqa: S603
+            [sys.executable, "-c", _REPLAY],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        outputs.append(done.stdout.strip())
+    assert len(set(outputs)) == 1 and outputs[0]
+    dumped = scope(TENANT_A).model_dump(mode="json")["environments"]
+    assert dumped == sorted(dumped)
+
+
+def _alt_chain(drop: str) -> list[MappingVersion]:
+    """A second mapping chain for the approved auth profile, same revision number as the pin."""
+    profile, revision = PINS["authentication"]
+    base = CATALOG.get("mapping", PAIRS["authentication"][1], revision)
+    assert isinstance(base, MappingVersion)
+    chain: list[MappingVersion] = []
+    for number in range(1, revision):
+        chain.append(
+            seal(
+                base.model_copy(
+                    update={
+                        "mapping_id": "synthetic-idp.authentication.alternate",
+                        "revision": number,
+                        "supersedes": number - 1 if number > 1 else None,
+                        "profile_revision": profile.revision,
+                        "field_mappings": tuple(
+                            m for m in base.field_mappings if m.native_path != drop
+                        ),
+                        "review": Review(
+                            status=ReviewStatus.CANDIDATE, author="cdos:eng-022-builder"
+                        ),
+                    }
+                )
+            )
+        )
+    chain.append(promote(chain[-1], REVIEWER, DAY))
+    assert chain[-1].revision == revision
+    return chain
+
+
+@pytest.mark.parametrize("alternate_first", [False, True], ids=["main-first", "alternate-first"])
+def test_mapping_is_resolved_by_exact_id_and_revision(alternate_first: bool) -> None:
+    alt = _alt_chain("client.ip")
+    records = [*alt, *CATALOG.records()] if alternate_first else [*CATALOG.records(), *alt]
+    catalog = Catalog(records)
+    main = source_input(TENANT_A, "authentication")
+    baseline = run(TENANT_A, sources=[main])
+    assert run(TENANT_A, sources=[main], catalog=catalog) == baseline
+
+    def origins(result: ApplicabilityAssessment) -> Any:
+        return next(u for u in result.use_cases if u.use_case_id == "uc-auth-concurrent-origins")
+
+    chosen = main.model_copy(update={"mapping_id": "synthetic-idp.authentication.alternate"})
+    role = next(
+        r
+        for r in origins(run(TENANT_A, sources=[chosen], catalog=catalog)).roles
+        if r.role == "source_address"
+    )
+    assert role.state.value == "not_projected"
+    undeclared = main.model_copy(update={"mapping_id": None})
+    result = origins(run(TENANT_A, sources=[undeclared], catalog=catalog))
+    assert result.data_state.value == UNK
+    assert {s.reason for r in result.roles for s in r.sources} == {"mapping_not_declared"}
+    wrong = main.model_copy(update={"mapping_id": "no.such.mapping"})
+    reasons = {
+        s.reason
+        for r in origins(run(TENANT_A, sources=[wrong], catalog=catalog)).roles
+        for s in r.sources
+    }
+    assert reasons == {"mapping_not_in_catalog"}
+
+
+def _with_counts(item: SourceInput, path: str, counts: dict[str, int]) -> SourceInput:
+    assert item.quality is not None
+    fields = tuple(
+        f.model_copy(update={"counts": counts}) if f.path == path else f
+        for f in item.quality.fields
+    )
+    return item.model_copy(update={"quality": item.quality.model_copy(update={"fields": fields})})
+
+
+def test_only_unknown_observations_stay_unknown_not_insufficient() -> None:
+    base = source_input(TENANT_A, "authentication")
+    only_unknown = _with_counts(base, "session_id", {"unknown": 6})
+    result = run(TENANT_A, sources=[only_unknown])
+    origins = next(u for u in result.use_cases if u.use_case_id == "uc-auth-concurrent-origins")
+    assert (origins.data_state.value, origins.data_reason) == (UNK, "applicability_undetermined")
+    role = next(r for r in origins.roles if r.role == "session_identifier")
+    assert (role.state.value, role.sources[0].reason) == ("unknown", "applicability_undetermined")
+    # Definite missing observations alongside unknown ones are evidence: insufficient.
+    mixed = _with_counts(base, "session_id", {"missing_conditional_applicable": 3, "unknown": 3})
+    origins = next(
+        u
+        for u in run(TENANT_A, sources=[mixed]).use_cases
+        if u.use_case_id == "uc-auth-concurrent-origins"
+    )
+    assert origins.data_state.value == INS

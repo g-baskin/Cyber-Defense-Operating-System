@@ -18,11 +18,12 @@ import hashlib
 import json
 from collections import Counter
 from collections.abc import Sequence
-from enum import StrEnum
+from datetime import date, datetime
+from enum import Enum, StrEnum
 from typing import Final
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 from cdos.catalog.models import MappingVersion, ProfileVersion, ReviewStatus, SemanticRole
 from cdos.catalog.store import Catalog
@@ -125,13 +126,24 @@ class TenantScope(_Frozen):
     inventory_complete: bool
     scope_ref: str = Field(min_length=1, max_length=200)
 
+    @field_serializer("environments")
+    def _sorted(self, value: frozenset[Environment]) -> list[str]:
+        return sorted(e.value for e in value)
+
 
 class SourceInput(_Frozen):
     """One inventoried source, its reviewed environments and its ENG-021 quality evidence."""
 
     source: SourceRecord
     environments: frozenset[Environment]
+    mapping_id: str | None = Field(default=None, min_length=1, max_length=100)
     mapping_revision: int | None = Field(default=None, ge=1)
+    """The exact mapping ID and revision used for the quality evidence; both are required."""
+
+    @field_serializer("environments")
+    def _sorted(self, value: frozenset[Environment]) -> list[str]:
+        return sorted(e.value for e in value)
+
     quality: DataQuality | None = None
     quality_ref: str | None = Field(default=None, max_length=200)
 
@@ -208,8 +220,30 @@ class ApplicabilityAssessment(_Frozen):
     assessment_digest: str = ""
 
 
+def _canonical(value: object) -> object:
+    """JSON-ready value with every set/frozenset sorted, so digests never depend on hash order."""
+    if isinstance(value, BaseModel):
+        return _canonical(value.model_dump(mode="python"))
+    if isinstance(value, dict):
+        return {str(_canonical(k)): _canonical(v) for k, v in value.items()}
+    if isinstance(value, set | frozenset):
+        items = [_canonical(v) for v in value]
+        return sorted(items, key=lambda v: json.dumps(v, sort_keys=True, ensure_ascii=False))
+    if isinstance(value, list | tuple):
+        return [_canonical(v) for v in value]
+    if isinstance(value, Enum):
+        return _canonical(value.value)
+    if isinstance(value, UUID):
+        return str(value)
+    if isinstance(value, datetime | date):
+        return value.isoformat()
+    return value
+
+
 def _digest(payload: object) -> str:
-    data = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    data = json.dumps(
+        _canonical(payload), sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    )
     return hashlib.sha256(data.encode()).hexdigest()
 
 
@@ -250,20 +284,21 @@ def _bind(item: SourceInput, catalog: Catalog, allow_candidates: bool) -> _Bound
         return _Bound(
             item=item, family=family, profile=None, mapping=None, reason="profile_not_approved"
         )
-    if item.mapping_revision is None:
+    if item.mapping_id is None or item.mapping_revision is None:
+        # Never pick a mapping implicitly: several chains can share a revision number.
         return _Bound(
             item=item, family=family, profile=profile, mapping=None, reason="mapping_not_declared"
         )
-    mapping = None
-    for record in catalog.records():
-        if (
-            isinstance(record, MappingVersion)
-            and record.profile_id == profile.profile_id
-            and record.profile_revision == profile.revision
-            and record.revision == item.mapping_revision
-        ):
-            mapping = record
-    if mapping is None:
+    try:
+        mapping = catalog.get("mapping", item.mapping_id, item.mapping_revision)
+    except Exception:  # noqa: BLE001 - an unresolvable pin is unknown, never a pass
+        return _Bound(
+            item=item, family=family, profile=profile, mapping=None, reason="mapping_not_in_catalog"
+        )
+    if not isinstance(mapping, MappingVersion) or (
+        mapping.profile_id,
+        mapping.profile_revision,
+    ) != (profile.profile_id, profile.revision):
         return _Bound(
             item=item, family=family, profile=profile, mapping=None, reason="mapping_not_pinned"
         )
@@ -348,8 +383,13 @@ def _support(
     not_applicable = counts.get(FieldClass.MISSING_CONDITIONAL_NOT_APPLICABLE.value, 0)
     denominator = sum(counts.values()) - not_applicable
     present = counts.get(FieldClass.PRESENT_VALID.value, 0)
+    undetermined = counts.get(FieldClass.UNKNOWN.value, 0)
     if denominator <= 0:
         state, reason = RoleState.UNKNOWN, "no_applicable_records_assessed"
+    elif undetermined == denominator:
+        # Every observation is a missing value whose applicability could not be decided:
+        # that is not evidence the data is absent.
+        state, reason = RoleState.UNKNOWN, "applicability_undetermined"
     elif present == denominator:
         state, reason = RoleState.PRESENT_VALID, None
     elif present == 0:
@@ -410,6 +450,7 @@ def _assess_use_case(
             roles=(),
         )
     required: list[RoleState] = []
+    unknown_reasons: set[str | None] = set()
     for family in use_case.data:
         # A source whose profile is missing from the catalog may belong to any family: unknown.
         candidates = [
@@ -443,12 +484,19 @@ def _assess_use_case(
             )
             if requirement.necessity is Necessity.REQUIRED:
                 required.append(state)
+                if state is RoleState.UNKNOWN:
+                    unknown_reasons.update(x.reason for x in supports if x.state is state)
     if any(s in _INSUFFICIENT for s in required):
         data_state, reason = DataState.DATA_INSUFFICIENT, "required_role_not_provided"
     elif RoleState.NO_IN_SCOPE_SOURCE in required:
         data_state, reason = DataState.DATA_UNKNOWN, "no_in_scope_source_for_required_family"
     elif RoleState.UNKNOWN in required:
-        data_state, reason = DataState.DATA_UNKNOWN, "required_role_quality_unknown"
+        reason = (
+            "applicability_undetermined"
+            if unknown_reasons == {"applicability_undetermined"}
+            else "required_role_quality_unknown"
+        )
+        data_state = DataState.DATA_UNKNOWN
     elif RoleState.PARTIAL in required:
         data_state, reason = DataState.DATA_PARTIAL, "required_role_partially_present_in_sample"
     else:
@@ -510,9 +558,7 @@ def assess_applicability(
             continue
         assessed.append(_assess_use_case(use_case, scope, bound, attack))
     quality_digests = {
-        str(item.source.source_id): (
-            _digest(item.quality.model_dump(mode="json")) if item.quality is not None else None
-        )
+        str(item.source.source_id): (_digest(item.quality) if item.quality is not None else None)
         for item in sorted(in_scope, key=lambda i: str(i.source.source_id))
     }
     assessment = ApplicabilityAssessment(
@@ -524,7 +570,7 @@ def assess_applicability(
         candidates_included=allow_candidates,
         inputs=InputDigests(
             library=library_digest(library),
-            scope=_digest(scope.model_dump(mode="json")),
+            scope=_digest(scope),
             catalog=dict(sorted(catalog_digests.items())),
             quality=quality_digests,
         ),
