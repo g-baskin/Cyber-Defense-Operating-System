@@ -55,6 +55,8 @@ class EvidenceKind(StrEnum):
     ASSESSMENT_OUTPUT = "assessment_output"
     REPORT = "report"
     AI_INVENTORY_SNAPSHOT = "ai_inventory_snapshot"
+    # ENG-016b: rows returned by a succeeded fixture query job; sealed only by the job service.
+    COLLECTION_BATCH = "collection_batch"
 
 
 class Classification(StrEnum):
@@ -119,6 +121,7 @@ class EvidenceReason(StrEnum):
     JOB_NOT_FOUND = "job_not_found"
     SUPERSESSION_INVALID = "supersession_invalid"
     EXPORT_LIMIT_EXCEEDED = "export_limit_exceeded"
+    COLLECTION_BATCH_JOB_ONLY = "collection_batch_job_only"
 
 
 EVIDENCE_AUDIT_REASONS = frozenset(reason.value for reason in EvidenceReason)
@@ -287,6 +290,50 @@ class SealedEvidence(BaseModel):
 
 def compute_record_digest(label: dict[str, Any]) -> str:
     return sha256_hex(label)
+
+
+def seal_unredacted(
+    draft: EvidenceDraft,
+    *,
+    tenant_id: UUID,
+    evidence_id: UUID,
+    sealed_by: UUID,
+    sealed_at: datetime,
+) -> SealedEvidence:
+    """Version-1, unredacted sealed record with both digests (used for job-sealed batches)."""
+
+    if draft.supersedes_id is not None:
+        raise ValueError("a version-1 record cannot supersede")
+    content = validate_content(draft.content)
+    values: dict[str, Any] = {
+        "tenant_id": tenant_id,
+        "evidence_id": evidence_id,
+        "version": 1,
+        "supersedes_id": None,
+        "kind": draft.kind,
+        "classification": draft.classification,
+        "job_id": draft.job_id,
+        "profile_version": draft.profile_version,
+        "mapping_version": draft.mapping_version,
+        "schema_version": draft.schema_version,
+        "source_ref": draft.source_ref,
+        "window_start": draft.window_start,
+        "window_end": draft.window_end,
+        "redaction_state": RedactionState.NOT_REDACTED,
+        "redaction_ruleset": None,
+        "redactions": (),
+        "legal_hold": draft.legal_hold,
+        "retention_class": draft.retention_class,
+        "content": content,
+        "content_digest": sha256_hex(content),
+        "sealed_by": sealed_by,
+        "sealed_at": sealed_at,
+        "record_digest": "0" * 64,
+    }
+    unsigned = SealedEvidence.model_validate(values)
+    return SealedEvidence.model_validate(
+        values | {"record_digest": compute_record_digest(unsigned.label())}
+    )
 
 
 def verify_integrity(record: SealedEvidence) -> bool:

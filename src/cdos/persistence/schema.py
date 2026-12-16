@@ -113,6 +113,9 @@ job_run = Table(
     Column("updated_at", DateTime(timezone=True), nullable=False),
     # ENG-012 bounded fixture query summary (migration 20261216_0006); never raw rows.
     Column("result_summary", JSONB(none_as_null=True), nullable=True),
+    # ENG-016b sealed collection batch reference (migration 20261216_0014).
+    Column("batch_evidence_id", UUID(as_uuid=True), nullable=True),
+    Column("batch_digest", String(64), nullable=True),
     UniqueConstraint("tenant_id", "idempotency_key", name="uq_job_run_idempotency"),
     implicit_returning=False,
 )
