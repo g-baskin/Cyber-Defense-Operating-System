@@ -1,7 +1,7 @@
 """Store bounded ENG-012 fixture query summaries on job records; add query outcome codes.
 
 Revision ID: 20261216_0006
-Revises: 20261216_0004
+Revises: 20261216_0005
 """
 
 import sqlalchemy as sa
@@ -9,8 +9,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = "20261216_0006"
-# NOTE: rebase at merge. ENG-008 may add 20261216_0005 in parallel; chain to it if it lands first.
-down_revision = "20261216_0004"
+down_revision = "20261216_0005"
 branch_labels = None
 depends_on = None
 
