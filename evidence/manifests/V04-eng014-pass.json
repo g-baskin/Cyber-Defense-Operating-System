@@ -1,0 +1,25 @@
+{
+  "test_id": "V04",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-004"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-014"
+  ],
+  "expected_outcome": "F06 states: observed count or unknown, first/last seen and completeness; complete zero distinct from partial/denied/unavailable/invalid/cancelled/failed.",
+  "actual_outcome": "Denied/unavailable/invalid/cancelled/failed and not-queried give unknown axes and no metrics; complete zero gives a narrow observed:no; partial keeps the count unknown. Full run: 908 passed, 0 skipped (PostgreSQL integration enabled).",
+  "commit": "6ab593e22eb5a6ba0a14b5d688e291ecd69493b1",
+  "artifact_digests": {},
+  "fixture_revision": "F05 time-quality-v1; F06 query states (constructed results); harness catalog r1 candidates promoted in memory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Sample-only completeness; no population inference.",
+    "Configured/tested axes use caller-supplied facts.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
