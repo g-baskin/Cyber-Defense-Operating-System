@@ -57,6 +57,8 @@ from cdos.policy.engine import Operation, PolicyRequest, PrincipalValidator
 
 _T = TypeVar("_T")
 SOURCE_RESOURCE_TYPE = "source"
+# Separate resource type so the policy engine can restrict history to the tenant admin role.
+OWNER_HISTORY_RESOURCE_TYPE = "source_owner_history"
 MAX_QUERY_INVENTORY = 1000
 _EVIDENCE_REF: TypeAdapter[str] = TypeAdapter(EvidenceRef)
 _UNRESOLVED = frozenset({Resolution.AMBIGUOUS, Resolution.DUPLICATE_CANDIDATE, Resolution.UNKNOWN})
@@ -89,7 +91,11 @@ class SourceInventoryService:
     # -- policy and audit plumbing -------------------------------------------------------
 
     def _request(
-        self, principal: PrincipalContext, operation: Operation, resource_id: UUID
+        self,
+        principal: PrincipalContext,
+        operation: Operation,
+        resource_id: UUID,
+        resource_type: str = SOURCE_RESOURCE_TYPE,
     ) -> PolicyRequest:
         return PolicyRequest(
             principal=principal,
@@ -97,7 +103,7 @@ class SourceInventoryService:
             resource=TenantResource(
                 tenant_id=principal.tenant_id,
                 resource_id=str(resource_id),
-                resource_type=SOURCE_RESOURCE_TYPE,
+                resource_type=resource_type,
             ),
         )
 
@@ -129,6 +135,7 @@ class SourceInventoryService:
         operation: Operation,
         resource_id: UUID,
         work: Callable[[SourceInventoryRepository], _T],
+        resource_type: str = SOURCE_RESOURCE_TYPE,
     ) -> _T:
         tenant = UUID(principal.tenant_id)
 
@@ -137,7 +144,7 @@ class SourceInventoryService:
                 return work(SourceInventoryRepository(connection, tenant))
 
         return self._audit.execute_read(
-            self._request(principal, operation, resource_id),
+            self._request(principal, operation, resource_id, resource_type),
             validator=self._validator,
             operation=run,
             passthrough=(InventoryError,),
@@ -360,7 +367,7 @@ class SourceInventoryService:
                 raise InventoryError(InventoryErrorCode.SOURCE_NOT_FOUND)
             return tuple(repo.history(source_id))
 
-        return self._read(principal, Operation.READ, source_id, work)
+        return self._read(principal, Operation.READ, source_id, work, OWNER_HISTORY_RESOURCE_TYPE)
 
     def query_inventory(self, principal: PrincipalContext) -> SourceInventory:
         """ENG-006 lookup of resolved, eligible sources whose profile is still approved."""

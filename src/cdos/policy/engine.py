@@ -96,7 +96,17 @@ ROLE_GRANTS: dict[Role, frozenset[Operation]] = {
 
 ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
     Role.FIXTURE_TENANT_ADMIN: frozenset(
-        {"principal", "tenant_resource", "source", "assessment", "evidence", "report", "job"}
+        {
+            "principal",
+            "tenant_resource",
+            "source",
+            # ENG-011: owner-assignment history is tenant-admin only in P1.
+            "source_owner_history",
+            "assessment",
+            "evidence",
+            "report",
+            "job",
+        }
     ),
     Role.ANALYST: frozenset({"principal", "source", "assessment", "evidence", "job"}),
     Role.EVIDENCE_REVIEWER: frozenset({"principal", "evidence", "report"}),
