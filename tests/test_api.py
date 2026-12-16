@@ -79,7 +79,7 @@ async def test_capabilities_disclose_disabled_boundaries() -> None:
         response = await client.get("/api/v1/system/capabilities")
     assert response.status_code == 200
     assert response.json() == {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "mode": "evaluation",
         "external_model_enabled": False,
         "source_write_enabled": False,

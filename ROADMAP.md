@@ -1,13 +1,13 @@
 # CDOS Development Roadmap
 
-**Updated 2026-12-16 UTC | P0.9 / G1 secure foundation | Next: ENG-006 | No production-ready release.**
+**Updated 2026-12-16 UTC | v0.2.0 | P0.9 / G1 secure foundation with G2 work authorized | Next: ENG-007, ENG-011, then ENG-008/012 | No production-ready release.**
 
 ## Start here — coding agent handoff
 
 1. Read [AGENTS.md](AGENTS.md) and the [CLI handoff guide](docs/CLI-HANDOFF.md).
 2. Reconcile the latest commit, CI evidence and worktree with the engineering checkpoint below.
 3. Read the [engineering backlog](docs/ENGINEERING-BACKLOG.md) for dependencies and acceptance IDs. Follow the [G0 decision](docs/G0-READINESS.md) and the [validation plan](docs/VALIDATION-PLAN.md) before starting a new work package.
-4. The next bounded task is ENG-006 (typed connector/query contracts); confirm scope and readiness before implementing. Do not begin G2 or any live integration.
+4. The maintainer authorized G1–G3 synthetic work on 2026-12-15 ([G0 record §7](docs/G0-READINESS.md)). Next dependency-ordered work: ENG-007 durable jobs, ENG-011 source inventory, then ENG-008 evidence and ENG-012 fixture adapter. No live integration (G4) or regulated production (G5).
 
 This roadmap is the authoritative mutable package-status register. Update it at each engineering checkpoint; the backlog defines scope, dependencies and acceptance criteria. Gate decisions and executed evidence remain in their linked records and cannot be overridden by this status table.
 
@@ -17,8 +17,8 @@ This roadmap is the authoritative mutable package-status register. Update it at 
 - **Latest baseline CI:** [run 11](https://github.com/g-baskin/Cyber-Defense-Operating-System/actions/runs/49688984330), 62 tests passed (46 software / 16 PostgreSQL integration); lint, strict type checking, build, SBOM and dependency audit also passed. The result is historical and scoped to that commit, not evidence for future code.
 - **G0:** Conditional go through ENG-005 and the model-disabled subset of ENG-029.
 - **G1:** Incomplete; independent acceptance, complete jobs/evidence/catalog/harness and security verification are outstanding.
-- **G2:** Not authorized. G3–G5 remain future gates.
-- **Progress:** 32 packages; 4 tested-pass (bounded), 1 review, 1 in progress, 2 ready, 10 blocked, 14 planned. Tested-pass is not accepted or production readiness.
+- **G2/G3:** Work authorized by the maintainer on 2026-12-15 (synthetic only); neither gate is passed. G4/G5 require separate approval.
+- **Progress:** 32 packages; 7 tested-pass (bounded), 1 review, 2 in progress, 1 ready, 7 blocked, 14 planned. Tested-pass is not accepted or production readiness.
 
 Status meanings: `tested-pass` = the stated scope has evidence (remaining subcases stay open); `review` = a maintainer/reviewer decision is pending; `in progress` = partial implementation or active work; `ready` = next eligible for scoped intake and preflight, not blanket coding authorization; `blocked` = unresolved prerequisite/gate in the current tranche; `planned` = later work not yet scheduled for intake. `tested-fail` and `accepted` may be used only with recorded evidence/review.
 
@@ -29,12 +29,12 @@ Status meanings: `tested-pass` = the stated scope has evidence (remaining subcas
 | ENG-003 — PostgreSQL isolation and persistence | G1 | Tested-pass | [Isolation evidence](docs/evidence/ENG-003-DATABASE-ISOLATION.md); local Compose and independent review remain |
 | ENG-004 — Development identity and authorization | G1 | Tested-pass | [Identity evidence](docs/evidence/ENG-004-IDENTITY-AUTHORIZATION.md); expanded object/resource checks and worker revocation remain |
 | ENG-005 — Protected audit | G1 | Tested-pass | [Audit evidence](docs/evidence/ENG-005-PROTECTED-AUDIT.md); bounded protected reads only; durable job/export and source-time audit integration remain |
-| ENG-006 — Connector/query contracts | G1 | Ready (next) | Scope and authorization preflight; typed capability, bounded filter, explicit result state; [handoff criteria](docs/CLI-HANDOFF.md#3-next-work-package-eng-006) |
-| ENG-007 — Durable jobs and transactional audit | G1 | Blocked | ENG-006 and reviewed job/audit integration |
+| ENG-006 — Connector/query contracts | G1 | Tested-pass | [Connector evidence](docs/evidence/ENG-006-CONNECTOR-CONTRACTS.md); adapter execution limits, execution-time recheck and connector audit remain (ENG-007/012) |
+| ENG-007 — Durable jobs and transactional audit | G1 | In progress | Lease/fencing/idempotency jobs with same-transaction audit under implementation |
 | ENG-008 — Evidence and records contracts | G1 | Blocked | ENG-007, scoped evidence and export guards |
-| ENG-009 — Synthetic two-tenant harness | G1 | Ready | Confirm readiness against ENG-002–004; prepare deterministic, original fixture records |
-| ENG-010 — Offline approved catalog | G1 | Blocked | ENG-001 review, source rights and approved immutable profile/mapping metadata |
-| ENG-011 — Source inventory | G2 | Blocked | G2 approval; ENG-006/010 |
+| ENG-009 — Synthetic two-tenant harness | G1 | Tested-pass | [Harness evidence](docs/evidence/ENG-009-SYNTHETIC-HARNESS.md); F01 only; Compose demo and further families remain |
+| ENG-010 — Offline approved catalog | G1 | Tested-pass | [Catalog evidence](docs/evidence/ENG-010-OFFLINE-CATALOG.md); synthetic candidate profile only; tenant-scoped use and OCSF mapping content remain |
+| ENG-011 — Source inventory | G2 | Ready (in progress) | Dependencies ENG-006/010 met; persisted catalog-first inventory under implementation |
 | ENG-012 — Local fixture adapter | G2 | Blocked | G2 approval; ENG-006/007/009/011 |
 | ENG-013 — OCSF network mapping | G2 | Blocked | G2 approval; ENG-001/010/012 and targeted schema validation |
 | ENG-014 — Telemetry health evaluation | G2 | Blocked | G2 approval; ENG-007/011–013 |
@@ -43,7 +43,7 @@ Status meanings: `tested-pass` = the stated scope has evidence (remaining subcas
 | ENG-017 — Authentication and cloud audit families | G3 | Planned | After G2 and ENG-010/013/016 |
 | ENG-018 — Synthetic input format onboarding | G3 | Planned | ENG-017 and prior fixture/catalog/adapter dependencies |
 | ENG-019 — Documentation version lifecycle | G3 | Planned | ENG-010/013/017 |
-| ENG-020 — ATT&CK and OCSF knowledge | G3 | Planned | Approved artifact rights; ENG-001/010/017/019 |
+| ENG-020 — ATT&CK and OCSF knowledge | G3 | In progress | ATT&CK Enterprise 20.1 minimized subset imported ([evidence](docs/evidence/G0-06-ATTACK-KNOWLEDGE-IMPORT.md)); redistribution review, OCSF metadata and use-case requirements remain |
 | ENG-021 — Data quality and source ownership | G3 | Planned | ENG-014/017/018 |
 | ENG-022 — Detection applicability | G3 | Planned | ENG-020/021 |
 | ENG-023 — Telemetry workspace | G3 | Planned | Reviewed frontend stack and stable authorized API; ENG-004/015/018/021/022 |
