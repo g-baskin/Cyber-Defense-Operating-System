@@ -52,6 +52,8 @@ _RESOURCE_TYPES = frozenset(
         "finding",
         "compliance_assessment",
         "case",
+        "ai_control_decision",
+        "ai_assurance",
     }
 )
 _POLICY_REASONS = frozenset(
@@ -74,6 +76,8 @@ _POLICY_REASONS = frozenset(
         "identity_revoked",
         "identity_unavailable",
         "operation_not_supported",
+        # ENG-032: an agent-control evidence chain that fails verification or tenant scope.
+        "control_chain_invalid",
     }
     | JOB_AUDIT_REASONS
     | EVIDENCE_AUDIT_REASONS
@@ -136,6 +140,8 @@ class AuditRecord(BaseModel):
         "legal_hold",
         "disposition_run",
         "evidence_export",
+        "ai_control_decision",
+        "ai_assurance",
         "unrecognized",
         "redacted",
     ]

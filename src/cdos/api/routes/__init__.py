@@ -6,6 +6,7 @@ from fastapi import APIRouter
 
 from cdos.api.routes import (
     agents,
+    ai,
     attack,
     catalog,
     compliance,
@@ -33,12 +34,14 @@ _BUILDERS = (
     agents,
     health,
     findings,
+    ai,
 )
 
 
 def packaged_knowledge(**services: object) -> WorkspaceServices:
     """Load the packaged, integrity-checked reference knowledge plus any supplied services."""
     from cdos.agents.synthetic import synthetic_registry
+    from cdos.ai_assurance.frameworks import load_framework_register
     from cdos.catalog import load_approved_catalog
     from cdos.detection.usecases import load_candidate_library
     from cdos.knowledge.attack import load_attack_knowledge
@@ -50,6 +53,7 @@ def packaged_knowledge(**services: object) -> WorkspaceServices:
         "use_cases": load_candidate_library(),
         "control_catalogs": {f: load_control_catalog(f) for f in ControlFramework},
         "agents": synthetic_registry(),
+        "ai_frameworks": load_framework_register(),
     }
     values.update(services)
     return WorkspaceServices(**values)  # type: ignore[arg-type]
