@@ -1,0 +1,29 @@
+{
+  "test_id": "V13",
+  "status": "pass",
+  "requirement_ids": [
+    "DET-001"
+  ],
+  "expected_outcome": "Independently authored scoped use cases map to required event families and semantic attributes with required/helpful necessity, OCSF class/attribute, time quality and applicability; no claim of verified technique protection.",
+  "actual_outcome": "35 CDOS-authored candidate use cases over network traffic, authentication and cloud audit validate; every required semantic role exists in a packaged catalog profile of its family; invalid OCSF attributes, wrong classes, unimplemented families and out-of-scope platforms rejected; records carry no rule logic and no detection status.",
+  "limitations": [
+    "Requirement portion only: sufficient/deficient/unknown/not-applicable assessment against observed sources is ENG-022 and was not run.",
+    "AI operation use cases are recorded as 4 gaps pending ENG-031.",
+    "Independent review outstanding."
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-020"
+  ],
+  "commit": null,
+  "artifact_digests": {
+    "src/cdos/detection/data/cdos-detection-usecases-1.0.0.json": "0a7032ef2c6344fc273f634c19ec792584c3d576946e7388e06fdff87e24e18f",
+    "library_digest (cdos-detection-usecases 1.0.0)": "7b23fcb684b6d477af3a69600bfa3f288bb40bed4540767e826106831339411a",
+    "src/cdos/knowledge/attack/data/enterprise-20.1.json": "1a211bce953fd5b5fdaa224901237dd599cd3d1d333a93a304e7069a084e332d"
+  },
+  "fixture_revision": "cdos-detection-usecases 1.0.0 (35 candidate use cases, revision 1)",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), synthetic only",
+  "executed_at": "2026-12-16T05:00:00Z",
+  "reviewer_role": "automated-local",
+  "exception_id": null
+}

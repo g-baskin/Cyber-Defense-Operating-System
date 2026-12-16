@@ -1,0 +1,29 @@
+{
+  "test_id": "S11a",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-11",
+    "DET-001"
+  ],
+  "expected_outcome": "No automatic pass from mapping or ATT&CK: a use case or its approval never implies a configured, effective or tested detection; approval needs a different reviewer.",
+  "actual_outcome": "All packaged use cases are candidates with no reviewer; self-approval and self-retirement rejected; approval and retirement create new sealed revisions; invalid transitions (retire candidate, approve rejected/retired) denied; tampered records fail the content digest; the model has no detection-status field.",
+  "limitations": [
+    "S11b freshness/exception handling not in scope.",
+    "Independent review outstanding."
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-020"
+  ],
+  "commit": null,
+  "artifact_digests": {
+    "src/cdos/detection/data/cdos-detection-usecases-1.0.0.json": "0a7032ef2c6344fc273f634c19ec792584c3d576946e7388e06fdff87e24e18f",
+    "library_digest (cdos-detection-usecases 1.0.0)": "7b23fcb684b6d477af3a69600bfa3f288bb40bed4540767e826106831339411a",
+    "src/cdos/knowledge/attack/data/enterprise-20.1.json": "1a211bce953fd5b5fdaa224901237dd599cd3d1d333a93a304e7069a084e332d"
+  },
+  "fixture_revision": "cdos-detection-usecases 1.0.0 (35 candidate use cases, revision 1)",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), synthetic only",
+  "executed_at": "2026-12-16T05:00:00Z",
+  "reviewer_role": "automated-local",
+  "exception_id": null
+}
