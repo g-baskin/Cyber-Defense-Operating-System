@@ -65,7 +65,7 @@ data only, original code, read-only API. Nothing here claims detection, compromi
 - **API:** read-only `GET /api/v1/intel/indicators` (with a `type` filter),
   `/api/v1/intel/matches` and `/api/v1/intel/matches/{match_id}`. The tenant comes only from
   the principal, and another tenant's match returns the same 404 as a missing one. OpenAPI is
-  regenerated: after the rebase there are 29 `/api/v1` paths (main's 26 plus 3).
+  regenerated: after rebasing on #42 there are 43 `/api/v1` paths (main's 40 plus 3).
 
 ## Tests and results
 
@@ -98,7 +98,7 @@ data only, original code, read-only API. Nothing here claims detection, compromi
   This test exposed a gap: a NULL length let `{}` pass the source check. It was fixed with
   `coalesce`.
 - Local run after the rebase:
-  - `ruff check .` passes, `mypy src` passes (168 files) and `export_openapi.py --check`
+  - `ruff check .` passes, `mypy src` passes (179 files) and `export_openapi.py --check`
     passes.
   - `tests/test_intel.py`, `tests/test_intel_api.py` and `tests/test_workspace_api.py`:
     77 passed.
