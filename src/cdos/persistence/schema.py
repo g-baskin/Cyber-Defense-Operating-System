@@ -111,6 +111,8 @@ job_run = Table(
     Column("submitter_expires_at", DateTime(timezone=True), nullable=False),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
+    # ENG-012 bounded fixture query summary (migration 20261216_0006); never raw rows.
+    Column("result_summary", JSONB(none_as_null=True), nullable=True),
     UniqueConstraint("tenant_id", "idempotency_key", name="uq_job_run_idempotency"),
     implicit_returning=False,
 )

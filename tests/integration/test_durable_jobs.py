@@ -350,10 +350,9 @@ def test_disabled_type_and_queue_quota_are_denied(
     raw = submission().model_dump(mode="json")
     raw["job_type"] = "fixture_query"
     raw["parameters"]["kind"] = "fixture_query"
-    with pytest.raises(JobDenied) as error:
-        jobs.submit(analyst, parse_job_submission(raw))
-    assert error.value.reason == "job_type_not_enabled"
-    for index in range(5):
+    # ENG-012 enabled fixture_query; it is accepted and counts toward the queue quota.
+    assert jobs.submit(analyst, parse_job_submission(raw)).status is JobStatus.QUEUED
+    for index in range(4):
         jobs.submit(analyst, submission(key=f"quota-key-{index:04d}"))
     with pytest.raises(JobDenied) as error:
         jobs.submit(analyst, submission(key="quota-key-0005"))
