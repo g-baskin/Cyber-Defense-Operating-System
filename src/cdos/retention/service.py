@@ -29,6 +29,7 @@ from sqlalchemy.engine import Connection, RowMapping
 from cdos.audit.service import AuditPhase, AuditRecord, AuditResult
 from cdos.domain.identity import PrincipalContext, Role, TenantResource
 from cdos.evidence.models import (
+    Classification,
     EvidenceKind,
     EvidenceReason,
     SealedEvidence,
@@ -204,10 +205,7 @@ class RetentionService:
 
         def body(ctx: _Ctx) -> RetentionPolicy:
             self._custodian(ctx, draft.tenant_id)
-            ctx.connection.execute(
-                text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
-                {"key": f"cdos.retention:{ctx.tenant_id}:{draft.record_class.value}"},
-            )
+            self._lock_policy(ctx, draft.record_class)
             current = ctx.connection.scalar(
                 text("SELECT max(version) FROM retention_policy WHERE record_class = :c"),
                 {"c": draft.record_class.value},
@@ -256,6 +254,9 @@ class RetentionService:
 
         def body(ctx: _Ctx) -> PolicyApproval:
             self._custodian(ctx, tenant_id)
+            # Serialize with disposition of this class: a run in progress either finishes
+            # before this approval commits, or re-reads policy after it.
+            self._lock_policy(ctx, record_class)
             resource = policy_ref(ctx.tenant_id, record_class, version)
             row = (
                 ctx.connection.execute(
@@ -463,7 +464,6 @@ class RetentionService:
             run_id = uuid4()
             ctx.run_id = run_id
             self._decision(ctx, run_id)
-            policies = self._policies(ctx)
             outcomes: list[tuple[UUID, ItemOutcome]] = []
             tombstones: list[Tombstone] = []
             for evidence_id in sorted(request.evidence_ids, key=str):
@@ -479,7 +479,12 @@ class RetentionService:
                     .mappings()
                     .one()
                 )
-                result = evaluate(_facts(row), policies, ctx.now)
+                # Lock order: record row, then the class policy lock (approval takes only the
+                # latter, so no cycle). Policy is re-read after both locks are held, so an
+                # approval that committed while we waited is applied before any deletion.
+                facts = _facts(row)
+                self._lock_policy(ctx, record_class_for(facts.kind))
+                result = evaluate(facts, self._policies(ctx), ctx.now)
                 if result.status is not DispositionStatus.ELIGIBLE:
                     outcome = ItemOutcome(result.status.value)
                     if outcome is ItemOutcome.HELD:
@@ -607,7 +612,8 @@ class RetentionService:
             disposed_rows = (
                 ctx.connection.execute(
                     text(
-                        "SELECT evidence_id, record_digest, tombstone_digest, disposed_at "
+                        "SELECT evidence_id, classification, record_digest, tombstone_digest, "
+                        "disposed_at "
                         "FROM disposition_tombstone WHERE evidence_id = ANY("
                         "CAST(:ids AS uuid[])) ORDER BY evidence_id"
                     ),
@@ -621,6 +627,21 @@ class RetentionService:
             policies = self._policies(ctx)
             items: list[RetentionExportItem] = []
             excluded: list[RetentionExportExcluded] = []
+            disposed: list[RetentionExportDisposed] = []
+            for row in disposed_rows:
+                # Tombstones keep the record's classification; the same clearance rule applies.
+                if Classification(row["classification"]).rank > clearance.rank:
+                    excluded.append(
+                        RetentionExportExcluded(
+                            evidence_id=row["evidence_id"], reason="above_clearance"
+                        )
+                    )
+                    continue
+                disposed.append(
+                    RetentionExportDisposed.model_validate(
+                        {key: row[key] for key in RetentionExportDisposed.model_fields}
+                    )
+                )
             for row in rows:
                 record = _record(row)
                 if record.classification.rank > clearance.rank:
@@ -658,9 +679,7 @@ class RetentionService:
                 generated_at=ctx.now,
                 items=tuple(items),
                 excluded=tuple(excluded),
-                disposed=tuple(
-                    RetentionExportDisposed.model_validate(dict(row)) for row in disposed_rows
-                ),
+                disposed=tuple(disposed),
                 manifest_digest="0" * 64,
             )
             self._outcome(ctx, manifest_id, RR.EXPORT_MANIFEST_BUILT)
@@ -831,6 +850,12 @@ class RetentionService:
             )
         )
 
+    def _lock_policy(self, ctx: _Ctx, record_class: RecordClass) -> None:
+        ctx.connection.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": policy_lock_key(ctx.tenant_id, record_class)},
+        )
+
     def _policies(self, ctx: _Ctx) -> dict[RecordClass, ApprovedPolicy]:
         return effective_policies(
             [
@@ -881,6 +906,11 @@ class RetentionService:
             ),
             values,
         )
+
+
+def policy_lock_key(tenant_id: UUID, record_class: RecordClass) -> str:
+    """Transaction-scoped advisory lock key for a tenant's policy set of one record class."""
+    return f"cdos.retention:{tenant_id}:{record_class.value}"
 
 
 def _facts(row: RowMapping) -> ItemFacts:

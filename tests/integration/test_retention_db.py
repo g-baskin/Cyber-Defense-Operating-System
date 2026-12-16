@@ -62,6 +62,7 @@ from cdos.retention.service import (
     RetentionDenied,
     RetentionService,
     load_tombstones,
+    policy_lock_key,
 )
 from cdos.settings import Settings
 
@@ -679,3 +680,72 @@ def test_audit_failure_rolls_back_disposition_and_hold(engine: Engine, ids: Ids)
     with pytest.raises(RetentionAuditUnavailable):
         hold(service(engine, ids, FailOn("hold_placed")), ids, evidence_ids=(record.evidence_id,))
     assert not admin("SELECT 1 FROM legal_hold") and not admin("SELECT 1 FROM legal_hold_event")
+
+
+def _wait_for_lock_waiter(transaction: Any, worker: threading.Thread) -> None:
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        waiting = admin(
+            "SELECT count(*) AS n FROM pg_stat_activity "
+            "WHERE wait_event_type = 'Lock' AND datname = 'cdos'"
+        )
+        if waiting[0]["n"] > 0:
+            return
+        time.sleep(0.05)
+    transaction.rollback()
+    worker.join(30)
+    pytest.fail("disposition did not block on the policy lock")
+
+
+def test_policy_approved_mid_disposition_is_applied(engine: Engine, ids: Ids) -> None:
+    """An approval holding the class policy lock blocks the run; once it commits, the run
+    re-reads policy under the lock and the longer period keeps the record."""
+    svc = service(engine, ids)
+    record = seed()  # 400 days old: eligible under 60 days, not under 3650
+    approve(svc, ids, days=60)
+    results: list[Any] = []
+    proposer, approver, digest = uuid4(), uuid4(), "e" * 64
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        connection.execute(text("SELECT set_config('cdos.tenant_id', :t, true)"), {"t": str(TA)})
+        connection.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+            {"k": policy_lock_key(TA, AO)},
+        )
+        connection.execute(
+            text("INSERT INTO retention_policy VALUES (:t, :c, 2, 3650, :p, :p, :now, :d)"),
+            {"t": TA, "c": AO.value, "p": proposer, "now": NOW, "d": digest},
+        )
+        connection.execute(
+            text("INSERT INTO retention_policy_approval VALUES (:t, :c, 2, :a, :a, :now, :d)"),
+            {"t": TA, "c": AO.value, "a": approver, "now": NOW, "d": digest},
+        )
+        worker = threading.Thread(
+            target=lambda: results.append(execute(svc, ids, record.evidence_id))
+        )
+        worker.start()
+        _wait_for_lock_waiter(transaction, worker)
+        transaction.commit()
+    worker.join(30)
+    assert not worker.is_alive()
+    (result,) = results
+    assert dict(result.outcomes) == {record.evidence_id: ItemOutcome.NOT_YET_ELIGIBLE}
+    assert exists(record.evidence_id) and load_tombstones(engine, TA) == ()
+
+
+def test_export_excludes_disposed_entries_above_clearance(engine: Engine, ids: Ids) -> None:
+    svc = service(engine, ids)
+    restricted, internal = seed(classification=Classification.RESTRICTED), seed()
+    approve(svc, ids)
+    disposed = execute(svc, ids, restricted.evidence_id, internal.evidence_id)
+    assert {o for _, o in disposed.outcomes} == {ItemOutcome.DISPOSED}
+    manifest = svc.export_manifest(
+        ids("admin"),
+        ExportSelection(tenant_id=TA, evidence_ids=(restricted.evidence_id, internal.evidence_id)),
+    )
+    assert [d.evidence_id for d in manifest.disposed] == [internal.evidence_id]
+    assert [(e.evidence_id, e.reason) for e in manifest.excluded] == [
+        (restricted.evidence_id, "above_clearance")
+    ]
+    assert manifest.items == ()
+    assert manifest.manifest_digest == manifest.recompute_digest()

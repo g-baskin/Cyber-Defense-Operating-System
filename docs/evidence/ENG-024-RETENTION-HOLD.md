@@ -21,10 +21,11 @@
   - Execution is deny by default: no approved policy means no deletion. Each record is locked `FOR UPDATE` (through the definer function `cdos_lock_evidence`), and its hold state is re-read after the lock.
   - Each deleted record gets a tombstone carrying its record and content digests, the policy version, the eligibility time, the run ID, the reason `retention_expired`, and a tombstone digest. The tombstone is written together with its own audited decision and outcome.
   - Hold placement locks its targets `FOR KEY SHARE`, so a hold placed while a disposition run is in progress wins.
+  - Proposal, approval and disposition share a transaction-scoped advisory lock per tenant and record class. Disposition takes it after the record's row lock and re-reads the effective policy, so a longer policy approved while a run is in progress is applied before any deletion.
   - The updated `cdos_evidence_record_guard` trigger allows `DELETE` only for a row that has a matching tombstone and is not held, for every role that fires triggers (superuser included). Runtime keeps no `DELETE` grant; deletion goes through `cdos_dispose_evidence`.
 - **Export manifest:**
   - The manifest is tenant scoped and goes through the policy engine `EXPORT` grant (admin and evidence reviewer).
-  - It lists evidence IDs, versions, record class, classification, digests, hold state and policy eligibility, plus disposed items with their tombstone digest.
+  - It lists evidence IDs, versions, record class, classification, digests, hold state and policy eligibility, plus disposed items with their tombstone digest. Disposed entries are excluded by the same clearance rule, using the classification kept on the tombstone.
   - Items above the requester's clearance are excluded as `above_clearance`. This always applies to restricted items, because no P1 role is cleared for restricted data.
   - No content or files are produced.
 - **Audit:** every operation, including each denial, is written through `cdos_append_retention_audit` inside the same transaction. A failed audit write rolls back all of the operation's changes. The new role `records_custodian` holds no grants in `ROLE_GRANTS`, and the six new operations are authorized only by the retention service.
@@ -35,7 +36,7 @@
 ## Executed checks
 
 - `uv run --frozen ruff check .`: pass. `uv run --frozen mypy src`: pass (140 files after rebasing on `origin/main` at `93ffb4b`).
-- `uv run --frozen pytest -q tests/test_retention.py tests/integration/test_retention_db.py` on pinned PostgreSQL 16.16 (local container, loopback, generated role passwords outside the repository; container and env file removed afterwards): **29 passed** (unit 14, integration 15), after the rebase.
+- `uv run --frozen pytest -q tests/test_retention.py tests/integration/test_retention_db.py` on pinned PostgreSQL 16.16 (local container, loopback, generated role passwords outside the repository; container and env file removed afterwards): **31 passed** (unit 14, integration 17), after the rebase and the review fixes.
 - Before the rebase, the non-integration suite gave 1094 passed. The full suite with integration is verified by CI on the pull request, not locally.
 - Migration: preflight, provision, upgrade to head, then downgrade one revision and upgrade again on pinned PostgreSQL 16.16.
 
@@ -43,6 +44,8 @@
 |---|---|
 | Hold blocks deletion; release then allows it; guard refuses superuser delete | `test_hold_blocks_deletion_and_release_allows_it` |
 | Query-scoped hold covers later records | `test_query_scoped_hold_covers_matching_and_later_records` |
+| Policy approved mid-disposition is applied (real lock wait) | `test_policy_approved_mid_disposition_is_applied` |
+| Disposed entries above clearance excluded from export | `test_export_excludes_disposed_entries_above_clearance` |
 | Hold after plan wins; hold placed mid-disposition wins (real lock wait) | `test_hold_placed_after_plan_wins`, `test_hold_placed_mid_disposition_wins` |
 | Audit not deletable | `test_audit_records_are_not_disposable` |
 | Cross-tenant denied | `test_cross_tenant_requests_are_denied` |

@@ -12,7 +12,7 @@
     "ENG-024"
   ],
   "expected_outcome": "Export restricted by classification clearance and tenant; unauthorized export rejected; no content in the manifest.",
-  "actual_outcome": "Restricted record excluded as above_clearance from an admin (confidential clearance) export; analyst export denied (operation_not_allowed); tenant B export of tenant A IDs denied; the manifest carries references and digests only; RLS forced on all retention tables.",
+  "actual_outcome": "Restricted record excluded as above_clearance from an admin (confidential clearance) export; analyst export denied (operation_not_allowed); tenant B export of tenant A IDs denied; the manifest carries references and digests only; RLS forced on all retention tables. Disposed entries above clearance were excluded using the tombstone classification.",
   "commit": "9ec67401be02cf3aa50993c4a430f92e76e1ca4f",
   "artifact_digests": {},
   "fixture_revision": "Constructed synthetic sealed evidence (eng024); development identities for tenants A/B",
@@ -21,7 +21,7 @@
   "reviewer_role": "automated-local",
   "limitations": [
     "Independent review remains outstanding.",
-    "Full suite verified by CI on the pull request; locally only the ENG-024 unit and integration files ran (29 passed).",
+    "Full suite verified by CI on the pull request; locally only the ENG-024 unit and integration files ran (31 passed).",
     "Synthetic records only; retention periods are test values, not legal periods.",
     "Not a regulatory recordkeeping system; no WORM storage; row deletion only, no secure media erasure or backup purge."
   ],
