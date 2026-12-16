@@ -30,6 +30,7 @@ Done: two-principal scope through the same HTTP calls the client makes, and comp
 
 ## Limitations
 
+- After rebasing onto main (#29 to #33) the API has 16 `/api/v1` paths. `GET /api/v1/compliance/assessment-results` (ENG-039, #33) is not surfaced in the UI yet; it adds no new error codes, so the client mapping stays complete. Source health, coverage and findings remain reserved endpoints and the AI inventory has no endpoint.
 - Evidence and jobs have no list endpoint, so they open by ID only.
 - Types are hand-written; drift from `openapi-v1.json` is caught only by the shape checks and tests, not by generation.
 - Independent review is outstanding. Nothing here is accepted or certified.
