@@ -13,10 +13,11 @@ from dataclasses import replace
 from typing import Any
 
 import pytest
-from harness.ai_fixture import TENANT_A, TENANT_B, snapshots
+from harness.ai_fixture import TENANT_A, TENANT_B, snapshots, tenant_results, tenant_snapshot
 from test_workspace_api import KNOWLEDGE, code, headers, make, without_request_id
 
 from cdos.ai_assurance.workspace import StaticAIAssuranceStore
+from cdos.ai_telemetry.assess import AIRecordStatus
 
 STORE = StaticAIAssuranceStore(snapshots())
 SERVICES = replace(KNOWLEDGE, ai_assurance=STORE)
@@ -129,3 +130,29 @@ def test_reads_are_deterministic_and_need_a_configured_store(path: str) -> None:
     unavailable, appender = get(path, services=KNOWLEDGE)
     assert unavailable.status_code == 503 and code(unavailable) == "service_unavailable"
     assert appender.records == []
+
+
+def test_snapshot_with_any_foreign_tenant_part_is_rejected() -> None:
+    snapshot_a, snapshot_b = snapshots()
+    for part in ("inventory", "view", "coverage", "linkage", "framework_report"):
+        with pytest.raises(ValueError, match="another tenant"):
+            replace(snapshot_a, **{part: getattr(snapshot_b, part)})
+    with pytest.raises(ValueError, match="another tenant"):
+        replace(snapshot_a, tenant_id=snapshot_b.tenant_id)
+    nested = snapshot_a.framework_report.model_copy(update={"tenant_id": str(TENANT_B)})
+    with pytest.raises(ValueError, match="another tenant"):
+        replace(snapshot_a, framework_report=nested)
+    assert StaticAIAssuranceStore((snapshot_a, snapshot_b)).get(TENANT_A) == snapshot_a
+
+
+def test_retransmitted_rejected_records_do_not_duplicate_minimization_evidence() -> None:
+    results = tenant_results(TENANT_A)
+    rejected = [r for r in results if r.status is AIRecordStatus.REJECTED]
+    assert rejected, "fixture must contain a rejected record"
+    once = tenant_snapshot(TENANT_A, results=results, allow_candidate=True)
+    twice = tenant_snapshot(TENANT_A, results=(*results, *rejected), allow_candidate=True)
+    assert twice.framework_report == once.framework_report
+    report = once.framework_report
+    ids = [i for r in report.results for i in r.evidence_ids] + list(report.unmapped_evidence_ids)
+    minimization = {i for i in ids if i.startswith("f14:minimization:")}
+    assert minimization == {f"f14:minimization:record:{r.record_id or r.index}" for r in rejected}

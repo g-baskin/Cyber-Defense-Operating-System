@@ -10,10 +10,12 @@ answers ``service_unavailable``.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, is_dataclass
 from datetime import datetime
 from typing import Final, Protocol
 from uuid import UUID
+
+from pydantic import BaseModel
 
 from cdos.agents.registry import AgentRegistry
 from cdos.ai_assurance.frameworks import (
@@ -34,14 +36,48 @@ CONFORMANCE_STATEMENT: Final = (
 )
 
 
+def _tenant_ids(value: object) -> set[str]:
+    """Every ``tenant_id`` carried anywhere inside ``value`` (models, dataclasses, containers)."""
+    found: set[str] = set()
+    if isinstance(value, BaseModel):
+        for name in type(value).model_fields:
+            item = getattr(value, name)
+            if name == "tenant_id":
+                found.add(str(item))
+            else:
+                found |= _tenant_ids(item)
+    elif is_dataclass(value) and not isinstance(value, type):
+        for field in fields(value):
+            item = getattr(value, field.name)
+            if field.name == "tenant_id":
+                found.add(str(item))
+            else:
+                found |= _tenant_ids(item)
+    elif isinstance(value, Mapping):
+        for item in value.values():
+            found |= _tenant_ids(item)
+    elif isinstance(value, (tuple, list, set, frozenset)):
+        for item in value:
+            found |= _tenant_ids(item)
+    return found
+
+
 @dataclass(frozen=True)
 class AIAssuranceSnapshot:
+    """One tenant's assurance views. Every tenant-bearing part, at any depth, must name
+    ``tenant_id``; a mixed snapshot is refused at construction (including ``dataclasses.replace``).
+    """
+
     tenant_id: UUID
     inventory: TenantAIInventory
     view: AIInventoryView
     coverage: AICoverage
     linkage: UseCaseLinkage
     framework_report: AIFrameworkEvidenceReport
+
+    def __post_init__(self) -> None:
+        if _tenant_ids(self) != {str(self.tenant_id)}:
+            raise ValueError("snapshot parts belong to another tenant")
 
 
 class AIAssuranceReader(Protocol):
@@ -56,9 +92,7 @@ class StaticAIAssuranceStore:
         for snapshot in snapshots:
             if snapshot.tenant_id in by_tenant:
                 raise ValueError("one snapshot per tenant")
-            if snapshot.inventory.tenant_id != snapshot.tenant_id or (
-                snapshot.coverage.tenant_id != snapshot.tenant_id
-            ):
+            if _tenant_ids(snapshot) != {str(snapshot.tenant_id)}:
                 raise ValueError("snapshot parts belong to another tenant")
             by_tenant[snapshot.tenant_id] = snapshot
         self._by_tenant: Mapping[UUID, AIAssuranceSnapshot] = dict(by_tenant)
@@ -82,9 +116,15 @@ def build_snapshot(
     view = build_inventory_view(inventory, registry, autonomy)
     coverage = compute_ai_coverage(view, results)
     linkage = link_use_case(inventory, use_case_id)
-    minimization = [
-        f"record:{r.record_id or r.index}" for r in results if r.status is AIRecordStatus.REJECTED
-    ]
+    # A retransmitted rejected record yields the same reference; keep one (first-seen order)
+    # so repeats cannot raise duplicate evidence IDs.
+    minimization = list(
+        dict.fromkeys(
+            f"record:{r.record_id or r.index}"
+            for r in results
+            if r.status is AIRecordStatus.REJECTED
+        )
+    )
     evidence = framework_evidence(
         inventory,
         linkage,
