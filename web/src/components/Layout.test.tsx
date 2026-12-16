@@ -68,10 +68,20 @@ describe("Layout", () => {
     );
     const principal = screen.getByTestId("principal");
     expect(principal.querySelector(".principal-role")?.textContent).toBe("Analyst, Ai reviewer");
-    const tenant = within(principal).getByText("Tenant …00000a");
-    expect(tenant.getAttribute("title")).toBe("Tenant 00000000-0000-4000-8000-00000000000a");
-    const actor = within(principal).getByText("Actor …8cf400");
-    expect(actor.getAttribute("title")).toBe("Actor 442e1714-2861-5c1e-a4bf-3a79ea8cf400");
+    const ids = [...principal.querySelectorAll<HTMLElement>(".principal-id")];
+    expect(ids.map((el) => el.querySelector('[aria-hidden="true"]')?.textContent)).toEqual([
+      "Tenant …00000a",
+      "Actor …8cf400",
+    ]);
+    // Full IDs reach keyboard users (focusable, shown on focus) and screen readers (hidden text).
+    expect(ids.map((el) => el.querySelector(".visually-hidden")?.textContent)).toEqual([
+      "Tenant 00000000-0000-4000-8000-00000000000a",
+      "Actor 442e1714-2861-5c1e-a4bf-3a79ea8cf400",
+    ]);
+    for (const el of ids) {
+      expect(el.tabIndex).toBe(0);
+      expect(el.dataset.full).toBe(el.querySelector(".visually-hidden")?.textContent);
+    }
   });
 
   it("renders untrusted principal text as inert text", () => {

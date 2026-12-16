@@ -40,8 +40,8 @@ export function Layout({ current, principal, onSignOut, children }: LayoutProps)
         <div className="principal" data-testid="principal">
           <span className="principal-role">{roleLabel(principal.roles)}</span>
           <span className="principal-ids">
-            <span title={`Tenant ${principal.tenantId}`}>Tenant {shortId(principal.tenantId)}</span>
-            <span title={`Actor ${principal.actorId}`}>Actor {shortId(principal.actorId)}</span>
+            <PrincipalId label="Tenant" id={principal.tenantId} />
+            <PrincipalId label="Actor" id={principal.actorId} />
           </span>
         </div>
         <button type="button" className="button secondary" onClick={onSignOut}>
@@ -87,4 +87,18 @@ export function shortId(id: string): string {
 export function roleLabel(roles: string[]): string {
   if (roles.length === 0) return "No role";
   return roles.map((role) => role.charAt(0).toUpperCase() + role.slice(1).replace(/_/g, " ")).join(", ");
+}
+
+// Focusable so keyboard users get the full ID too; screen readers read the full ID only.
+function PrincipalId({ label, id }: { label: string; id: string }) {
+  return (
+    <span className="principal-id" tabIndex={0} data-full={`${label} ${id}`}>
+      <span aria-hidden="true">
+        {label} {shortId(id)}
+      </span>
+      <span className="visually-hidden">
+        {label} {id}
+      </span>
+    </span>
+  );
 }

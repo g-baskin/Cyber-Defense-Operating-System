@@ -22,12 +22,13 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .skip-link { position: absolute; left: -10000px; top: 0; }
 .skip-link:focus { left: 0.5rem; top: 0.5rem; background: var(--paper); color: var(--accent); padding: 0.5rem; z-index: 1; }
 
-.topbar { display: flex; gap: 1rem; align-items: center; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--rule); }
+.topbar { position: relative; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--rule); }
 .brand { font-weight: 700; letter-spacing: 0.04em; }
-.mode { color: var(--muted); }
+.mode { color: var(--muted); white-space: nowrap; }
+.topbar .button { white-space: nowrap; }
 .principal { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; text-align: right; }
 .principal-role { font-weight: 600; overflow-wrap: anywhere; }
-.principal-ids { display: flex; gap: 0.75rem; color: var(--muted); font-size: 0.8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.principal-ids { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 0.75rem; color: var(--muted); font-size: 0.8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
 
 .body { display: flex; min-height: calc(100vh - 3.5rem); }
 .sidenav { width: 13rem; border-right: 1px solid var(--rule); padding: 1rem 0; }
@@ -83,3 +84,12 @@ a { color: var(--accent); }
 pre.content { background: #fff; border: 1px solid var(--rule); padding: 0.75rem; overflow: auto; max-height: 24rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .status-approved { font-weight: 600; }
 .status-other { color: var(--muted); }
+
+/* The full-ID popup anchors to the topbar so it stays on screen at narrow widths. */
+.principal-id { white-space: nowrap; }
+.principal-id:hover::after, .principal-id:focus-visible::after {
+  content: attr(data-full); position: absolute; top: calc(100% - 0.25rem); right: 1.25rem; z-index: 2;
+  max-width: calc(100% - 2.5rem); padding: 0.25rem 0.5rem; background: var(--paper); color: var(--ink);
+  border: 1px solid var(--rule); white-space: normal; overflow-wrap: anywhere; text-align: right;
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
