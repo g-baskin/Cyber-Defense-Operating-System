@@ -29,6 +29,11 @@ class ComplianceErrorCode(StrEnum):
     CROSS_TENANT_EVIDENCE = "cross_tenant_evidence"
     DUPLICATE_EVIDENCE = "duplicate_evidence"
     FRAMEWORK_NOT_PINNED = "framework_not_pinned"
+    # ENG-039 evidence links: missing and other-tenant evidence share one code (no oracle).
+    EVIDENCE_UNAVAILABLE = "evidence_unavailable"
+    EVIDENCE_NOT_SEALED = "evidence_not_sealed"
+    EVIDENCE_DIGEST_MISMATCH = "evidence_digest_mismatch"
+    EVIDENCE_KIND_MISMATCH = "evidence_kind_mismatch"
 
 
 class ComplianceError(Exception):

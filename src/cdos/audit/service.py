@@ -48,6 +48,7 @@ _RESOURCE_TYPES = frozenset(
         "workspace_knowledge",
         "agent_definition",
         "finding",
+        "compliance_assessment",
     }
 )
 _POLICY_REASONS = frozenset(
@@ -120,6 +121,7 @@ class AuditRecord(BaseModel):
         "source_owner_history",
         "workspace_knowledge",
         "agent_definition",
+        "compliance_assessment",
         "approval",
         "ai_inventory",
         "context_fact",

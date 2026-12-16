@@ -1,0 +1,25 @@
+{
+  "test_id": "S07",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-07"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-039"
+  ],
+  "expected_outcome": "Control evidence is accepted only when sealed, same-tenant and digest-matched.",
+  "actual_outcome": "verify_links rejects tampered or relabeled records (evidence_not_sealed), digest mismatch, kind mismatch, duplicates and over-limit sets; any bad link rejects the whole assessment; the export references evidence by urn:uuid plus digests and never includes content.",
+  "commit": "6bd063d95b056f86f48f5eaa8f603368650bb84f",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1:5554, synthetic only; post-rebase full suite 1233 passed, 0 skipped; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Independent review pending; not a certification.",
+    "Forced OSCAL not-satisfied state plus CDOS evidence-status property needs maintainer review.",
+    "No assessment store: assessments are server-configured in memory."
+  ],
+  "exception_id": null
+}

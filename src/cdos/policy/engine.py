@@ -122,6 +122,8 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "agent_definition",
             # ENG-015: findings (record, status change, list).
             "finding",
+            # ENG-039: OSCAL assessment-results export of linked control evidence.
+            "compliance_assessment",
         }
     ),
     Role.ANALYST: frozenset(
@@ -138,7 +140,14 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
         }
     ),
     Role.EVIDENCE_REVIEWER: frozenset(
-        {"principal", "evidence", "report", "workspace_knowledge", "finding"}
+        {
+            "principal",
+            "evidence",
+            "report",
+            "workspace_knowledge",
+            "finding",
+            "compliance_assessment",
+        }
     ),
     Role.RUNTIME_WORKER: frozenset({"principal", "source", "assessment", "job"}),
     Role.CATALOG_REVIEWER: frozenset(

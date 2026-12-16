@@ -1,0 +1,27 @@
+{
+  "test_id": "S11",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-11"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-039"
+  ],
+  "expected_outcome": "Assessment export never asserts compliance; controls without evidence stay unknown or not assessed; verified needs test-backed evidence.",
+  "actual_outcome": "The OSCAL 1.2.3 export validates against the vendored official schema (sha256 4034e203...f42c); every finding is not-satisfied/other with an explicit no-determination remark and 'Not a certification; not independently reviewed.'; no evidence gives unknown, an ineligible mapping gives not_assessed, and evidence_verified requires test-backed evidence; output is byte-identical across runs and link order; export reads write protected audit rows.",
+  "commit": "6bd063d95b056f86f48f5eaa8f603368650bb84f",
+  "artifact_digests": {
+    "tests/oscal/oscal_assessment-results_schema-1.2.3.json": "sha256:4034e2032332dbf597e59e0646ec16c2c31df992962490371e91f47b219ff42c"
+  },
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1:5554, synthetic only; post-rebase full suite 1233 passed, 0 skipped; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Independent review pending; not a certification.",
+    "Forced OSCAL not-satisfied state plus CDOS evidence-status property needs maintainer review.",
+    "No assessment store: assessments are server-configured in memory."
+  ],
+  "exception_id": null
+}
