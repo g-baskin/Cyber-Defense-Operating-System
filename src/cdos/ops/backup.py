@@ -86,7 +86,7 @@ def repository_head(root: Path) -> str:
     from alembic.config import Config
     from alembic.script import ScriptDirectory
 
-    config = Config(str(root / "alembic.ini"))
+    config = Config()
     config.set_main_option("script_location", str(root / "migrations"))
     head = ScriptDirectory.from_config(config).get_current_head()
     if head is None:
