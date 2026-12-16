@@ -1,0 +1,24 @@
+{
+  "test_id": "S04",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-04"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-036"
+  ],
+  "expected_outcome": "Policy decision, change and audit share one transaction; records append-only; audit failure rolls back.",
+  "actual_outcome": "UPDATE/DELETE rejected by grant and trigger; failing audit writer left no case or timeline row; denials audited with reasons.",
+  "commit": "cbefe7748a881e1aed0842e07f487833730e49bd",
+  "artifact_digests": {},
+  "fixture_revision": "Synthetic tenants A/B; ENG-020 candidate use-case library; synthetic agent definitions approved in memory; synthetic sealed evidence",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no model, tool execution or live sources."
+  ],
+  "exception_id": null
+}

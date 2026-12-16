@@ -124,6 +124,8 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "finding",
             # ENG-039: OSCAL assessment-results export of linked control evidence.
             "compliance_assessment",
+            # ENG-036: cases (alerts, cases, links, verdict review, export).
+            "case",
         }
     ),
     Role.ANALYST: frozenset(
@@ -137,6 +139,7 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "workspace_knowledge",
             "agent_definition",
             "finding",
+            "case",
         }
     ),
     Role.EVIDENCE_REVIEWER: frozenset(
@@ -147,9 +150,11 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "workspace_knowledge",
             "finding",
             "compliance_assessment",
+            "case",
         }
     ),
-    Role.RUNTIME_WORKER: frozenset({"principal", "source", "assessment", "job"}),
+    # ENG-036: an agent runtime identity may only propose (assess) on cases; never review.
+    Role.RUNTIME_WORKER: frozenset({"principal", "source", "assessment", "job", "case"}),
     Role.CATALOG_REVIEWER: frozenset(
         {"principal", "catalog_profile", "workspace_knowledge", "agent_definition"}
     ),
