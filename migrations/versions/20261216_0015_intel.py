@@ -47,8 +47,10 @@ def upgrade() -> None:
         sa.CheckConstraint("feed_digest ~ '^[0-9a-f]{64}$'", name="ck_intel_indicator_digest"),
         # Unsourced indicators are rejected at the database too.
         sa.CheckConstraint(
-            "jsonb_typeof(source) = 'object' AND length(source->>'name') >= 3 "
-            "AND length(source->>'reference') >= 3 AND octet_length(source::text) <= 1024",
+            "jsonb_typeof(source) = 'object' "
+            "AND coalesce(length(source->>'name'), 0) >= 3 "
+            "AND coalesce(length(source->>'reference'), 0) >= 3 "
+            "AND octet_length(source::text) <= 1024",
             name="ck_intel_indicator_source",
         ),
     )
