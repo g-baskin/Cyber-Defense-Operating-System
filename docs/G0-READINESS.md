@@ -120,3 +120,9 @@ User direction on 2026-12-15 authorizes preparation of this gate and movement to
 - **NO-GO:** unapproved source/license, unresolved isolation/secret/egress concern, incompatible dependency, missing test boundary or other nonwaivable blocker.
 
 Current result: **CONDITIONAL GO — through the tested ENG-005 protected read-only audit boundary only.** Local checks and hosted CI run 10 support those narrow claims. G1 remains incomplete: connectors, durable jobs and transactional audit, evidence and actual exports, complete fixture controls, local Compose, failure recovery, additional supply-chain controls and independent review remain open. ENG-006 is next. G2 is not authorized. These synthetic results do not establish enterprise identity, complete engineering, regulatory or production readiness.
+
+### Status note, 2026-12-16
+
+No change to the G0 result. The owner, ADR and source-permission decisions that ENG-001 still
+needs, and the later gate decisions, are collected in the
+[maintainer sign-off packet](assurance/MAINTAINER-SIGNOFF-PACKET.md).
