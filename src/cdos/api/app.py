@@ -1,7 +1,22 @@
-from fastapi import FastAPI
-from pydantic import BaseModel, ConfigDict
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Annotated
+from uuid import uuid4
+
+from fastapi import Depends, FastAPI, Header, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import AwareDatetime, BaseModel, ConfigDict
+from starlette.middleware.base import RequestResponseEndpoint
 
 from cdos import __version__
+from cdos.api.errors import CDOSAPIError, ErrorBody, ErrorResponse
+from cdos.domain.identity import PrincipalContext, Role
+from cdos.identity.development import (
+    DevelopmentIdentityProvider,
+    IdentityError,
+    IdentityErrorCode,
+)
 from cdos.settings import Settings, get_settings
 
 
@@ -21,13 +36,111 @@ class CapabilityResponse(BaseModel):
     live_connectors_enabled: bool
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+class WhoAmIResponse(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    actor_id: str
+    tenant_id: str
+    roles: frozenset[Role]
+    purpose: str
+    request_id: str
+    expires_at: AwareDatetime
+
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _identity_status(code: IdentityErrorCode) -> int:
+    if code is IdentityErrorCode.IDENTITY_UNAVAILABLE:
+        return 503
+    if code is IdentityErrorCode.PURPOSE_NOT_ALLOWED:
+        return 403
+    return 401
+
+
+def create_app(
+    settings: Settings | None = None,
+    *,
+    identity_provider: DevelopmentIdentityProvider | None = None,
+    clock: Callable[[], datetime] = utc_now,
+) -> FastAPI:
     resolved = settings or get_settings()
+    if resolved.mode != "evaluation" and identity_provider is not None:
+        raise RuntimeError("development identity cannot be attached outside evaluation mode")
     app = FastAPI(
         title="Cyber Defense Operating System",
         version=__version__,
         description="Synthetic evaluation foundation; not production ready.",
     )
+
+    @app.middleware("http")
+    async def assign_request_id(request: Request, call_next: RequestResponseEndpoint) -> Response:
+        request.state.request_id = str(uuid4())
+        return await call_next(request)
+
+    @app.exception_handler(CDOSAPIError)
+    async def api_error_handler(_request: Request, error: CDOSAPIError) -> JSONResponse:
+        response = ErrorResponse(
+            error=ErrorBody(
+                code=error.code,
+                message=error.message,
+                request_id=error.request_id,
+            )
+        )
+        return JSONResponse(status_code=error.status_code, content=response.model_dump(mode="json"))
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error_handler(
+        request: Request, _error: RequestValidationError
+    ) -> JSONResponse:
+        response = ErrorResponse(
+            error=ErrorBody(
+                code="invalid_request",
+                message="The request contract is invalid.",
+                request_id=request.state.request_id,
+            )
+        )
+        return JSONResponse(status_code=422, content=response.model_dump(mode="json"))
+
+    def current_principal(
+        request: Request,
+        authorization: Annotated[str | None, Header()] = None,
+    ) -> PrincipalContext:
+        request_id = request.state.request_id
+        if identity_provider is None:
+            raise CDOSAPIError(
+                status_code=503,
+                code=IdentityErrorCode.IDENTITY_UNAVAILABLE.value,
+                message="Identity service is unavailable.",
+                request_id=request_id,
+            )
+        credential: str | None = None
+        if authorization:
+            scheme, separator, value = authorization.partition(" ")
+            if separator and scheme.lower() == "bearer" and value:
+                credential = value
+            else:
+                raise CDOSAPIError(
+                    status_code=401,
+                    code=IdentityErrorCode.IDENTITY_INVALID.value,
+                    message="Authentication failed.",
+                    request_id=request_id,
+                )
+        try:
+            return identity_provider.authenticate(
+                credential=credential,
+                required_purpose="synthetic telemetry assessment",
+                request_id=request_id,
+                now=clock(),
+            )
+        except IdentityError as error:
+            raise CDOSAPIError(
+                status_code=_identity_status(error.code),
+                code=error.code.value,
+                message=error.safe_message,
+                request_id=request_id,
+            ) from None
 
     @app.get("/health/live", response_model=HealthResponse, tags=["health"])
     def liveness() -> HealthResponse:
@@ -45,6 +158,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             external_model_enabled=resolved.external_model_enabled,
             source_write_enabled=resolved.source_write_enabled,
             live_connectors_enabled=resolved.live_connectors_enabled,
+        )
+
+    @app.get(
+        "/api/v1/whoami",
+        response_model=WhoAmIResponse,
+        responses={
+            401: {"model": ErrorResponse},
+            403: {"model": ErrorResponse},
+            503: {"model": ErrorResponse},
+        },
+        tags=["identity"],
+    )
+    def whoami(
+        principal: Annotated[PrincipalContext, Depends(current_principal)],
+    ) -> WhoAmIResponse:
+        return WhoAmIResponse(
+            actor_id=principal.actor_id,
+            tenant_id=principal.tenant_id,
+            roles=principal.roles,
+            purpose=principal.purpose,
+            request_id=principal.request_id,
+            expires_at=principal.expires_at,
         )
 
     return app

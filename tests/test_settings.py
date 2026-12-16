@@ -4,9 +4,13 @@ from pydantic import ValidationError
 from cdos.settings import Settings
 
 
-def test_production_refuses_development_identity() -> None:
-    with pytest.raises(ValidationError, match="development identity"):
-        Settings(mode="production", development_identity_enabled=True)
+@pytest.mark.parametrize("development_identity_enabled", [True, False])
+def test_p1_refuses_production_mode(development_identity_enabled: bool) -> None:
+    with pytest.raises(ValidationError, match="production mode"):
+        Settings(
+            mode="production",
+            development_identity_enabled=development_identity_enabled,
+        )
 
 
 @pytest.mark.parametrize(

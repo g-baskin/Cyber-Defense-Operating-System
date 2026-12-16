@@ -49,7 +49,7 @@ target-version = "py313"
 select = ["E", "F", "I", "B", "UP", "S"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101"]
+"tests/**/*.py" = ["S101", "S105"]
 
 [tool.mypy]
 python_version = "3.13"

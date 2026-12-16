@@ -17,8 +17,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def enforce_mode_boundaries(self) -> "Settings":
-        if self.mode == "production" and self.development_identity_enabled:
-            raise ValueError("development identity cannot be enabled in production")
+        if self.mode == "production":
+            raise ValueError("production mode is not supported in P1")
         if self.external_model_enabled:
             raise ValueError("external model execution is not supported in P1")
         if self.source_write_enabled:

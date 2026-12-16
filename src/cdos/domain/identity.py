@@ -1,4 +1,15 @@
-from pydantic import BaseModel, ConfigDict, Field
+from datetime import datetime
+from enum import StrEnum
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+
+
+class Role(StrEnum):
+    FIXTURE_TENANT_ADMIN = "fixture_tenant_admin"
+    ANALYST = "analyst"
+    EVIDENCE_REVIEWER = "evidence_reviewer"
+    RUNTIME_WORKER = "runtime_worker"
+    CATALOG_REVIEWER = "catalog_reviewer"
 
 
 class PrincipalContext(BaseModel):
@@ -11,9 +22,18 @@ class PrincipalContext(BaseModel):
 
     actor_id: str = Field(min_length=1, max_length=200)
     tenant_id: str = Field(min_length=1, max_length=200)
-    roles: frozenset[str] = Field(default_factory=frozenset)
+    membership_id: str = Field(min_length=1, max_length=200)
+    membership_version: int = Field(ge=1)
+    session_id: str = Field(min_length=1, max_length=200)
+    request_id: str = Field(min_length=1, max_length=200)
+    roles: frozenset[Role] = Field(min_length=1)
     purpose: str = Field(min_length=1, max_length=200)
     policy_version: str = Field(min_length=1, max_length=100)
+    issued_at: AwareDatetime
+    expires_at: AwareDatetime
+
+    def is_expired(self, now: datetime) -> bool:
+        return now >= self.expires_at
 
 
 class TenantResource(BaseModel):
