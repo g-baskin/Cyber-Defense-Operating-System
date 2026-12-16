@@ -1,0 +1,30 @@
+{
+  "test_id": "A06",
+  "status": "pass",
+  "requirement_ids": [
+    "AGT-004",
+    "AI-018"
+  ],
+  "threat_ids": [
+    "AI-T04",
+    "AI-T12",
+    "AI-T13"
+  ],
+  "engineering_task_ids": [
+    "ENG-034"
+  ],
+  "expected_outcome": "Agents and requesters cannot approve themselves; separation of duties and single use are enforced outside the model and persisted with audit.",
+  "actual_outcome": "Self-approval, agent owner/author approval, wrong or non-human role and missing second approver (remediate) are denied; forced RLS hides foreign approvals; records are append-only (UPDATE/DELETE denied for runtime and by trigger); a concurrent double consume has exactly one winner; every request/decision/consumption/read/denial is audited in the same transaction and an audit failure rolls the record back (tests/integration/test_approval_persistence.py).",
+  "commit": "2283aa23d7639a9294ddfbb9924bd3bed42fecb0",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned image on 127.0.0.1:5548, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T04:16:17Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Contract only: no tool or action execution path exists; contain/remediate remain unpublishable and never executable in P1.",
+    "Migration 20261216_0007 chains to 0004 and must be rebased onto the main head (0006) at merge.",
+    "Local run on a non-pinned interpreter/uv; hosted CI is authoritative. Independent review has not been performed."
+  ],
+  "exception_id": null
+}

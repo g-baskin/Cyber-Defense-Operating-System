@@ -20,6 +20,10 @@ class Operation(StrEnum):
     EXPORT = "export"
     SOURCE_WRITE = "source_write"
     TOOL_EXECUTE = "tool_execute"
+    # ENG-034 approval record operations; granted by no role in ROLE_GRANTS.
+    APPROVAL_REQUEST = "approval_request"
+    APPROVAL_DECIDE = "approval_decide"
+    APPROVAL_CONSUME = "approval_consume"
 
 
 class PolicyRequest(BaseModel):

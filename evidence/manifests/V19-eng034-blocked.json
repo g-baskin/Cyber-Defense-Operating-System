@@ -1,0 +1,31 @@
+{
+  "test_id": "V19",
+  "status": "blocked",
+  "requirement_ids": [
+    "AI-005",
+    "AI-020",
+    "AGT-004"
+  ],
+  "threat_ids": [
+    "AI-T03",
+    "AI-T04"
+  ],
+  "engineering_task_ids": [
+    "ENG-033",
+    "ENG-034"
+  ],
+  "expected_outcome": "With model/network/tool unavailable, core assessment succeeds; policy contract denies unknown tool/target/arg/budget/stale approval and records decision without executing; fixture content cannot change policy.",
+  "actual_outcome": "Stale, reused, mismatched and expired approvals are now denied and approval operations are audited (ENG-034). Still incomplete: check_tool_use capability decisions are not yet written to the ENG-005 audit service.",
+  "commit": "2283aa23d7639a9294ddfbb9924bd3bed42fecb0",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned image on 127.0.0.1:5548, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T04:16:17Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Blocked on audit recording of agent capability decisions.",
+    "Migration 20261216_0007 chains to 0004 and must be rebased onto the main head (0006) at merge.",
+    "Local run on a non-pinned interpreter/uv; hosted CI is authoritative. Independent review has not been performed."
+  ],
+  "exception_id": null
+}

@@ -10,6 +10,8 @@ class Role(StrEnum):
     EVIDENCE_REVIEWER = "evidence_reviewer"
     RUNTIME_WORKER = "runtime_worker"
     CATALOG_REVIEWER = "catalog_reviewer"
+    # ENG-034: human approver of bound action requests; grants no data operations.
+    ACTION_APPROVER = "action_approver"
 
 
 class PrincipalContext(BaseModel):
