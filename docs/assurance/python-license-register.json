@@ -1,0 +1,708 @@
+{
+  "packages": [
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "alembic",
+      "source": "License-Expression",
+      "version": "1.20.1"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "annotated-doc",
+      "source": "License-Expression",
+      "version": "0.0.7"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "annotated-types",
+      "source": "License-Expression",
+      "version": "0.8.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "anyio",
+      "source": "License-Expression",
+      "version": "4.16.0"
+    },
+    {
+      "licenses": [
+        "Apache Software License"
+      ],
+      "name": "arrow",
+      "source": "classifier",
+      "version": "1.4.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "attrs",
+      "source": "License-Expression",
+      "version": "26.1.0"
+    },
+    {
+      "licenses": [
+        "BSD-2-Clause"
+      ],
+      "name": "boolean-py",
+      "source": "License",
+      "version": "5.0"
+    },
+    {
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "name": "cachecontrol",
+      "source": "License-Expression",
+      "version": "0.15.0"
+    },
+    {
+      "licenses": [
+        "MPL-2.0"
+      ],
+      "name": "certifi",
+      "source": "License",
+      "version": "2026.11.20"
+    },
+    {
+      "licenses": [
+        "0BSD"
+      ],
+      "name": "chardet",
+      "source": "License-Expression",
+      "version": "7.7.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "charset-normalizer",
+      "source": "License",
+      "version": "3.5.3"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "click",
+      "source": "License-Expression",
+      "version": "8.5.1"
+    },
+    {
+      "licenses": [],
+      "name": "colorama",
+      "source": "not installed",
+      "version": "0.4.6"
+    },
+    {
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "name": "cyclonedx-bom",
+      "source": "License",
+      "version": "7.6.0"
+    },
+    {
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "name": "cyclonedx-python-lib",
+      "source": "License",
+      "version": "11.14.0"
+    },
+    {
+      "licenses": [
+        "PSFL"
+      ],
+      "name": "defusedxml",
+      "source": "License",
+      "version": "0.7.1"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "fastapi",
+      "source": "License-Expression",
+      "version": "0.168.1"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "filelock",
+      "source": "License-Expression",
+      "version": "4.6.1"
+    },
+    {
+      "licenses": [
+        "MPL-2.0"
+      ],
+      "name": "fqdn",
+      "source": "License-Expression",
+      "version": "1.6.0"
+    },
+    {
+      "licenses": [
+        "MIT AND PSF-2.0"
+      ],
+      "name": "greenlet",
+      "source": "License-Expression",
+      "version": "3.5.6"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "h11",
+      "source": "License",
+      "version": "0.16.0"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "httpcore",
+      "source": "License-Expression",
+      "version": "1.0.9"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "httptools",
+      "source": "License-Expression",
+      "version": "0.9.0"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "httpx",
+      "source": "License",
+      "version": "0.28.1"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "idna",
+      "source": "License-Expression",
+      "version": "3.22"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "iniconfig",
+      "source": "License-Expression",
+      "version": "2.3.1"
+    },
+    {
+      "licenses": [
+        "ISC License (ISCL)"
+      ],
+      "name": "isoduration",
+      "source": "classifier",
+      "version": "20.11.0"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "jsonpointer",
+      "source": "License-Expression",
+      "version": "3.12"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "jsonschema",
+      "source": "License-Expression",
+      "version": "4.26.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "jsonschema-specifications",
+      "source": "License-Expression",
+      "version": "2025.9.1"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "lark",
+      "source": "License",
+      "version": "1.3.1"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "librt",
+      "source": "License-Expression",
+      "version": "0.17.0"
+    },
+    {
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "name": "license-expression",
+      "source": "License",
+      "version": "30.4.4"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "lxml",
+      "source": "License",
+      "version": "6.2.1"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "mako",
+      "source": "License-Expression",
+      "version": "1.4.3"
+    },
+    {
+      "licenses": [
+        "MIT License"
+      ],
+      "name": "markdown-it-py",
+      "source": "classifier",
+      "version": "4.3.0"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "markupsafe",
+      "source": "License-Expression",
+      "version": "3.0.4"
+    },
+    {
+      "licenses": [
+        "MIT License"
+      ],
+      "name": "mdurl",
+      "source": "classifier",
+      "version": "0.1.2"
+    },
+    {
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "name": "msgpack",
+      "source": "License-Expression",
+      "version": "1.2.4"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "mypy",
+      "source": "License-Expression",
+      "version": "1.20.2"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "mypy-extensions",
+      "source": "License-Expression",
+      "version": "1.2.0"
+    },
+    {
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "name": "opentelemetry-api",
+      "source": "License-Expression",
+      "version": "1.46.1"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "packageurl-python",
+      "source": "License",
+      "version": "0.17.6"
+    },
+    {
+      "licenses": [
+        "Apache-2.0 OR BSD-2-Clause"
+      ],
+      "name": "packaging",
+      "source": "License-Expression",
+      "version": "26.4"
+    },
+    {
+      "licenses": [
+        "Mozilla Public License 2.0 (MPL 2.0)"
+      ],
+      "name": "pathspec",
+      "source": "classifier",
+      "version": "1.1.1"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "pip",
+      "source": "License-Expression",
+      "version": "26.3.1"
+    },
+    {
+      "licenses": [
+        "Apache Software License"
+      ],
+      "name": "pip-api",
+      "source": "classifier",
+      "version": "0.0.35"
+    },
+    {
+      "licenses": [
+        "Apache Software License"
+      ],
+      "name": "pip-audit",
+      "source": "classifier",
+      "version": "2.10.1"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "pip-requirements-parser",
+      "source": "License",
+      "version": "32.0.1"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "platformdirs",
+      "source": "License-Expression",
+      "version": "4.15.1"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "pluggy",
+      "source": "License",
+      "version": "1.7.0"
+    },
+    {
+      "licenses": [
+        "LGPL-3.0-only"
+      ],
+      "name": "psycopg",
+      "source": "License-Expression",
+      "version": "3.3.10"
+    },
+    {
+      "licenses": [
+        "LGPL-3.0-only"
+      ],
+      "name": "psycopg-binary",
+      "source": "License-Expression",
+      "version": "3.3.10"
+    },
+    {
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "name": "py-serializable",
+      "source": "License",
+      "version": "2.2.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "pydantic",
+      "source": "License-Expression",
+      "version": "2.14.4"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "pydantic-core",
+      "source": "License-Expression",
+      "version": "2.50.5"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "pydantic-settings",
+      "source": "License-Expression",
+      "version": "2.16.4"
+    },
+    {
+      "licenses": [
+        "BSD-2-Clause"
+      ],
+      "name": "pygments",
+      "source": "License-Expression",
+      "version": "2.21.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "pyparsing",
+      "source": "License-Expression",
+      "version": "3.3.3"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "pytest",
+      "source": "License-Expression",
+      "version": "9.2.0"
+    },
+    {
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "name": "pytest-asyncio",
+      "source": "License-Expression",
+      "version": "1.5.0"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "python-dateutil",
+      "source": "License-Expression",
+      "version": "4.0.0"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "python-dotenv",
+      "source": "License",
+      "version": "1.2.4"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "pyyaml",
+      "source": "License",
+      "version": "6.0.5"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "referencing",
+      "source": "License-Expression",
+      "version": "0.37.0"
+    },
+    {
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "name": "requests",
+      "source": "License",
+      "version": "2.34.2"
+    },
+    {
+      "licenses": [
+        "MIT license"
+      ],
+      "name": "rfc3339-validator",
+      "source": "License",
+      "version": "0.1.4"
+    },
+    {
+      "licenses": [
+        "MIT license"
+      ],
+      "name": "rfc3986-validator",
+      "source": "License",
+      "version": "0.1.1"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "rfc3987-syntax",
+      "source": "License-Expression",
+      "version": "1.1.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "rich",
+      "source": "License",
+      "version": "15.0.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "rpds-py",
+      "source": "License-Expression",
+      "version": "2026.9.1"
+    },
+    {
+      "licenses": [
+        "MIT License"
+      ],
+      "name": "ruff",
+      "source": "classifier",
+      "version": "0.14.14"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "six",
+      "source": "License",
+      "version": "1.17.0"
+    },
+    {
+      "licenses": [
+        "Apache 2.0"
+      ],
+      "name": "sortedcontainers",
+      "source": "License",
+      "version": "2.4.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "sqlalchemy",
+      "source": "License",
+      "version": "2.0.59"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "starlette",
+      "source": "License-Expression",
+      "version": "1.10.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "tomli",
+      "source": "License-Expression",
+      "version": "2.5.0"
+    },
+    {
+      "licenses": [
+        "MIT License"
+      ],
+      "name": "tomli-w",
+      "source": "classifier",
+      "version": "1.2.0"
+    },
+    {
+      "licenses": [
+        "PSF-2.0"
+      ],
+      "name": "typing-extensions",
+      "source": "License-Expression",
+      "version": "4.16.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "typing-inspection",
+      "source": "License-Expression",
+      "version": "0.4.5"
+    },
+    {
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "name": "tzdata",
+      "source": "License",
+      "version": "2026.6"
+    },
+    {
+      "licenses": [
+        "MIT License"
+      ],
+      "name": "uri-template",
+      "source": "License",
+      "version": "1.3.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "urllib3",
+      "source": "License-Expression",
+      "version": "2.8.1"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "uvicorn",
+      "source": "License-Expression",
+      "version": "0.38.0"
+    },
+    {
+      "licenses": [
+        "MIT License"
+      ],
+      "name": "uvloop",
+      "source": "License",
+      "version": "0.24.0"
+    },
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "watchfiles",
+      "source": "License",
+      "version": "1.3.0"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "webcolors",
+      "source": "License",
+      "version": "25.10.0"
+    },
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "websockets",
+      "source": "License-Expression",
+      "version": "17.4"
+    }
+  ],
+  "policy": "declared by installed distribution metadata; not a legal review",
+  "record_format": "cdos.assurance.python-license-register/v1"
+}

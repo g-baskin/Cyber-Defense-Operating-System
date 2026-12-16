@@ -1,0 +1,31 @@
+{
+  "test_id": "S08a",
+  "status": "blocked",
+  "requirement_ids": [
+    "REG-08"
+  ],
+  "threat_ids": [
+    "TM-15"
+  ],
+  "engineering_task_ids": [
+    "ENG-026"
+  ],
+  "expected_outcome": "Exact dependency/artifact lock, rights and digest review; SBOM for the build candidate; secrets/SAST/SCA/dependency/license/container/IaC scans as applicable.",
+  "actual_outcome": "All scan types now run. 0 findings: pip-audit (88 locked packages), npm audit (runtime), Trivy 0.77.0 fs over uv.lock, web/package-lock.json and Dockerfile (vuln + misconfig), gitleaks over 340 commits and tree (after 2 fingerprint-pinned false positives), Ruff S rules (12 reasoned suppressions). Trivy image scan of the evaluation image: 40 HIGH/CRITICAL (2 CRITICAL) in the Debian 12 base layer and system pip, 0 in the CDOS virtualenv; recorded in docs/assurance/VULNERABILITY-TRIAGE.md. CI security-scans job added (gitleaks and Trivy, SHA-pinned). Blocked on base-image remediation decisions R-1/R-2.",
+  "limitations": [
+    "Commit field is the base commit; the change is on feature/s08a-sast-license.",
+    "The new CI job has not run yet.",
+    "Critical image findings cannot be excepted to pass P1.",
+    "Independent review remains outstanding."
+  ],
+  "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+  "artifact_digests": {
+    "trivy_oci_index": "sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+    "python_base_oci_index": "sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3"
+  },
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), Docker 29.10.1, Trivy 0.77.0 (OCI image), gitleaks 8.30.1, pip-audit 2.10.1, Ruff 0.14.14; repository inputs only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T17:00:00Z",
+  "reviewer_role": "automated-local",
+  "exception_id": null
+}

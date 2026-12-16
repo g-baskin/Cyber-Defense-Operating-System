@@ -143,6 +143,9 @@ jobs:
       - name: Sync locked dependencies
         run: uv sync --locked --all-groups
 
+      - name: Python license register matches the locked environment
+        run: uv run python scripts/build_python_license_register.py --check
+
       - name: SBOM is up to date with the lock files
         run: uv run python scripts/build_sbom.py --check
 
@@ -194,3 +197,62 @@ jobs:
         run: |
           test "$PIP_AUDIT_EXIT" = "0" || { echo "pip-audit reported findings"; exit 1; }
           test "$NPM_AUDIT_EXIT" = "0" || { echo "npm audit reported findings"; exit 1; }
+
+  security-scans:
+    # S03b/S08a/S10a: secret scan over history, gating Trivy dependency and Dockerfile scan, and a
+    # report-only image scan until the base-image findings in VULNERABILITY-TRIAGE.md are fixed.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Check out source (full history for the secret scan)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+
+      - name: Secret scan (gitleaks)
+        # gitleaks/gitleaks-action v3.0.0 (immutable release); reviewed false positives are
+        # pinned by fingerprint in .gitleaksignore.
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e
+        env:
+          # Ephemeral job token, read-only via the permissions above; no stored secret.
+          GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_ENABLE_COMMENTS: "false"
+
+      - name: Dependency and Dockerfile scan (Trivy, fails on HIGH/CRITICAL)
+        # aquasecurity/trivy-action v0.36.0 (immutable release)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          version: v0.77.0
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+      - name: Build evaluation image
+        run: docker build --tag "cdos-scan:${GITHUB_SHA}" .
+
+      - name: Container image scan (Trivy, report only)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          version: v0.77.0
+          skip-setup-trivy: true
+          scan-type: image
+          image-ref: cdos-scan:${{ github.sha }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+          format: json
+          output: trivy-image.json
+
+      - name: Upload image scan report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-image-${{ github.sha }}
+          path: trivy-image.json
+          if-no-files-found: error
+          retention-days: 30
