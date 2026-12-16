@@ -1,0 +1,25 @@
+{
+  "test_id": "S01",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-01",
+    "REG-02"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-036"
+  ],
+  "expected_outcome": "Cases API never reveals another tenant's case: every case route answers 404 like a missing case.",
+  "actual_outcome": "All 9 case routes returned 404 not_found for tenant B on a tenant A case; case_not_found audited 9 times; lists scoped to the caller's tenant.",
+  "commit": "0fae560f28f45a3d9eccce9dcfc440783851cbdf",
+  "artifact_digests": {},
+  "fixture_revision": "Synthetic tenants A/B (ENG-009 harness); ENG-020 candidate use cases; synthetic agent definitions approved in memory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no model or tool execution."
+  ],
+  "exception_id": null
+}

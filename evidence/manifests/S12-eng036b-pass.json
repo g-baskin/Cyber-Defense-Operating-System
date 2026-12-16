@@ -1,0 +1,24 @@
+{
+  "test_id": "S12",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-12"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-036"
+  ],
+  "expected_outcome": "API case reads redact people below confidential clearance; writes are bearer-only strict JSON with size limits.",
+  "actual_outcome": "Analyst case detail and timeline hid actors and owner label; cookies ignored (401); 413/415/422 enforced.",
+  "commit": "0fae560f28f45a3d9eccce9dcfc440783851cbdf",
+  "artifact_digests": {},
+  "fixture_revision": "Synthetic tenants A/B (ENG-009 harness); ENG-020 candidate use cases; synthetic agent definitions approved in memory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no model or tool execution."
+  ],
+  "exception_id": null
+}

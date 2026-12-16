@@ -1,0 +1,25 @@
+{
+  "test_id": "S06",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-06",
+    "AI-005"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-036"
+  ],
+  "expected_outcome": "Agents propose only through the API; a human other than the author reviews.",
+  "actual_outcome": "Agent verdict via API stayed proposed; agent review and close got 403; self-review 403; human confirmation succeeded.",
+  "commit": "0fae560f28f45a3d9eccce9dcfc440783851cbdf",
+  "artifact_digests": {},
+  "fixture_revision": "Synthetic tenants A/B (ENG-009 harness); ENG-020 candidate use cases; synthetic agent definitions approved in memory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no model or tool execution."
+  ],
+  "exception_id": null
+}

@@ -1,0 +1,24 @@
+{
+  "test_id": "S04",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-04"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-036"
+  ],
+  "expected_outcome": "Every API case read and write is audited in the same transaction as the change.",
+  "actual_outcome": "Audit rows recorded allowed reads/assessments and denied self-review and link conflicts; an oversized request (413) wrote no audit row.",
+  "commit": "0fae560f28f45a3d9eccce9dcfc440783851cbdf",
+  "artifact_digests": {},
+  "fixture_revision": "Synthetic tenants A/B (ENG-009 harness); ENG-020 candidate use cases; synthetic agent definitions approved in memory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no model or tool execution."
+  ],
+  "exception_id": null
+}
