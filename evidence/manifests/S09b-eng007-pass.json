@@ -1,0 +1,27 @@
+{
+  "test_id": "S09b",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-09"
+  ],
+  "threat_ids": [
+    "TM-04",
+    "TM-11"
+  ],
+  "engineering_task_ids": [
+    "ENG-007"
+  ],
+  "expected_outcome": "Stale lease, duplicate, cancel, revoke, timeout and fencing cases never let a stale attempt overwrite the job.",
+  "actual_outcome": "Idempotent resubmit returns the original job and does not extend its deadline; two concurrent workers produce one lease; expired leases requeue within the attempt cap and time out at the cap; old-attempt and post-cancel completions are denied stale_fencing_token; retry is capped at 2 attempts; deadline expiry times out.",
+  "commit": "89b9dbe54a8a4ac95f90132bd270e687291bfbdf",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned digest on 127.0.0.1:5544, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-15T23:30:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Global active/queued caps not enforced (per-tenant only); application clock, clock-failure case untested.",
+    "Local run on a non-pinned interpreter/uv; independent review, including of the SECURITY DEFINER job audit function, remains required."
+  ],
+  "exception_id": null
+}
