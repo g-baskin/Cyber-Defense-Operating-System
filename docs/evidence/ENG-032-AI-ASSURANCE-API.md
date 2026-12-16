@@ -24,7 +24,7 @@ Traceability: ENG-032 backend portion; AI-001, AI-002, AI-005, AI-006; V17, V18 
   - `/api/v1/ai/framework-evidence`: per-requirement evidence state for the tenant's linked use case, with mapping version, revision, review status and digest. Every requirement and the response carry `conformance: "not_assessed"` and a no-conformance statement.
 - Snapshots come from `cdos.ai_assurance.workspace.build_snapshot`, a server-configured store (`StaticAIAssuranceStore`). P1 ships no tenant AI data; with no store configured the API answers `service_unavailable`.
 - **Risk register.** `docs/THREAT-MODEL.md` now has AI P1 rows for AI-T01, T03, T04, T05, T06 and T08, each with status, owner role and evidence. Nothing is waived; all rows stay open beyond the synthetic boundary.
-- **OpenAPI.** `docs/api/openapi-v1.json` was regenerated and the workspace route count moved from 15 to 20.
+- **OpenAPI.** `docs/api/openapi-v1.json` was regenerated and the workspace route count moved from 16 to 21 (15 ENG-023a paths, 1 ENG-039 export, 5 ENG-032 AI paths).
 
 ## Verification
 
