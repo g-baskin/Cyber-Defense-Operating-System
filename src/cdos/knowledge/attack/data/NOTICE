@@ -1,0 +1,31 @@
+MITRE ATT&CK(R) Enterprise knowledge subset
+
+Files: enterprise-20.1.json, enterprise-20.1.manifest.json
+
+Source: MITRE ATT&CK Enterprise version 20.1, STIX 2.1 bundle from
+https://github.com/mitre-attack/attack-stix-data tag v20.1,
+commit f59b03ecf828579d5f9e93683ce25b7e2e5fd9d7,
+file enterprise-attack/enterprise-attack-20.1.json,
+SHA-256 539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5,
+retrieved 2026-12-15.
+
+(c) 2026 The MITRE Corporation. This work is reproduced and distributed with the
+permission of The MITRE Corporation.
+
+License: The MITRE Corporation (MITRE) hereby grants you a non-exclusive, royalty-free
+license to use ATT&CK(R) for research, development, and commercial purposes. Any copy you
+make for such purposes is authorized provided that you reproduce MITRE's copyright
+designation and this license in any such copy.
+
+Disclaimer: MITRE does not claim ATT&CK enumerates all possibilities for the types of
+actions and behaviors documented as part of its adversary model and framework of
+techniques. ATT&CK is provided "AS IS" without warranties. Full terms:
+https://attack.mitre.org/resources/legal-and-branding/terms-of-use/
+
+Modification: CDOS scripts/attack_import.py reduced the bundle to identifiers, names, short
+structured fields (tactics, platforms, status flags, parent links, detection strategy,
+analytic and data component references with log source names/channels) and ATT&CK URLs.
+Descriptions, citations and other prose were omitted. MITRE ATT&CK and ATT&CK are
+registered trademarks of The MITRE Corporation. This subset is not endorsed by MITRE.
+These ATT&CK files are distributed under the MITRE terms above, not the CDOS Apache-2.0
+license.

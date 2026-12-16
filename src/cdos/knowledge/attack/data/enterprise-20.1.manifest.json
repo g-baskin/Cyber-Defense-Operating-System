@@ -1,0 +1,28 @@
+{
+ "counts": {
+  "analytics": 1773,
+  "data_components": 109,
+  "detection_strategies": 708,
+  "subtechniques_current": 479,
+  "tactics": 15,
+  "techniques_current": 227,
+  "techniques_revoked_or_deprecated": 161
+ },
+ "generator": "scripts/attack_import.py",
+ "output": {
+  "file": "enterprise-20.1.json",
+  "sha256": "1a211bce953fd5b5fdaa224901237dd599cd3d1d333a93a304e7069a084e332d",
+  "size_bytes": 1996323
+ },
+ "schema": "cdos.attack-subset-manifest/1",
+ "source": {
+  "commit": "f59b03ecf828579d5f9e93683ce25b7e2e5fd9d7",
+  "domain": "enterprise-attack",
+  "retrieved": "2026-12-15",
+  "sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+  "size_bytes": 55277605,
+  "tag": "v20.1",
+  "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/f59b03ecf828579d5f9e93683ce25b7e2e5fd9d7/enterprise-attack/enterprise-attack-20.1.json",
+  "version": "20.1"
+ }
+}
