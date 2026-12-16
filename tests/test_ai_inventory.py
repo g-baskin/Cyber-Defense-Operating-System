@@ -31,12 +31,19 @@ from cdos.ai_assurance.inventory import (
     AIInventoryErrorCode,
     AssetKind,
     InventoryState,
+    Relation,
+    RelationType,
     UnknownField,
 )
 from cdos.ai_assurance.service import MAX_SNAPSHOT_ASSETS, parse_declaration, snapshot_content
 from cdos.compliance.assessment import EvidenceInput, EvidenceStatus
 from cdos.domain.identity import PrincipalContext, Role, TenantResource
-from cdos.evidence.models import EvidenceKind, canonical_json, parse_evidence_draft
+from cdos.evidence.models import (
+    MAX_CONTENT_BYTES,
+    EvidenceKind,
+    canonical_json,
+    parse_evidence_draft,
+)
 from cdos.policy.engine import Operation, PolicyRequest, constraints_for, evaluate
 
 NOW = datetime(2026, 12, 16, tzinfo=UTC)
@@ -127,13 +134,13 @@ def test_a03_forbidden_sensitive_fields_rejected_at_any_depth(field: str) -> Non
     )
 
 
-def _record(index: int) -> AIAssetVersion:
+def _record(index: int, relations: int = 0, kind: AssetKind = AssetKind.MODEL) -> AIAssetVersion:
     return AIAssetVersion(
         tenant_id=TENANT,
         asset_id=uuid4(),
         version=1,
-        kind=AssetKind.MODEL,
-        display_name=f"model-{index}",
+        kind=kind,
+        display_name=f"asset-{index}",
         inventory_state=InventoryState.UNKNOWN,
         owner_ref=None,
         purpose="Secret purpose text that must not reach the snapshot.",
@@ -141,8 +148,11 @@ def _record(index: int) -> AIAssetVersion:
         risk_tier="not_assessed",
         lifecycle="unknown",
         unknowns=(UnknownField.OWNER,),
-        attributes={"kind": "model"},
-        relations=(),
+        attributes={"kind": kind.value},
+        relations=tuple(
+            Relation(relation=RelationType.USES_MODEL, target_asset_id=uuid4())
+            for _ in range(relations)
+        ),
         agent_definition_ids=(),
         tool_definition_ids=(),
         recorded_by=uuid4(),
@@ -152,10 +162,7 @@ def _record(index: int) -> AIAssetVersion:
     )
 
 
-def test_a03_snapshot_is_minimized_and_fits_evidence_contract() -> None:
-    content = snapshot_content([_record(i) for i in range(MAX_SNAPSHOT_ASSETS)], True)
-    text = canonical_json(content).decode()
-    assert "Secret purpose text" not in text and "purpose" not in text
+def _sealable(content: dict[str, Any]) -> None:
     draft = parse_evidence_draft(
         {
             "kind": "ai_inventory_snapshot",
@@ -172,7 +179,34 @@ def test_a03_snapshot_is_minimized_and_fits_evidence_contract() -> None:
         }
     )
     assert draft.kind is EvidenceKind.AI_INVENTORY_SNAPSHOT
-    assert content["truncated"] is True and content["owner_unknown_count"] == MAX_SNAPSHOT_ASSETS
+    assert len(canonical_json(content)) <= MAX_CONTENT_BYTES
+
+
+def test_a03_snapshot_is_minimized_and_fits_evidence_contract() -> None:
+    small = snapshot_content([_record(i) for i in range(3)], False)
+    _sealable(small)
+    assert small["truncated"] is False and small["asset_count"] == 3
+    assert small["owner_unknown_count"] == 3
+    content = snapshot_content([_record(i) for i in range(MAX_SNAPSHOT_ASSETS)], True)
+    text = canonical_json(content).decode()
+    assert "Secret purpose text" not in text and "purpose" not in text
+    _sealable(content)
+    assert content["truncated"] is True and content["more_available"] is True
+
+
+def test_snapshot_bounded_by_serialized_size_with_relation_heavy_use_cases() -> None:
+    records = [_record(i, relations=20, kind=AssetKind.USE_CASE) for i in range(20)]
+    content = snapshot_content(records, False)
+    _sealable(content)
+    included = content["asset_count"]
+    assert 0 < included < 20
+    assert content["truncated"] is True and content["more_available"] is False
+    assert content["omitted_for_size_count"] == 20 - included
+    assert content["counts_by_kind"] == {"use_case": included}
+    assert [a["asset_id"] for a in content["assets"]] == [
+        str(r.asset_id) for r in records[:included]
+    ]
+    assert all(len(a["relations"]) == 20 for a in content["assets"])
 
 
 # -- A04: the model cannot authorize itself (existing policy interface) ----------------------

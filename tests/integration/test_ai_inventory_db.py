@@ -30,7 +30,13 @@ from cdos.ai_assurance.service import AIInventoryService, parse_declaration
 from cdos.audit.persistence import PostgresAuditAppender
 from cdos.audit.service import AuditedAuthorizationDenied, AuditService
 from cdos.domain.identity import PrincipalContext
-from cdos.evidence.models import EvidenceKind, EvidenceRef, verify_integrity
+from cdos.evidence.models import (
+    MAX_CONTENT_BYTES,
+    EvidenceKind,
+    EvidenceRef,
+    canonical_json,
+    verify_integrity,
+)
 from cdos.evidence.service import EvidenceService
 from cdos.jobs.models import parse_job_submission
 from cdos.jobs.service import JobService
@@ -393,3 +399,56 @@ def test_snapshot_sealed_as_ai_inventory_snapshot(env: Env) -> None:
         env.p("a.analyst"), EvidenceRef(tenant_id=sealed.tenant_id, evidence_id=sealed.evidence_id)
     )
     assert read.record_digest == sealed.record_digest
+
+
+def test_relation_insert_into_committed_version_rejected(env: Env, runtime_engine: Engine) -> None:
+    admin = env.p("a.admin")
+    model = env.service.register(admin, decl("model"))
+    other = env.service.register(admin, decl("model"))
+    use_case = env.service.register(
+        admin, decl(relations=[{"relation": "uses_model", "target_asset_id": str(model.asset_id)}])
+    )
+    v2 = env.service.update(admin, use_case.asset_id, decl(owner_ref="team:x"), expected_version=1)
+    tenant = TENANT_A.tenant_id
+    for version in (1, v2.version):
+        with tenant_transaction(runtime_engine, tenant) as connection, pytest.raises(DBAPIError):
+            connection.execute(
+                insert(ai_asset_relation).values(
+                    tenant_id=tenant,
+                    asset_id=use_case.asset_id,
+                    version=version,
+                    relation="uses_model",
+                    target_asset_id=other.asset_id,
+                )
+            )
+    history = env.service.history(admin, use_case.asset_id)
+    assert [len(h.relations) for h in history] == [1, 0]
+    # The service path still writes relations together with a new version.
+    v3 = env.service.update(
+        admin,
+        use_case.asset_id,
+        decl(relations=[{"relation": "uses_model", "target_asset_id": str(other.asset_id)}]),
+        expected_version=2,
+    )
+    assert env.service.get(admin, use_case.asset_id, version=3).relations == v3.relations
+
+
+def test_snapshot_size_bounded_for_relation_heavy_inventory(env: Env) -> None:
+    admin = env.p("a.admin")
+    models = [env.service.register(admin, decl("model")) for _ in range(20)]
+    relations = [{"relation": "uses_model", "target_asset_id": str(m.asset_id)} for m in models]
+    for _ in range(20):
+        env.service.register(admin, decl(relations=relations))
+    job_id = env.job("a.admin")
+    sealed = env.service.snapshot(
+        admin,
+        env.evidence,
+        job_id=job_id,
+        window_start=env.clock.now() - timedelta(days=1),
+        window_end=env.clock.now(),
+    )
+    content = sealed.content
+    assert verify_integrity(sealed) and content["truncated"] is True
+    assert len(canonical_json(content)) <= MAX_CONTENT_BYTES
+    assert content["asset_count"] + content["omitted_for_size_count"] == 40
+    assert content["more_available"] is False

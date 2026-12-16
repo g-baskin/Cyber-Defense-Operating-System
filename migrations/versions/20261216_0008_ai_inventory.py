@@ -185,7 +185,23 @@ def upgrade() -> None:
         """
         CREATE FUNCTION cdos_ai_immutable_guard() RETURNS trigger
         LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $fn$
+        DECLARE
+          created_by text;
         BEGIN
+          IF TG_OP = 'INSERT' THEN
+            -- Relations belong to exactly one version and may only be written by the
+            -- transaction that created that version (its xmin is the current top-level
+            -- transaction ID, compared modulo 2^32). Committed versions stay closed.
+            SELECT xmin::text INTO created_by FROM public.ai_asset_version
+             WHERE tenant_id = NEW.tenant_id AND asset_id = NEW.asset_id
+               AND version = NEW.version;
+            IF created_by IS NULL OR created_by
+               <> (pg_current_xact_id()::text::bigint % 4294967296)::text THEN
+              RAISE EXCEPTION 'relations can only be added with a new version'
+                USING ERRCODE = '42501';
+            END IF;
+            RETURN NEW;
+          END IF;
           RAISE EXCEPTION 'AI inventory relations are immutable' USING ERRCODE = '42501';
         END
         $fn$
@@ -216,7 +232,7 @@ def upgrade() -> None:
         "ON ai_asset_version FOR EACH ROW EXECUTE FUNCTION cdos_ai_asset_version_guard()"
     )
     op.execute(
-        "CREATE TRIGGER ai_asset_relation_guard BEFORE UPDATE OR DELETE "
+        "CREATE TRIGGER ai_asset_relation_guard BEFORE INSERT OR UPDATE OR DELETE "
         "ON ai_asset_relation FOR EACH ROW EXECUTE FUNCTION cdos_ai_immutable_guard()"
     )
     op.execute(

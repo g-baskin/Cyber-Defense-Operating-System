@@ -55,6 +55,11 @@ class AIInventoryRepository:
             raise RuntimeError("concurrent AI inventory update")
 
     def insert_version(self, record: AIAssetVersion) -> None:
+        """Insert a new version and its relations together; there is no separate relation write.
+
+        The database also refuses relation rows for any version not created by the current
+        transaction (migration 20261216_0008 relation guard).
+        """
         values = record.model_dump(mode="json", exclude={"relations"})
         for key in ("tenant_id", "asset_id", "recorded_by", "request_id"):
             values[key] = getattr(record, key)

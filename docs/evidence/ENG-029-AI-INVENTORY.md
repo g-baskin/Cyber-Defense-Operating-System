@@ -13,11 +13,11 @@ Traceability: ENG-029; AI-001, AI-002 (register and candidate mapping), AI-004, 
   - `snapshot`.
 
   Every call goes through the policy engine (resource type `ai_inventory`; tenant admin may write, analyst may read) and protected audit. The tenant comes only from the principal. Another tenant's asset reads as not found. Agent and tool references reuse the ENG-033 registry (`unresolved_use_case_references`), so unknown or out-of-scope agents and tools are rejected. `model_requested=True` is denied by the existing policy interface (`model_execution_disabled`) and audited (A04).
-- Evidence minimization (AI-004): prompt, output, secret, credential and reasoning key names are rejected at any depth with `sensitive_field_rejected`. Attributes are closed typed fields. Snapshots are sealed through ENG-008 as `ai_inventory_snapshot` (at most 20 assets, flagged `truncated` beyond that) and carry IDs, states, labels and digests only, with no purpose text.
+- Evidence minimization (AI-004): prompt, output, secret, credential and reasoning key names are rejected at any depth with `sensitive_field_rejected`. Attributes are closed typed fields. Snapshots are sealed through ENG-008 as `ai_inventory_snapshot` and carry IDs, states, labels and digests only, with no purpose text. A snapshot reads at most 50 current versions and adds assets until the next one would push the canonical JSON past the ENG-008 16,384-byte cap. Assets that did not fit are counted in `omitted_for_size_count`; `more_available` and `truncated` are set; counts describe included assets only.
 - Migration `20261216_0008_ai_inventory` (chains to `20261216_0007`) adds the tables `ai_asset`, `ai_asset_version` and `ai_asset_relation` with these protections:
   - forced RLS;
   - composite tenant foreign keys, so relations cannot reference another tenant;
-  - append-only triggers on versions and relations;
+  - append-only triggers on versions and relations; relation rows can only be inserted by the transaction that created their version (BEFORE INSERT guard comparing the version row's `xmin` with the current transaction ID), so a committed version cannot gain relations;
   - a head pointer that may only advance by one;
   - checks for explicit unknowns, `declared` requiring an owner, and forbidden attribute keys.
 
@@ -47,7 +47,7 @@ Sources checked:
 ## Verification
 
 - Pinned image `postgres:16.16-bookworm@sha256:cd0e9518…` on 127.0.0.1:5551. Preflight passed, then provisioning, `alembic upgrade head` (0001→0008), downgrade 0008→0007 and upgrade again. `alembic heads` shows a single head, 0008.
-- `uv run --frozen ruff check .` and `uv run --frozen mypy src` pass. The full `uv run --frozen pytest -q -rs` with integration enabled gave 904 passed and 0 skipped (65 of them new ENG-029 tests). Manifests: `evidence/manifests/{A01,A02,A03,A04,V17}-eng029-pass.json`.
+- `uv run --frozen ruff check .` and `uv run --frozen mypy src` pass. The full `uv run --frozen pytest -q -rs` with integration enabled gave 907 passed and 0 skipped (68 ENG-029 tests). This includes the PR #25 review fixes: a runtime-role relation insert into an older committed version is rejected, and a snapshot of 20 use cases with 20 relations each stays under the cap and is marked truncated. Manifests: `evidence/manifests/{A01,A02,A03,A04,V17}-eng029-pass.json`.
 - New tests: `tests/test_ai_inventory.py` (unit) and `tests/integration/test_ai_inventory_db.py` (PostgreSQL).
 
 ## Limitations
@@ -56,4 +56,5 @@ Sources checked:
 - Synthetic, P1 scope only: no discovery, no model evaluation, no provider due diligence. The register and mapping are candidates. Approval would record review of the mapping, never conformance.
 - Free-text `purpose` is bounded to one line of 300 characters and excluded from snapshots, but its content is not scanned.
 - The ENG-033 registry is in memory, so registry references are checked when an asset is registered or updated and are not re-checked later.
-- Snapshot size is capped at 20 assets per evidence record.
+- Snapshots are bounded to 50 rows read and to the 16 KiB content cap. Truncated snapshots list counts, not the omitted assets.
+- The relation guard assumes versions are inserted at the top level of a transaction, not in a savepoint, which is how the service writes them. A savepoint-created version would be refused, failing closed.

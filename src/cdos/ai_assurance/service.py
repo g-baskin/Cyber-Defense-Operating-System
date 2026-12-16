@@ -40,11 +40,13 @@ from cdos.ai_assurance.repository import AIInventoryRepository
 from cdos.audit.service import AuditService
 from cdos.domain.identity import PrincipalContext, TenantResource
 from cdos.evidence.models import (
+    MAX_CONTENT_BYTES,
     Classification,
     EvidenceDraft,
     EvidenceKind,
     RetentionClass,
     SealedEvidence,
+    canonical_json,
 )
 from cdos.evidence.service import EvidenceService
 from cdos.persistence.database import tenant_transaction
@@ -52,8 +54,8 @@ from cdos.policy.engine import Operation, PolicyRequest, PrincipalValidator
 
 _T = TypeVar("_T")
 AI_INVENTORY_RESOURCE_TYPE = "ai_inventory"
-# Bounded so the canonical snapshot stays under the ENG-008 16 KiB content cap.
-MAX_SNAPSHOT_ASSETS = 20
+# Row bound for one snapshot read; the serialized-size bound is applied while building.
+MAX_SNAPSHOT_ASSETS = 50
 SNAPSHOT_SCHEMA = "cdos.ai-inventory-snapshot.1"
 _REGISTRY_KINDS = frozenset({AssetKind.AI_SYSTEM, AssetKind.USE_CASE})
 E = AIInventoryErrorCode
@@ -328,7 +330,7 @@ class AIInventoryService:
             rows = repo.page(None, None, MAX_SNAPSHOT_ASSETS + 1)
             return rows[:MAX_SNAPSHOT_ASSETS], len(rows) > MAX_SNAPSHOT_ASSETS
 
-        records, truncated = self._read(principal, Operation.LIST, UUID(principal.tenant_id), work)
+        records, more = self._read(principal, Operation.LIST, UUID(principal.tenant_id), work)
         draft = EvidenceDraft(
             kind=EvidenceKind.AI_INVENTORY_SNAPSHOT,
             classification=classification,
@@ -340,47 +342,70 @@ class AIInventoryService:
             window_start=window_start,
             window_end=window_end,
             retention_class=retention_class,
-            content=snapshot_content(records, truncated),
+            content=snapshot_content(records, more),
         )
         return evidence.seal(principal, draft)
 
 
-def snapshot_content(records: list[AIAssetVersion], truncated: bool) -> dict[str, Any]:
-    """Minimized snapshot: identifiers, states, labels and digests only (no purpose text)."""
-    counts: dict[str, int] = {}
-    for record in records:
-        counts[record.kind.value] = counts.get(record.kind.value, 0) + 1
-    content: dict[str, Any] = {
-        "snapshot_schema": SNAPSHOT_SCHEMA,
-        "asset_count": len(records),
-        "truncated": truncated,
-        "unknown_or_shadow_count": sum(
-            r.inventory_state is not InventoryState.DECLARED for r in records
-        ),
-        "owner_unknown_count": sum(r.owner_ref is None for r in records),
-        "counts_by_kind": dict(sorted(counts.items())),
-        "assets": [
-            {
-                "asset_id": str(r.asset_id),
-                "kind": r.kind.value,
-                "version": r.version,
-                "inventory_state": r.inventory_state.value,
-                "lifecycle": r.lifecycle.value,
-                "risk_tier": r.risk_tier.value,
-                "owner_ref": r.owner_ref,
-                "data_classes": [c.value for c in r.data_classes],
-                "unknowns": [u.value for u in r.unknowns],
-                "relations": [
-                    {"relation": x.relation.value, "target": str(x.target_asset_id)}
-                    for x in r.relations
-                ],
-                "agent_refs": list(r.agent_definition_ids),
-                "tool_refs": list(r.tool_definition_ids),
-                "content_digest": r.content_digest,
-            }
-            for r in records
+def _snapshot_asset(r: AIAssetVersion) -> dict[str, Any]:
+    return {
+        "asset_id": str(r.asset_id),
+        "kind": r.kind.value,
+        "version": r.version,
+        "inventory_state": r.inventory_state.value,
+        "lifecycle": r.lifecycle.value,
+        "risk_tier": r.risk_tier.value,
+        "owner_ref": r.owner_ref,
+        "data_classes": [c.value for c in r.data_classes],
+        "unknowns": [u.value for u in r.unknowns],
+        "relations": [
+            {"relation": x.relation.value, "target": str(x.target_asset_id)} for x in r.relations
         ],
+        "agent_refs": list(r.agent_definition_ids),
+        "tool_refs": list(r.tool_definition_ids),
+        "content_digest": r.content_digest,
     }
+
+
+def _summary(included: list[AIAssetVersion], omitted: int, more: bool) -> dict[str, Any]:
+    counts: dict[str, int] = {}
+    for record in included:
+        counts[record.kind.value] = counts.get(record.kind.value, 0) + 1
+    return {
+        "snapshot_schema": SNAPSHOT_SCHEMA,
+        "asset_count": len(included),
+        "omitted_for_size_count": omitted,
+        "more_available": more,
+        "truncated": omitted > 0 or more,
+        "unknown_or_shadow_count": sum(
+            r.inventory_state is not InventoryState.DECLARED for r in included
+        ),
+        "owner_unknown_count": sum(r.owner_ref is None for r in included),
+        "counts_by_kind": dict(sorted(counts.items())),
+    }
+
+
+def snapshot_content(records: list[AIAssetVersion], more_available: bool) -> dict[str, Any]:
+    """Minimized snapshot: identifiers, states, labels and digests only (no purpose text).
+
+    Assets are added in order while the canonical JSON stays within the ENG-008
+    ``MAX_CONTENT_BYTES`` cap; the rest are counted in ``omitted_for_size_count`` and the
+    snapshot is marked ``truncated``. Counts describe the included assets only.
+    """
+    included: list[AIAssetVersion] = []
+    assets: list[dict[str, Any]] = []
+    for position, record in enumerate(records):
+        candidate = assets + [_snapshot_asset(record)]
+        remaining = len(records) - position - 1
+        trial = _summary(included + [record], remaining, more_available) | {"assets": candidate}
+        if len(canonical_json(trial)) > MAX_CONTENT_BYTES:
+            break
+        included.append(record)
+        assets = candidate
+    content = _summary(included, len(records) - len(included), more_available)
+    content["assets"] = assets
+    if len(canonical_json(content)) > MAX_CONTENT_BYTES:  # pragma: no cover - loop invariant
+        raise AIInventoryError(E.INVALID_DECLARATION)
     if find_forbidden_keys(content):  # pragma: no cover - construction never adds them
         raise AIInventoryError(E.SENSITIVE_FIELD_REJECTED)
     return content
