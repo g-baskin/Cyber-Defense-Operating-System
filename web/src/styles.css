@@ -85,10 +85,11 @@ pre.content { background: #fff; border: 1px solid var(--rule); padding: 0.75rem;
 .status-approved { font-weight: 600; }
 .status-other { color: var(--muted); }
 
-/* The full-ID popup anchors to the topbar so it stays on screen at narrow widths. */
+/* The full-ID popup anchors to the topbar so it stays on screen at narrow widths. Its text is
+   visual only (empty alt text); screen readers get the full ID from the hidden span. */
 .principal-id { white-space: nowrap; }
 .principal-id:hover::after, .principal-id:focus-visible::after {
-  content: attr(data-full); position: absolute; top: calc(100% - 0.25rem); right: 1.25rem; z-index: 2;
+  content: attr(data-full); content: attr(data-full) / ""; position: absolute; top: calc(100% - 0.25rem); right: 1.25rem; z-index: 2;
   max-width: calc(100% - 2.5rem); padding: 0.25rem 0.5rem; background: var(--paper); color: var(--ink);
   border: 1px solid var(--rule); white-space: normal; overflow-wrap: anywhere; text-align: right;
 }
