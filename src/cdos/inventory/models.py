@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Annotated, Self
 from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from cdos.connectors.capabilities import Identifier, SourceFormat, VersionLabel
+from cdos.connectors.capabilities import (
+    Identifier,
+    SourceFormat,
+    SourceInventory,
+    VersionLabel,
+)
 
 DisplayName = Annotated[
     str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,119}$", max_length=120)
@@ -194,6 +200,15 @@ class OwnerHistoryEntry(_Frozen):
 class SourcePage(_Frozen):
     items: tuple[SourceRecord, ...]
     next_after: UUID | None = None
+
+
+@dataclass(frozen=True)
+class QueryInventoryResult:
+    """ENG-006 lookup plus completeness; ``truncated`` means partial, never verified absence."""
+
+    inventory: SourceInventory
+    exported: int
+    truncated: bool
 
 
 class SkippedCandidate(_Frozen):

@@ -150,7 +150,13 @@ def append_engine() -> Iterator[Engine]:
 
 class Services:
     def __init__(
-        self, runtime: Engine, appender: Any, identity: IdentityHarness, catalog: Catalog
+        self,
+        runtime: Engine,
+        appender: Any,
+        identity: IdentityHarness,
+        catalog: Catalog,
+        environments_a: frozenset[str] = frozenset({"lab-a", "lab-b"}),
+        **bounds: int,
     ) -> None:
         self.identity = identity
         self.audit = AuditService(appender, clock=identity.clock)
@@ -165,10 +171,11 @@ class Services:
                 ProfileBinding(connector_id=CONNECTOR, profile_id=UNREVIEWED),
             ),
             scopes=(
-                InventoryScope(tenant_id=TENANT_A, environments=frozenset({"lab-a", "lab-b"})),
+                InventoryScope(tenant_id=TENANT_A, environments=environments_a),
                 InventoryScope(tenant_id=TENANT_B, environments=frozenset({"lab-a"})),
             ),
             clock=identity.clock,
+            **bounds,
         )
 
     def principal(self, key: str) -> PrincipalContext:
@@ -351,7 +358,9 @@ def test_f07_discovery_keeps_same_name_ambiguous_until_resolved_with_evidence(
     assert eligible.eligibility is Eligibility.ELIGIBLE and eligible.row_version == 4
 
     # Only resolved, eligible, still-approved sources reach the ENG-006 query lookup.
-    inventory = services.service.query_inventory(admin)
+    result = services.service.query_inventory(admin)
+    assert (result.exported, result.truncated) == (1, False)
+    inventory = result.inventory
     assert inventory.lookup(str(TENANT_A), str(edge_a.source_id)) is not None
     assert inventory.lookup(str(TENANT_A), str(edge_b.source_id)) is None
     assert inventory.lookup(str(TENANT_A), str(by_key["syn-core-fw-01"].source_id)) is None
@@ -555,3 +564,71 @@ def test_audit_failure_rolls_back_mutation(
     assert failing.audit.degraded
     assert admin_rows("SELECT count(*) AS n FROM source_instance") == [{"n": 0}]
     assert [(r["phase"], r["result"]) for r in audit_rows()] == [("decision", "allowed")] * 2
+
+
+def test_discovery_report_reflects_final_persisted_state(services: Services) -> None:
+    admin = services.principal("a.admin")
+    report = services.service.discover(admin, DiscoveryFixture.SYNTHETIC_NETWORK_V1)
+    edges = [s for s in report.registered if s.display_name == "edge-fw-01"]
+    assert len(edges) == 2
+    assert {s.resolution for s in edges} == {Resolution.AMBIGUOUS}
+    for item in report.registered:
+        assert services.service.get(admin, item.source_id) == item
+
+
+def _eligible(services: Services, admin: PrincipalContext, name: str, environment: str) -> UUID:
+    source = services.service.register(
+        admin, declaration(display_name=name, environment=environment)
+    )
+    services.service.set_eligibility(
+        admin, source.source_id, Eligibility.ELIGIBLE, EligibilityReason.IN_AUTHORIZED_SCOPE
+    )
+    return source.source_id
+
+
+def test_query_inventory_rechecks_current_scope_and_flags_truncation(
+    runtime_engine: Engine, append_engine: Engine, identity_harness: IdentityHarness
+) -> None:
+    def build(catalog: Catalog, environments: frozenset[str], **bounds: int) -> Services:
+        return Services(
+            runtime_engine,
+            PostgresAuditAppender(append_engine),
+            identity_harness,
+            catalog,
+            environments,
+            **bounds,
+        )
+
+    wide = build(APPROVED_CATALOG, frozenset({"lab-a", "lab-b"}))
+    admin = wide.principal("a.admin")
+    lab_a = _eligible(wide, admin, "scope-a-1", "lab-a")
+    lab_b = {_eligible(wide, admin, f"scope-b-{n}", "lab-b") for n in range(3)}
+    full = wide.service.query_inventory(admin)
+    assert (full.exported, full.truncated) == (4, False)
+
+    # Scope narrowed after registration: lab-b sources are excluded before the limit applies,
+    # so a limit of 1 with batch size 1 still returns the only in-scope source, complete.
+    narrow = build(
+        APPROVED_CATALOG, frozenset({"lab-a"}), query_inventory_limit=1, query_batch_size=1
+    )
+    narrowed = narrow.service.query_inventory(admin)
+    assert (narrowed.exported, narrowed.truncated) == (1, False)
+    assert narrowed.inventory.lookup(str(TENANT_A), str(lab_a)) is not None
+    assert all(narrowed.inventory.lookup(str(TENANT_A), str(s)) is None for s in lab_b)
+
+    # More qualifying sources than the injected limit: explicit truncation, never silent.
+    small = build(
+        APPROVED_CATALOG, frozenset({"lab-a", "lab-b"}), query_inventory_limit=2, query_batch_size=1
+    )
+    partial = small.service.query_inventory(admin)
+    assert (partial.exported, partial.truncated) == (2, True)
+    exact = build(
+        APPROVED_CATALOG, frozenset({"lab-a", "lab-b"}), query_inventory_limit=4, query_batch_size=3
+    )
+    complete = exact.service.query_inventory(admin)
+    assert (complete.exported, complete.truncated) == (4, False)
+
+    # Withdrawn (retired) profile revision: filtered in SQL, nothing exported, not truncated.
+    withdrawn = build(RETIRED_CATALOG, frozenset({"lab-a", "lab-b"}), query_inventory_limit=1)
+    none = withdrawn.service.query_inventory(admin)
+    assert (none.exported, none.truncated) == (0, False)

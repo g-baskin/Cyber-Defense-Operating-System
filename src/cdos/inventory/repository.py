@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, insert, select, text, update
+from sqlalchemy import func, insert, select, text, tuple_, update
 from sqlalchemy.engine import Connection
 
 from cdos.inventory.models import (
@@ -115,15 +115,40 @@ class SourceInventoryRepository:
             for row in self._connection.execute(statement)
         ]
 
-    def resolved_eligible(self, limit: int) -> list[SourceRecord]:
-        rows = self._connection.execute(
+    def exportable_batch(
+        self,
+        *,
+        approved_profiles: frozenset[tuple[str, int]],
+        environments: frozenset[str],
+        after: UUID | None,
+        limit: int,
+    ) -> list[SourceRecord]:
+        """Resolved, eligible, in-scope rows on an approved profile revision, keyset-paged.
+
+        Filtering happens in SQL before the batch limit, so withdrawn or out-of-scope rows never
+        consume the caller's budget.
+        """
+        if not approved_profiles or not environments:
+            return []
+        statement = (
             select(*_SOURCE_COLUMNS)
             .where(source_instance.c.resolution == Resolution.RESOLVED.value)
             .where(source_instance.c.eligibility == "eligible")
+            .where(source_instance.c.environment.in_(sorted(environments)))
+            .where(
+                tuple_(source_instance.c.profile_id, source_instance.c.profile_revision).in_(
+                    sorted(approved_profiles)
+                )
+            )
             .order_by(source_instance.c.source_id)
             .limit(limit)
         )
-        return [SourceRecord.model_validate(dict(row._mapping)) for row in rows]
+        if after is not None:
+            statement = statement.where(source_instance.c.source_id > after)
+        return [
+            SourceRecord.model_validate(dict(row._mapping))
+            for row in self._connection.execute(statement)
+        ]
 
     def history(self, source_id: UUID) -> list[OwnerHistoryEntry]:
         rows = self._connection.execute(

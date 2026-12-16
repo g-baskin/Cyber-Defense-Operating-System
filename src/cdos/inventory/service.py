@@ -18,7 +18,7 @@ from sqlalchemy import Engine
 from sqlalchemy.engine import Connection
 
 from cdos.audit.service import AuditService
-from cdos.catalog import Catalog, CatalogError, ProfileVersion
+from cdos.catalog import Catalog, CatalogError, ProfileVersion, ReviewStatus
 from cdos.connectors.capabilities import (
     CapabilityRegistry,
     ConnectorCapability,
@@ -45,6 +45,7 @@ from cdos.inventory.models import (
     OwnerRecord,
     OwnerStatus,
     ProfileBinding,
+    QueryInventoryResult,
     Resolution,
     SkippedCandidate,
     SourceDeclaration,
@@ -60,6 +61,7 @@ SOURCE_RESOURCE_TYPE = "source"
 # Separate resource type so the policy engine can restrict history to the tenant admin role.
 OWNER_HISTORY_RESOURCE_TYPE = "source_owner_history"
 MAX_QUERY_INVENTORY = 1000
+QUERY_BATCH_SIZE = 200
 _EVIDENCE_REF: TypeAdapter[str] = TypeAdapter(EvidenceRef)
 _UNRESOLVED = frozenset({Resolution.AMBIGUOUS, Resolution.DUPLICATE_CANDIDATE, Resolution.UNKNOWN})
 
@@ -77,7 +79,11 @@ class SourceInventoryService:
         scopes: Iterable[InventoryScope],
         clock: Callable[[], datetime],
         id_factory: Callable[[], UUID] = uuid4,
+        query_inventory_limit: int = MAX_QUERY_INVENTORY,
+        query_batch_size: int = QUERY_BATCH_SIZE,
     ) -> None:
+        if query_inventory_limit < 1 or query_batch_size < 1:
+            raise ValueError("query inventory bounds must be positive")
         self._engine = engine
         self._audit = audit
         self._validator = validator
@@ -87,6 +93,8 @@ class SourceInventoryService:
         self._scopes = {scope.tenant_id: scope.environments for scope in scopes}
         self._clock = clock
         self._ids = id_factory
+        self._query_limit = query_inventory_limit
+        self._query_batch = query_batch_size
 
     # -- policy and audit plumbing -------------------------------------------------------
 
@@ -329,9 +337,14 @@ class SourceInventoryService:
                         identity_known=candidate.identity_known,
                     )
                 )
-            return DiscoveryReport(
-                fixture=fixture, registered=tuple(registered), skipped=tuple(skipped)
-            )
+            # Report the persisted state: later same-name candidates may have demoted earlier ones.
+            final: list[SourceRecord] = []
+            for item in registered:
+                current = repo.get(item.source_id)
+                if current is None:
+                    raise InventoryError(InventoryErrorCode.SOURCE_NOT_FOUND)
+                final.append(current)
+            return DiscoveryReport(fixture=fixture, registered=tuple(final), skipped=tuple(skipped))
 
         return self._mutate(principal, Operation.CREATE, run_id, work, run_id=run_id)
 
@@ -369,34 +382,72 @@ class SourceInventoryService:
 
         return self._read(principal, Operation.READ, source_id, work, OWNER_HISTORY_RESOURCE_TYPE)
 
-    def query_inventory(self, principal: PrincipalContext) -> SourceInventory:
-        """ENG-006 lookup of resolved, eligible sources whose profile is still approved."""
+    def _approved_profiles(self) -> frozenset[tuple[str, int]]:
+        """Exact profile revisions currently approved for new use among bound profiles."""
+        approved: set[tuple[str, int]] = set()
+        for profile_id in {profile for _, profile in self._bindings}:
+            for record in self._catalog.revisions("profile", profile_id):
+                status = self._catalog.status_of("profile", profile_id, record.revision)
+                if status is ReviewStatus.APPROVED:
+                    approved.add((profile_id, record.revision))
+        return frozenset(approved)
+
+    def query_inventory(self, principal: PrincipalContext) -> QueryInventoryResult:
+        """ENG-006 lookup of resolved, eligible, in-scope sources on an approved profile.
+
+        The whole filtered population is paged in SQL batches. At most ``query_inventory_limit``
+        sources are exported; if more qualify, ``truncated`` is true and callers must treat the
+        lookup as partial rather than as verified absence.
+        """
         tenant = principal.tenant_id
+        tenant_id = UUID(tenant)
 
-        def work(repo: SourceInventoryRepository) -> SourceInventory:
+        def work(repo: SourceInventoryRepository) -> QueryInventoryResult:
+            approved = self._approved_profiles()
+            environments = self._scopes.get(tenant_id, frozenset())
             registrations: list[SourceRegistration] = []
-            for record in repo.resolved_eligible(MAX_QUERY_INVENTORY):
-                try:
-                    capability = self._capability(
-                        record.connector_id, record.profile_id, record.source_format
-                    )
-                    self._require_approved(record.profile_id, record.profile_revision)
-                except InventoryError:
-                    continue
-                if capability.capability_version != record.capability_version:
-                    continue
-                registrations.append(
-                    SourceRegistration(
-                        tenant_id=tenant,
-                        source_id=str(record.source_id),
-                        connector_id=record.connector_id,
-                        source_format=record.source_format,
-                        profile_ref=capability.profile_ref,
-                    )
+            truncated = False
+            after: UUID | None = None
+            while not truncated:
+                batch = repo.exportable_batch(
+                    approved_profiles=approved,
+                    environments=environments,
+                    after=after,
+                    limit=self._query_batch,
                 )
-            return SourceInventory(registrations, self._registry)
+                for record in batch:
+                    try:
+                        capability = self._capability(
+                            record.connector_id, record.profile_id, record.source_format
+                        )
+                        self._require_approved(record.profile_id, record.profile_revision)
+                        self._require_scope(record.tenant_id, record.environment)
+                    except InventoryError:
+                        continue
+                    if capability.capability_version != record.capability_version:
+                        continue
+                    if len(registrations) == self._query_limit:
+                        truncated = True
+                        break
+                    registrations.append(
+                        SourceRegistration(
+                            tenant_id=tenant,
+                            source_id=str(record.source_id),
+                            connector_id=record.connector_id,
+                            source_format=record.source_format,
+                            profile_ref=capability.profile_ref,
+                        )
+                    )
+                if len(batch) < self._query_batch:
+                    break
+                after = batch[-1].source_id
+            return QueryInventoryResult(
+                inventory=SourceInventory(registrations, self._registry),
+                exported=len(registrations),
+                truncated=truncated,
+            )
 
-        return self._read(principal, Operation.LIST, UUID(tenant), work)
+        return self._read(principal, Operation.LIST, tenant_id, work)
 
     # -- updates --------------------------------------------------------------------------
 
