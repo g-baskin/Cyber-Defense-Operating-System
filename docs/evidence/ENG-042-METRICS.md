@@ -15,7 +15,7 @@
 - ENG-036 case states;
 - the eligible source IDs, or `None` when the inventory is incomplete.
 
-Every record must belong to the tenant (`input_cross_tenant` otherwise).
+Every record must belong to the tenant, including each nested finding event and each case link, alert, timeline event, verdict, review and answer (`input_cross_tenant` otherwise).
 
 Each output carries the following:
 - **Ratios:** numerator, denominator, unknown and excluded counts, the window and the digests of the input records. The denominator is `None` with a reason whenever the population is not known, and only then. A percentage appears only over a known, nonzero denominator.
@@ -60,13 +60,14 @@ There is no migration, persistence, web or dependency change.
 
 ## Tests (executed)
 
-`tests/test_metrics.py` has 29 tests, with hand-derived oracles from the synthetic records it authors:
+`tests/test_metrics.py` has 33 tests, with hand-derived oracles from the synthetic records it authors:
 
 - **ATT&CK telemetry.** Adequate of mapped is 18/37 (48.65), assurance is 0/37, and per-tactic counts match the view. A partial inventory gives `inventory_partial`, and missing cloud telemetry gives `technique_telemetry_unknown`.
 - **Source health.**
   - Window 12:00: observed is 1 with an unknown denominator (1 unknown), and adequate is 1 with an unknown denominator (2 unknown).
   - Window 13:00: observed is 3/3 and adequate is 2/3; the later clean seal replaces the earlier F05 seal.
   - Analyst clearance withholds the confidential record: 2 with an unknown denominator, `withheld_above_clearance`. With no clearance everything is withheld.
+  - Only a withheld *eligible* source makes the denominator unknown. One clean eligible source plus one confidential non-eligible source gives 1/1 for an analyst, and the withheld record is still counted in the area total (Codex P2 on #48).
   - Partial and wider inventories give their reasons, and a tampered record raises.
 - **Remediation.**
   - Assigned owner is 1/2 (50.00).
@@ -86,7 +87,7 @@ There is no migration, persistence, web or dependency change.
   - Empty inputs give `no_recorded_evidence` in every area.
   - Recomputation, and reordering every input, give an identical digest; removing a record changes it.
   - Metric models reject a hidden unknown or a percentage over an unknown denominator.
-  - Mixed-tenant inputs are rejected, the wording guard passes, and the window is bounded and UTC.
+  - Mixed-tenant inputs are rejected, including a foreign timeline event, verdict or review nested in a case (Codex P1 on #48). The wording guard passes, and the window is bounded and UTC.
 - **API.**
   - For six principals each area's 200 or 403 equals the policy decision for the underlying resource and operation. Coverage and health-source responses also match the real underlying routes; the finding and case lists need database-backed services, so those areas are compared with the policy decision only.
   - The summary audits all four reads in order, and a runtime worker's summary stops at the evidence denial.
@@ -100,6 +101,7 @@ Local runs (macOS, Python 3.13.9; this deviates from the pinned 3.13.18):
 - `ruff format --check` on the changed files: pass.
 - `mypy src`: pass, 172 files.
 - After rebasing onto #42, #46 and #47: `ruff check .` pass, `mypy src` pass (183 files), OpenAPI check pass; the case area now uses `case`/read to match the merged case list; `pytest tests/test_metrics.py tests/test_workspace_api.py tests/test_repository_artifacts.py`: 74 passed.
+- After the Codex P1/P2 fixes on #48: `ruff check .` pass, `mypy src` pass (183 files), `pytest tests/test_metrics.py`: 33 passed.
 - The OpenAPI check passes.
 - `pytest tests/test_metrics.py tests/test_workspace_api.py tests/test_findings_health_api.py tests/test_repository_artifacts.py tests/test_release_assurance.py`: 110 passed.
 - **Full suite verified by CI:** the full suite is not run locally. Hosted CI on the PR runs it and is authoritative.
