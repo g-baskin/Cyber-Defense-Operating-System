@@ -33,7 +33,7 @@
 
 ## Tests (executed)
 
-`tests/test_detection_applicability.py` has 13 tests:
+`tests/test_detection_applicability.py` has 17 tests:
 
 - **Hand-authored two-tenant oracles** over F01, F02 and F03, using in-memory approved catalog revisions and use cases. All 35 use cases are checked per tenant.
   - Tenant A: 14 data_applicable, 18 data_partial, 2 data_insufficient, 1 not_applicable.
@@ -43,16 +43,21 @@
 - **States stay separate.** All 35 use cases are mapped, and configured and tested are `not_assessed`.
 - **Revoked technique.** T1562.008 is reported as `inactive_technique`, replaced by T1685.002.
 - **Missing data gives `data_unknown`, never insufficient**, for a missing cloud source, missing quality evidence, and a source pinned to a candidate revision.
+- **Review fixes (PR #32):**
+  - Digests sort every set before hashing. A subprocess replay under `PYTHONHASHSEED` 1, 2 and 12345 gives identical digests.
+  - Each source names its exact mapping ID and revision. Two mapping chains with the same revision number resolve identically in both insertion orders. A missing ID (`mapping_not_declared`) or an unknown ID (`mapping_not_in_catalog`) gives unknown; no mapping is ever chosen implicitly.
+  - A required field with only `unknown` observations gives `data_unknown` with reason `applicability_undetermined`. Mixed missing-and-unknown observations stay insufficient.
+  - No oracle case changed: no fixture case has a required field with only unknown observations.
 - **Other checks:** an incomplete inventory gives a `None` denominator; cross-tenant and duplicate sources are rejected; candidates need opt-in and are labelled; the wording guard holds for both tenants; and replay is deterministic, with digests that change when inputs change.
 
-Local run on the pre-rebase branch (macOS, Python 3.13.9; this deviates from the pinned 3.13.18):
+Local runs (macOS, Python 3.13.9; this deviates from the pinned 3.13.18):
 
 - `ruff check .`: pass.
 - `ruff format --check`: passes for the changed files. The three files already unformatted on `origin/main` were not touched.
-- `mypy src`: pass, 119 files.
-- `pytest`: **1087 passed, 111 skipped, 1 warning** in 2m18s. The skips are the PostgreSQL integration tests, because no database URLs were configured.
-
-After rebasing on `origin/main` 9a066ab (which brought in catalog, model and normalizer changes from the AI telemetry and findings packages): `ruff check .` passes, `mypy src` passes (134 files), and the affected tests pass (148 across applicability, use cases, ENG-021 quality, health, repository artifacts and findings). The full suite was not re-run after the rebase.
+- `mypy src`: pass, 134 files (after the review fixes).
+- `pytest tests/test_detection_applicability.py`: 17 passed (after the review fixes).
+- Before the review fixes, the full local suite gave 1087 passed, 111 skipped (PostgreSQL integration, no database configured) and 1 warning.
+- **Full suite verified by CI:** after the review fixes, the full suite is not run locally. Hosted CI on PR #32 runs it and is authoritative.
 
 ## Limitations
 
