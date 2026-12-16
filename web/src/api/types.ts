@@ -334,7 +334,7 @@ export interface FrameworkEvidenceView {
   conformance: "not_assessed";
 }
 
-/* ENG-036b /api/v1/cases (read endpoints only; contract provisional until that PR merges). */
+/* ENG-036b /api/v1/cases (read endpoints only; checked against docs/api/openapi-v1.json). */
 
 export interface CaseSummaryView {
   case_id: string;
