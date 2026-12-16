@@ -47,6 +47,7 @@ class RecordClass(StrEnum):
     EVIDENCE_NORMALIZED_EVENT_SAMPLE = "evidence_normalized_event_sample"
     EVIDENCE_ASSESSMENT_OUTPUT = "evidence_assessment_output"
     EVIDENCE_AI_INVENTORY_SNAPSHOT = "evidence_ai_inventory_snapshot"
+    EVIDENCE_COLLECTION_BATCH = "evidence_collection_batch"
     FINDINGS_REPORT = "findings_report"
     # Policies may document audit retention, but the disposition path never deletes audit.
     AUDIT_EVENT = "audit_event"

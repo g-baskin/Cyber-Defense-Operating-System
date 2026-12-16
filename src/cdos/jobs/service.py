@@ -15,6 +15,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from enum import Enum
 from typing import Any, NoReturn, Protocol, TypeVar, cast
 from uuid import UUID, uuid4
 
@@ -23,8 +24,11 @@ from sqlalchemy import Engine, func, insert, select, text, update
 from sqlalchemy.engine import Connection, RowMapping
 
 from cdos.audit.service import AuditPhase, AuditRecord, AuditResult
-from cdos.connectors.results import QueryState
+from cdos.collection.batch import BatchContractError, BatchSource, CollectionBatch
+from cdos.connectors.capabilities import QueryOperation
+from cdos.connectors.results import QueryScope, QueryState
 from cdos.domain.identity import PrincipalContext, Role, TenantResource
+from cdos.evidence.models import seal_unredacted
 from cdos.jobs.models import (
     ACTIVE_STATUSES,
     ENABLED_JOB_TYPES,
@@ -35,6 +39,7 @@ from cdos.jobs.models import (
     P1_MAX_QUEUED_PER_TENANT,
     TERMINAL_STATUSES,
     WORKER_ERROR_CODES,
+    FixtureQueryParameters,
     JobErrorCode,
     JobLease,
     JobParameters,
@@ -46,7 +51,7 @@ from cdos.jobs.models import (
     QueryResultSummary,
 )
 from cdos.persistence.database import tenant_transaction
-from cdos.persistence.schema import job_run
+from cdos.persistence.schema import evidence_record, job_run
 from cdos.policy.engine import (
     Operation,
     PolicyDecision,
@@ -348,13 +353,25 @@ class JobService:
         return self._transact(worker, body)
 
     def record_query_result(
-        self, worker: PrincipalContext, lease: JobLease, summary: QueryResultSummary
+        self,
+        worker: PrincipalContext,
+        lease: JobLease,
+        summary: QueryResultSummary,
+        *,
+        collection: BatchSource | None = None,
     ) -> JobRecord:
         """Finish a running fixture query job; status and error code derive from the state.
 
         complete/partial -> succeeded; cancelled -> cancelled; denied -> failed
         (authorization_revoked); invalid -> failed (query_invalid); unavailable -> failed
         (source_unavailable, retryable); failed -> failed (executor_timeout/executor_failed).
+
+        ENG-016b: a succeeded sample may carry its full verified result (``collection``). The
+        result must reproduce the summary exactly (row digest, counts, state, retrieval time and
+        source-time bounds) and describe the job's own query scope. The service then derives
+        the capped batch itself and seals it as ``collection_batch`` evidence referenced from
+        the job in this same transaction, so the job succeeds with its batch or not at all.
+        Non-data outcomes never carry a batch.
         """
         status, code, transition, result = _query_outcome(summary)
 
@@ -363,6 +380,30 @@ class JobService:
             if row["job_type"] != JobType.FIXTURE_QUERY.value:
                 self._deny(ctx, worker, Operation.ASSESS, lease.job_id, "invalid_transition")
             self._recheck(ctx, worker, row)
+            batch_values: dict[str, Any] = {}
+            if collection is not None:
+                batch = _derive_batch(collection, row, summary, ctx.tenant_id)
+                if status is not JobStatus.SUCCEEDED or batch is None:
+                    self._deny(
+                        ctx, worker, Operation.ASSESS, lease.job_id, "collection_batch_invalid"
+                    )
+                sealed = seal_unredacted(
+                    batch.draft(lease.job_id),
+                    tenant_id=ctx.tenant_id,
+                    evidence_id=uuid4(),
+                    sealed_by=UUID(worker.actor_id),
+                    sealed_at=ctx.now,
+                )
+                values = {
+                    key: value.value if isinstance(value, Enum) else value
+                    for key, value in sealed.model_dump(exclude={"redactions"}).items()
+                }
+                values["redactions"] = []
+                ctx.connection.execute(insert(evidence_record).values(**values))
+                batch_values = {
+                    "batch_evidence_id": sealed.evidence_id,
+                    "batch_digest": sealed.content_digest,
+                }
             self._update(
                 ctx,
                 lease.job_id,
@@ -372,8 +413,12 @@ class JobService:
                 fencing_token=job_run.c.fencing_token + 1,
                 error_code=None if code is None else code.value,
                 result_summary=json.loads(summary.model_dump_json()),
+                **batch_values,
             )
             self._allow(ctx, worker, Operation.ASSESS, lease.job_id, transition, result=result)
+            if batch_values:
+                sealed_transition = JobTransition.COLLECTION_BATCH_SEALED
+                self._allow(ctx, worker, Operation.ASSESS, lease.job_id, sealed_transition)
             return _record(self._row(ctx, lease.job_id))
 
         return self._transact(worker, body)
@@ -861,6 +906,42 @@ def _query_outcome(
 
 def _id(row: RowMapping | None) -> UUID | None:
     return None if row is None else row["job_id"]
+
+
+def _derive_batch(
+    collection: BatchSource, row: RowMapping, summary: QueryResultSummary, tenant_id: UUID
+) -> CollectionBatch | None:
+    """Bind the full result to this job and its summary, then derive the capped batch."""
+    try:
+        parameters = _PARAMETERS.validate_python(row["parameters"])
+    except ValueError:
+        return None
+    if not isinstance(parameters, FixtureQueryParameters):
+        return None
+    result = collection.result
+    scope = QueryScope.from_spec(parameters.query)
+    times = result.source_times
+    if (
+        scope.operation is not QueryOperation.SAMPLE
+        or result.scope != scope
+        or summary.state not in (QueryState.COMPLETE, QueryState.PARTIAL)
+        or result.retrieved_at != summary.retrieved_at
+        or (times.earliest_event_at if times else None) != summary.earliest_event_at
+        or (times.latest_event_at if times else None) != summary.latest_event_at
+        or QueryResultSummary.from_result(result) != summary
+    ):
+        return None
+    try:
+        batch = CollectionBatch.from_result(
+            result, tenant_id=tenant_id, capability=collection.capability
+        )
+    except BatchContractError:
+        return None
+    if batch.result_sha256 != summary.result_sha256 or batch.returned_count != (
+        summary.returned_count
+    ):
+        return None
+    return batch
 
 
 def _record(row: RowMapping) -> JobRecord:

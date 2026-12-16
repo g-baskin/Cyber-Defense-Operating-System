@@ -1,0 +1,26 @@
+{
+  "test_id": "V07",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-007"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-016"
+  ],
+  "expected_outcome": "A failed job produces no batch and health stays unknown, never absent.",
+  "actual_outcome": "Tenant A edge-fw-02 (throttled, retry cap reached): no collection_batch row, no job batch reference, observed/adequate unknown. Tests: tests/integration/test_collection_batch_eng016b.py::test_failed_job_has_no_batch_and_health_stays_unknown",
+  "commit": "d869e92317948eda622e3d40d54873ea9f7fbaaf",
+  "artifact_digests": {},
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1 (digests unchanged); bridge cdos.bridge.fixture-network.harness-native/2; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "ENG-016b sub-package of ENG-016 (collection-to-normalization hand-off); see docs/evidence/ENG-016B-COLLECT-NORMALIZE.md.",
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Local run covered only new and affected test files; hosted CI runs the full suite."
+  ],
+  "exception_id": null
+}

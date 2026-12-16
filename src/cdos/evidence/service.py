@@ -29,6 +29,7 @@ from cdos.audit.service import (
 from cdos.domain.identity import PrincipalContext, TenantResource
 from cdos.evidence.models import (
     EvidenceDraft,
+    EvidenceKind,
     EvidenceReason,
     EvidenceRef,
     ExcludedItem,
@@ -139,6 +140,9 @@ class EvidenceService:
         staged: list[SealedEvidence] = []
 
         def precheck() -> str | None:
+            if draft.kind is EvidenceKind.COLLECTION_BATCH:
+                # Batches are sealed only by the job service, atomically with the job result.
+                return EvidenceReason.COLLECTION_BATCH_JOB_ONLY.value
             clearance = clearance_for(principal.roles)
             if clearance is None or draft.classification.rank > clearance.rank:
                 return EvidenceReason.CLASSIFICATION_NOT_ALLOWED.value

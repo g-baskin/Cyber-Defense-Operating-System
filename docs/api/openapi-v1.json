@@ -1143,7 +1143,8 @@
           "normalized_event_sample",
           "assessment_output",
           "report",
-          "ai_inventory_snapshot"
+          "ai_inventory_snapshot",
+          "collection_batch"
         ],
         "title": "EvidenceKind",
         "type": "string"

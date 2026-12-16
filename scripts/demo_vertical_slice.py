@@ -5,7 +5,9 @@ Against a fresh, migrated PostgreSQL database this runs, for each tenant:
 1. onboard declared fixture sources through the audited ENG-011 inventory service;
 2. collect through the ENG-012 fixture adapter as ENG-007 durable ``fixture_query`` jobs
    (one throttled source shows a capped retry ending in a denial, not a success);
-3. normalize the tenant's F01 native sample to OCSF with the ENG-013 mapping;
+3. hand each succeeded job's rows off as a sealed ENG-008 collection batch (ENG-016b), then
+   load that batch by ID and digest, bridge it to the harness native contract and normalize
+   it to OCSF with the ENG-013 mapping;
 4. assess health and quality (ENG-014/021) and seal each assessment as ENG-008 evidence;
 5. generate findings, seal the report as evidence and export it (ENG-015).
 
@@ -19,11 +21,12 @@ Usage (database URLs come from the environment, never from arguments or files in
 ``CDOS_RUNTIME_DATABASE_URL`` (falls back to ``CDOS_TEST_DATABASE_URL``) and
 ``CDOS_AUDIT_DATABASE_URL`` must point at a loopback host.
 
-Known, documented limits (see docs/DEMO.md): the fixture adapter's sample and the F01 native
-records are separate synthetic datasets, and the job stores only a row-free summary, so the
-health input for a collected source is built from the F01 sample, not from the job rows. The
-harness network-traffic profile and mapping are candidates promoted in memory for the demo;
-that is not a reviewed catalog approval.
+Known, documented limits (see docs/DEMO.md): normalization reads the adapter's rows through
+the explicit ENG-016b bridge (``cdos.collection.bridge``), whose ``record_id`` is a
+collection-assigned, content-derived row identifier. The F01 native records remain the
+ENG-009/013 normalization fixture and are not used here. The harness network-traffic profile
+and mapping are candidates promoted in memory for the demo; that is not a reviewed catalog
+approval.
 
 Trace: ENG-016; V02, V04-V08, V10, V11, V15 (subset); S01, S02, S04, S07, S09, S12.
 """
@@ -67,10 +70,11 @@ from cdos.catalog import (
     promote,
     seal,
 )
+from cdos.collection.bridge import BRIDGE_ID, BRIDGE_VERSION, FIELD_MAP
+from cdos.collection.consume import BatchRef, NormalizedBatch, load_batch, normalize_batch
 from cdos.connectors.authorization import QueryGrant, QueryGrantSet
 from cdos.connectors.capabilities import CapabilityRegistry, QueryOperation
-from cdos.connectors.query import QueryBudget, TimeInterval
-from cdos.connectors.results import QueryResult, QueryScope, QueryState, SampleRow
+from cdos.connectors.results import QueryResult
 from cdos.domain.identity import PrincipalContext, Role
 from cdos.evidence.models import Classification, ExportRequest
 from cdos.evidence.service import EvidenceService, PostgresEvidenceStore
@@ -95,7 +99,7 @@ from cdos.inventory import (
 from cdos.inventory.models import QueryInventoryResult, SourceRecord
 from cdos.jobs.models import FixtureQueryParameters, JobRecord, JobStatus, parse_job_submission
 from cdos.jobs.service import JobDenied, JobService
-from cdos.normalize import NormalizedEvent, normalize_records
+from cdos.normalize import NormalizedEvent
 from cdos.persistence.database import tenant_transaction
 from cdos.settings import Settings
 
@@ -115,7 +119,8 @@ START = datetime(2026, 1, 15, 12, 0, tzinfo=UTC)
 END = datetime(2026, 1, 15, 12, 30, tzinfo=UTC)
 REFERENCE_TIME = END
 WINDOW = HealthWindow(start=START, end=END, reference_time=REFERENCE_TIME)
-GRANT_FIELDS = frozenset({"time", "disposition", "dst_endpoint.port"})
+# Every adapter field the ENG-016b bridge maps; the batch carries only granted fields.
+GRANT_FIELDS = frozenset(FIELD_MAP)
 ID_NAMESPACE = UUID("e0160000-0016-4016-8016-000000000016")
 ROLES: Mapping[str, Role] = {
     "admin": Role.FIXTURE_TENANT_ADMIN,
@@ -143,7 +148,6 @@ class SourcePlan:
     tenant: str
     display_name: str
     fixture_id: str
-    f01_records: str | None
     owner_label: str | None
 
 
@@ -152,16 +156,14 @@ PLANS: tuple[SourcePlan, ...] = (
         "A",
         "edge-fw-01",
         "network-sample-tenant-a-v1",
-        "fixtures/records/f01/tenant-a-v1.json",
         "team-network-a",
     ),
     # Collection is throttled: health must stay unknown, never "absent".
-    SourcePlan("A", "edge-fw-02", "fault-throttled-tenant-a-v1", None, None),
+    SourcePlan("A", "edge-fw-02", "fault-throttled-tenant-a-v1", None),
     SourcePlan(
         "B",
         "edge-fw-01",
         "network-sample-tenant-b-v1",
-        "fixtures/records/f01/tenant-b-v1.json",
         "team-network-b",
     ),
 )
@@ -402,6 +404,8 @@ class SourceRun:
     retry_denial: str | None = None
     job_key: str | None = None
     events: tuple[NormalizedEvent, ...] = ()
+    batch: BatchRef | None = None
+    normalized: NormalizedBatch | None = None
     assessment: HealthAssessment | None = None
     evidence_id: UUID | None = None
 
@@ -588,36 +592,24 @@ class VerticalSlice:
     # -- 3. normalize, 4. assess and seal ------------------------------------------------
 
     def normalize(self) -> None:
-        for runs in self.sources.values():
+        """Consume each job's sealed collection batch by reference (ENG-016b)."""
+        for tenant_key, runs in self.sources.items():
+            reader = self.p(f"{tenant_key.lower()}.analyst")
             for run in runs:
-                if run.plan.f01_records is None:
-                    continue
-                records = json.loads((ROOT / run.plan.f01_records).read_text())
-                run.events = normalize_records(
-                    records,
+                run.batch = BatchRef.from_job(run.job) if run.job else None
+                if run.batch is None:
+                    continue  # failed or unsealed: no batch, health stays unknown
+                batch = load_batch(self.evidence, reader, run.batch)
+                run.normalized = normalize_batch(
+                    batch,
+                    run.batch,
                     catalog=self.catalog,
                     mapping_id=MAPPING_ID,
                     mapping_revision=self.mapping.revision,
                     product_version="1",
                     edition="standard",
                 )
-
-    def _sample_result(self, run: SourceRun) -> QueryResult:
-        """Complete sample over the F01 fixture (fixture-direct; see the module docstring)."""
-        return QueryResult(
-            query_ref=f"f01-fixture-direct:{run.plan.tenant.lower()}:{run.plan.display_name}",
-            state=QueryState.COMPLETE,
-            scope=QueryScope(
-                source_id=str(run.record.source_id),
-                operation=QueryOperation.SAMPLE,
-                interval=TimeInterval(start=START, end=END),
-                fields=("time",),
-                budget=QueryBudget(max_rows=1000, max_bytes=2 * 1024 * 1024, deadline_seconds=10),
-            ),
-            rows=tuple(SampleRow(values={"time": f"r{i}"}) for i in range(len(run.events))),
-            matched_count=len(run.events),
-            retrieved_at=REFERENCE_TIME,
-        )
+                run.events = run.normalized.events
 
     def assess(self) -> None:
         worker = self.worker
@@ -625,9 +617,10 @@ class VerticalSlice:
             admin = self.p(f"{tenant_key.lower()}.admin")
             for run in runs:
                 run.record = self.inventory.get(admin, run.record.source_id)
-                if run.events:
-                    result: QueryResult | None = self._sample_result(run)
-                    ref: str | None = "fixture:f01:" + run.plan.display_name
+                if run.normalized is not None:
+                    # Cites the sealed batch digest and the normalized output digest.
+                    result: QueryResult | None = run.normalized.result
+                    ref: str | None = run.normalized.result_ref
                 else:
                     result = worker.results.get(str(run.record.source_id)) if worker else None
                     # Stable idempotency key, not the generated job ID, so replays compare equal.
@@ -827,8 +820,21 @@ def _source_summary(run: SourceRun) -> dict[str, Any]:
             "returned_count": summary.returned_count if summary else None,
             "supports_no_matches": summary.supports_no_matches if summary else None,
         },
+        "batch": (
+            {
+                "content_digest": run.normalized.batch_digest,
+                "state": run.normalized.batch.state,
+                "rows": len(run.normalized.batch.rows),
+                "truncated": run.normalized.batch.truncated,
+                "partial_reasons": [r.value for r in run.normalized.batch.partial_reasons],
+            }
+            if run.normalized
+            else None
+        ),
         "normalization": {
-            "dataset": run.plan.f01_records,
+            "input": "collection_batch" if run.normalized else None,
+            "bridge": f"{BRIDGE_ID}/{BRIDGE_VERSION}" if run.normalized else None,
+            "normalized_digest": run.normalized.normalized_digest if run.normalized else None,
             "records": len(run.events),
             "accepted": accepted,
             "quarantined": len(run.events) - accepted,
@@ -853,13 +859,19 @@ def render(summary: Mapping[str, Any]) -> str:
         lines.append(f"tenant {key} ({tenant['tenant_id']})")
         for source in tenant["sources"]:
             c, n, h = source["collection"], source["normalization"], source["health"]
+            b = source["batch"]
             retry = f", retry {c['retry_denial']}" if c["retry_denial"] else ""
             lines.append(
                 f"  {source['name']}: job {c['job_status']} x{c['attempts']}{retry}; "
                 f"result {c['state']}"
                 + (f"/{c['reason']}" if c["reason"] else "")
                 + f" matched={c['matched_count']} returned={c['returned_count']}; "
-                f"normalized {n['accepted']}/{n['records']} accepted; "
+                + (
+                    f"batch {b['state']} rows={b['rows']} {b['content_digest'][:12]}; "
+                    if b
+                    else "no batch; "
+                )
+                + f"normalized {n['accepted']}/{n['records']} accepted; "
                 f"observed={h['axes'].get('observed')} adequate={h['axes'].get('adequate')}"
             )
         kinds = ", ".join(f"{f['kind']}({f['severity']})" for f in tenant["findings"]) or "none"
@@ -896,7 +908,8 @@ def write_outputs(run: DemoRun, summary: Mapping[str, Any], output: Path) -> Pat
         "volatile_ids": run.volatile(),
         "limitations": [
             "Synthetic fixtures only; no live source, customer data, model or source write.",
-            "Health input for collected sources is the F01 fixture sample, not the job rows.",
+            "Normalization reads the sealed job batch through the ENG-016b bridge; record_id "
+            "is a collection-assigned, content-derived row ID, not a source value.",
             "Harness profile and mapping promoted in memory; not a reviewed catalog approval.",
             "Outbound socket guard covers Python sockets; libpq is limited to a loopback URL.",
         ],

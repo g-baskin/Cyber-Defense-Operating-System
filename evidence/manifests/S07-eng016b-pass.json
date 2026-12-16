@@ -1,0 +1,27 @@
+{
+  "test_id": "S07",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-07"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-016"
+  ],
+  "expected_outcome": "Batch tampering is detected; batches are sealed only by the job service, one per job, and the job reference is immutable.",
+  "actual_outcome": "Out-of-band content edit -> integrity_mismatch; consistent privileged re-seal -> digest_mismatch against the job reference; generic seal refused (collection_batch_job_only); duplicate batch and reference update refused by storage; forged batch rows -> collection_batch_invalid with no evidence or success stored. Tests: tests/integration/test_collection_batch_eng016b.py::test_tampered_batch_is_detected_by_seal_and_by_reference_digest, ::test_batches_are_job_sealed_only_one_per_job_and_immutable, ::test_job_service_refuses_a_batch_that_does_not_match_the_job_result",
+  "commit": "d869e92317948eda622e3d40d54873ea9f7fbaaf",
+  "artifact_digests": {},
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1 (digests unchanged); bridge cdos.bridge.fixture-network.harness-native/2; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "ENG-016b sub-package of ENG-016 (collection-to-normalization hand-off); see docs/evidence/ENG-016B-COLLECT-NORMALIZE.md.",
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Local run covered only new and affected test files; hosted CI runs the full suite.",
+    "A privileged actor who can rewrite both the batch and the job reference is not addressed (REG-04/07 later gate)."
+  ],
+  "exception_id": null
+}

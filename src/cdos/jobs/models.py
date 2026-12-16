@@ -102,6 +102,7 @@ class JobDenialReason(StrEnum):
     JOB_TYPE_NOT_ENABLED = "job_type_not_enabled"
     CATALOG_VERSION_MISMATCH = "catalog_version_mismatch"
     ERROR_CODE_NOT_ALLOWED = "error_code_not_allowed"
+    COLLECTION_BATCH_INVALID = "collection_batch_invalid"
 
 
 class JobTransition(StrEnum):
@@ -119,6 +120,7 @@ class JobTransition(StrEnum):
     JOB_TIMED_OUT = "job_timed_out"
     JOB_REQUEUED = "job_requeued"
     JOB_CONTEXT_READ = "job_context_read"
+    COLLECTION_BATCH_SEALED = "collection_batch_sealed"
 
 
 JOB_AUDIT_REASONS = frozenset(
@@ -273,6 +275,9 @@ class JobRecord(BaseModel):
     created_at: AwareDatetime
     updated_at: AwareDatetime
     result_summary: QueryResultSummary | None = None
+    # ENG-016b: reference to the sealed collection batch of a succeeded fixture query.
+    batch_evidence_id: UUID | None = None
+    batch_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
 class JobLease(BaseModel):
