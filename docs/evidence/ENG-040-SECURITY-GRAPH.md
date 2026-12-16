@@ -38,8 +38,8 @@
   - Parameters: `node_id`, `depth` (1-3), one optional `edge_type`, `direction`, `max_nodes` (≤200), `max_edges` (≤400).
   - Query parameters are allowlisted; unknown or repeated parameters return 422. Other methods return 405.
   - Responses carry no `tenant_id`. A foreign start node gives the same 404 as an absent one.
-  - OpenAPI was regenerated. There are now 17 workspace paths: main's 16 plus this one.
-- **Migration** `20261216_0014`, chained to main's head with a rebase note:
+  - OpenAPI was regenerated. There are now 26 workspace paths: main's 25 plus this one.
+- **Migration** `20261216_0014`, chained to main's head `20261216_0013` with a rebase note:
   - `graph_node` and `graph_edge` with forced RLS;
   - runtime role has SELECT/INSERT only;
   - composite `(tenant_id, node_id)` foreign keys;

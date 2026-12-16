@@ -21,7 +21,7 @@
   "limitations": [
     "Independent review remains outstanding.",
     "Synthetic fixtures only; no live sources or customer data.",
-    "Migration 0014 must be rechained at merge if 0013 lands first."
+    "Migration 0014 is chained to 0013; tests ran with it chained to 0011 before rebasing, and the schema is unchanged."
   ],
   "exception_id": null
 }

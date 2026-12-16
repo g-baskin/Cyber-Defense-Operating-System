@@ -1,19 +1,19 @@
 """Create the tenant-scoped security context graph (ENG-040).
 
 Revision ID: 20261216_0014
-Revises: 20261216_0011
+Revises: 20261216_0013
 """
 
-# NOTE: rebase at merge. Revisions 0012 (retention) and 0013 (AI) are in flight in other pull
-# requests; when they land first, set ``down_revision`` to the then-current head and keep this
-# file's contents.
+# NOTE: rebase at merge. Chained to main's head 0013 (ENG-032) at the time of writing; if another
+# revision lands first, set ``down_revision`` to the then-current head and keep this file's
+# contents.
 
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = "20261216_0014"
-down_revision = "20261216_0011"
+down_revision = "20261216_0013"
 branch_labels = None
 depends_on = None
 
