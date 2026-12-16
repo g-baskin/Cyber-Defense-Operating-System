@@ -103,7 +103,10 @@ The backup writes `cdos-<UTC>.dump` (`pg_dump --format=custom --create`, made in
 2. Rerun `uv run --frozen python scripts/provision_database.py`. It runs `ALTER ROLE ... PASSWORD` for each login role.
 3. Re-export the three URLs and restart the app and workers. Old sessions fail on reconnect.
 4. To rotate the bootstrap password, connect as bootstrap and run `ALTER ROLE cdos_bootstrap PASSWORD '<new>'`, then update `CDOS_DATABASE_ADMIN_URL`. The compose `POSTGRES_PASSWORD` applies only when the volume is first initialized.
-5. Development identity credentials are generated per run by the synthetic harness and are never stored.
+5. Development identity credentials are generated per run by the synthetic harness and are never stored, with one opt-in exception for local browser review. `scripts/v14_browser_harness.py --database --token-file ~/.config/cdos/dev-token` gives the tenant A analyst (`a.analyst`) one credential that lasts across restarts.
+   - It is generated on first use (per installation, POL-01) and stored only in that file. The file must be mode 0600, owned by you and outside the repository. The credential is never printed.
+   - Every other synthetic principal still gets a fresh credential each run.
+   - To rotate it, delete the file and restart the harness.
 
 ## 8. Incident steps (local evaluation)
 

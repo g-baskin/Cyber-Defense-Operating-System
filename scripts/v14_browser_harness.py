@@ -4,7 +4,9 @@ Development only; binds 127.0.0.1. Default mode uses the in-memory principals an
 tests/test_workspace_api.py. ``--database`` reuses the ENG-023a PostgreSQL world (real inventory,
 evidence, job and audit services) against a disposable loopback test database, truncating the
 same tables that integration test truncates. Synthetic credentials and IDs for the browser driver
-go to ``--state-out`` (mode 0600, outside the repository).
+go to ``--state-out`` (mode 0600, outside the repository). With ``--token-file`` the tenant A
+analyst (``a.analyst``) keeps one development credential across runs: it is generated once per
+installation, stored only in that file (mode 0600, outside the repository) and never printed.
 """
 
 from __future__ import annotations
@@ -12,6 +14,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
+import secrets
+import stat
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -26,6 +31,31 @@ from fastapi import FastAPI  # noqa: E402
 from cdos.settings import Settings  # noqa: E402
 
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+STABLE_PRINCIPAL = "a.analyst"
+TOKEN_PATTERN = re.compile(r"cdos-dev-[A-Za-z0-9_-]{43}")
+
+
+def load_or_create_token(path: Path) -> str:
+    """Return the stored development credential, creating it on first use. Never prints it."""
+    path = path.expanduser()
+    if path.resolve().is_relative_to(ROOT):
+        raise SystemExit("--token-file must be outside the repository")
+    if not path.exists():
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        token = "cdos-dev-" + secrets.token_urlsafe(32)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as handle:
+            handle.write(token + "\n")
+        return token
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
+        raise SystemExit("--token-file must be a regular file owned by the current user")
+    if info.st_mode & 0o077:
+        raise SystemExit("--token-file must not be readable by group or others (chmod 600)")
+    token = path.read_text(encoding="utf-8").strip()
+    if not TOKEN_PATTERN.fullmatch(token):
+        raise SystemExit("--token-file does not hold a CDOS development credential")
+    return token
 
 
 def _stub_app() -> tuple[FastAPI, dict[str, object]]:
@@ -46,7 +76,7 @@ def _stub_app() -> tuple[FastAPI, dict[str, object]]:
                  "evidence_b": str(EVIDENCE_B)}  # fmt: skip
 
 
-def _database_app() -> tuple[FastAPI, dict[str, object]]:
+def _database_app(stable_token: str | None = None) -> tuple[FastAPI, dict[str, object]]:
     for name in ("CDOS_TEST_DATABASE_URL", "CDOS_AUDIT_DATABASE_URL", "CDOS_DATABASE_ADMIN_URL"):
         url = os.environ.get(name, "")
         if urlsplit(url).hostname not in LOOPBACK:
@@ -57,6 +87,7 @@ def _database_app() -> tuple[FastAPI, dict[str, object]]:
     from harness import build_harness
     from harness.ai_fixture import snapshots
     from harness.clock import REFERENCE_CLOCK
+    from harness.identities import generate_credential
     from sqlalchemy import create_engine
     from test_workspace_api import registry
 
@@ -73,7 +104,13 @@ def _database_app() -> tuple[FastAPI, dict[str, object]]:
         connection.execute(f"TRUNCATE {db.TABLES}")
     runtime = create_engine(os.environ["CDOS_TEST_DATABASE_URL"], pool_size=4, max_overflow=0)
     audit = create_engine(os.environ["CDOS_AUDIT_DATABASE_URL"], pool_size=2, max_overflow=0)
-    ids = build_harness(REFERENCE_CLOCK).identity
+
+    def credential(key: str) -> str:
+        if stable_token and key == STABLE_PRINCIPAL:
+            return stable_token
+        return generate_credential(key)
+
+    ids = build_harness(REFERENCE_CLOCK, credential_factory=credential).identity
     cases = CaseService(
         runtime,
         validator=ids.provider,
@@ -121,10 +158,14 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--database", action="store_true")
     parser.add_argument("--state-out", type=Path, required=True)
+    parser.add_argument("--token-file", type=Path, default=None)
     args = parser.parse_args()
     if args.state_out.resolve().is_relative_to(ROOT):
         raise SystemExit("--state-out must be outside the repository")
-    app, state = _database_app() if args.database else _stub_app()
+    if args.token_file is not None and not args.database:
+        raise SystemExit("--token-file applies to --database mode only")
+    stable = load_or_create_token(args.token_file) if args.token_file is not None else None
+    app, state = _database_app(stable) if args.database else _stub_app()
     args.state_out.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(args.state_out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as handle:
