@@ -1,5 +1,6 @@
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     Column,
     DateTime,
@@ -181,5 +182,36 @@ source_owner_history = Table(
         name="fk_owner_history_owner_tenant",
     ),
     UniqueConstraint("tenant_id", "source_id", "sequence", name="uq_owner_history_sequence"),
+    implicit_returning=False,
+)
+
+
+evidence_record = Table(
+    "evidence_record",
+    metadata,
+    Column("tenant_id", UUID(as_uuid=True), primary_key=True),
+    Column("evidence_id", UUID(as_uuid=True), primary_key=True),
+    Column("version", Integer, nullable=False),
+    Column("supersedes_id", UUID(as_uuid=True), nullable=True),
+    Column("kind", String(30), nullable=False),
+    Column("classification", String(15), nullable=False),
+    Column("job_id", UUID(as_uuid=True), nullable=False),
+    Column("profile_version", String(40), nullable=False),
+    Column("mapping_version", String(40), nullable=False),
+    Column("schema_version", String(40), nullable=False),
+    Column("source_ref", String(200), nullable=False),
+    Column("window_start", DateTime(timezone=True), nullable=False),
+    Column("window_end", DateTime(timezone=True), nullable=False),
+    Column("redaction_state", String(15), nullable=False),
+    Column("redaction_ruleset", String(40), nullable=True),
+    Column("redactions", JSONB, nullable=False),
+    Column("legal_hold", Boolean, nullable=False),
+    Column("retention_class", String(20), nullable=False),
+    Column("content", JSONB, nullable=False),
+    Column("content_digest", String(64), nullable=False),
+    Column("sealed_by", UUID(as_uuid=True), nullable=False),
+    Column("sealed_at", DateTime(timezone=True), nullable=False),
+    Column("record_digest", String(64), nullable=False),
+    UniqueConstraint("tenant_id", "supersedes_id", name="uq_evidence_record_supersedes"),
     implicit_returning=False,
 )

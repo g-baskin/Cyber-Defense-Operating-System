@@ -1,0 +1,26 @@
+{
+  "test_id": "V10",
+  "status": "blocked",
+  "requirement_ids": [
+    "TEL-010"
+  ],
+  "threat_ids": [
+    "TM-10"
+  ],
+  "engineering_task_ids": [
+    "ENG-008"
+  ],
+  "expected_outcome": "Authorized deterministic report with evidence IDs, digests, scope, versions and replay comparison.",
+  "actual_outcome": "ENG-008 provides the evidence record, digest and export manifest contract only; no report generation or replay exists.",
+  "commit": "f3c19a81586ac944e62f34b4281fbecd2471608a",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned digest on 127.0.0.1:5546, synthetic only; hosted CI is authoritative",
+  "executed_at": null,
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Blocked on ENG-015 findings/report and ENG-012/014 fixture execution.",
+    "Local run on a non-pinned interpreter/uv; independent security review of the evidence boundary and AuditService precheck remains required."
+  ],
+  "exception_id": null
+}

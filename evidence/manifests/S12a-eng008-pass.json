@@ -1,0 +1,27 @@
+{
+  "test_id": "S12a",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-12"
+  ],
+  "threat_ids": [
+    "TM-07",
+    "TM-13"
+  ],
+  "engineering_task_ids": [
+    "ENG-008"
+  ],
+  "expected_outcome": "Classification and minimization: sensitive fields redacted before storage; no raw log copy.",
+  "actual_outcome": "Rule-driven drop/mask/hmac-hash redaction is deterministic and recorded per path; synthetic IPs/users do not appear in stored content; raw-log keys, floats, oversize (16 KiB) and unbounded content are rejected without reflecting input; restricted evidence cannot be sealed by any P1 role.",
+  "commit": "f3c19a81586ac944e62f34b4281fbecd2471608a",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned digest on 127.0.0.1:5546, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:30:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Salt provider is synthetic; key management and rotation need a reviewed design before real data.",
+    "Local run on a non-pinned interpreter/uv; independent security review of the evidence boundary and AuditService precheck remains required."
+  ],
+  "exception_id": null
+}

@@ -1,0 +1,26 @@
+{
+  "test_id": "S04c",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-04"
+  ],
+  "threat_ids": [
+    "TM-09"
+  ],
+  "engineering_task_ids": [
+    "ENG-008"
+  ],
+  "expected_outcome": "Evidence read/export/seal does not succeed when protected audit is unavailable; denials stay denied.",
+  "actual_outcome": "With the real append role failing from the first append, an authorized read raises EvidenceAuditUnavailable and returns no data; with the outcome append failing, a seal raises EvidenceAuditUnavailable and no evidence row is stored (decision row only). An over-classified read under a failing appender still raises EvidenceDenied.",
+  "commit": "f3c19a81586ac944e62f34b4281fbecd2471608a",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned digest on 127.0.0.1:5546, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:30:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Degraded state is an in-process flag; no external health channel.",
+    "Local run on a non-pinned interpreter/uv; independent security review of the evidence boundary and AuditService precheck remains required."
+  ],
+  "exception_id": null
+}
