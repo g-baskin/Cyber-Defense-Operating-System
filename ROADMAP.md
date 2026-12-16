@@ -53,7 +53,7 @@ Status meanings: `tested-pass` = the stated scope has evidence (remaining subcas
 | ENG-026 — Release assurance | G3 | Tested-pass (gate open) | [Release assurance](docs/evidence/ENG-026-RELEASE-ASSURANCE.md), [risk review](docs/assurance/RISK-REVIEW.md), [SBOM](docs/assurance/sbom.cdx.json); S08 scans/signing, S10a and independent verification open |
 | ENG-027 — First live read-only lab connector | G4 | Planned | G3 acceptance and separate authorized synthetic lab gate |
 | ENG-028 — Regulated production readiness | G5 | Planned | Separate scoped approval, operating evidence and independent assessment |
-| ENG-029 — AI inventory and control contracts | G1 | Tested-pass | [AI inventory evidence](docs/evidence/ENG-029-AI-INVENTORY.md) |
+| ENG-029 — AI inventory and control contracts | G1 | Tested-pass | [AI inventory evidence](docs/evidence/ENG-029-AI-INVENTORY.md), [V17 AI framework catalogs](docs/evidence/V17-AI-FRAMEWORK-CATALOGS.md) |
 | ENG-030 — Synthetic AI inventory/control fixture | G2 | Tested-pass | [AI fixture and telemetry](docs/evidence/ENG-030-031-AI-FIXTURE-TELEMETRY.md) |
 | ENG-031 — AI operation and agent telemetry | G3 | Tested-pass | [AI fixture and telemetry](docs/evidence/ENG-030-031-AI-FIXTURE-TELEMETRY.md); OCSF 1.10 has no AI class (API Activity plus ai_operation profile) |
 | ENG-032 — AI assurance registry/workspace | G3 | Tested-pass | [AI assurance API](docs/evidence/ENG-032-AI-ASSURANCE-API.md), [AI and cases UI](docs/evidence/ENG-032B-AI-CASES-UI.md); conformance always not assessed |
