@@ -11,11 +11,11 @@
   ],
   "expected_outcome": "Role/operation and tenant scope enforced for inventory list/read/create/update; tenant A vs B denied.",
   "actual_outcome": "Analyst and evidence-reviewer mutations denied with audited decisions; evidence reviewer list denied; cross-tenant read/update returned source_not_found; forced RLS on all three tables blocked tenant-B updates and history inserts for tenant A.",
-  "commit": "0ccdeedc1ed94434186ef86d6ac9463928fc30d1",
+  "commit": "4c1aeb30de6a7268303989910cd8e8ad13097b66",
   "artifact_digests": {},
   "fixture_revision": "discovery fixture synthetic-network-v1",
   "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1:5545, synthetic only; hosted CI is authoritative",
-  "executed_at": "2026-12-16T03:24:39Z",
+  "executed_at": "2026-12-16T03:33:33Z",
   "reviewer_role": "none (local run; independent review pending)",
   "limitations": [
     "Covers the inventory resources only, not the full S01b matrix.",

@@ -9,7 +9,11 @@
 - Each source has a stable UUID, display name, connector and capability version, profile and revision, environment and format. It also carries an eligibility state (eligible, ineligible or unknown), a closed-vocabulary reason, an owner status (assigned or unassigned) with append-only history, and a resolution status (resolved, ambiguous, duplicate_candidate or unknown).
 - A shared display name (case and whitespace folded) leaves every source ambiguous until each one is resolved with evidence. Matching connector, profile and environment marks the source as a duplicate_candidate. Peers that had been resolved without evidence are demoted to ambiguous/unknown. An advisory transaction lock prevents a race between concurrent same-name registrations.
 - Discovery is offline and bounded. It reads only the enumerated `synthetic-network-v1` fixture, with no path, network or caller-supplied candidates, and it is idempotent by discovery key.
-- `query_inventory` exports only resolved, eligible sources whose profile is still approved, as ENG-006 `SourceRegistration`/`SourceInventory`.
+- `query_inventory` returns a `QueryInventoryResult` holding an ENG-006 `SourceInventory`, an `exported` count and a `truncated` flag.
+  - Only resolved, eligible sources go in, and each must be in the tenant's *current* scope and on a profile revision that is still approved.
+  - The filters run in SQL before the limit (default 1,000), and the whole filtered set is read in keyset-paged batches.
+  - If more sources qualify than the limit allows, `truncated` is true. Callers must treat the lookup as partial, not as proof that a source is absent.
+- The discovery report is rebuilt from the stored records, so sources demoted by a later same-name candidate show as ambiguous.
 - Migration `20261216_0004` adds `source_owner`, `source_instance` and `source_owner_history`. It has composite tenant foreign keys and CHECK invariants, and enables and forces RLS with the tenant policy. Runtime grants: SELECT/INSERT on owners and history (append-only) and SELECT/INSERT/UPDATE on instances. No table grants DELETE or TRUNCATE. `down_revision` is temporarily `20261215_0002` and must be rebased onto `20261216_0003` at merge.
 
 ## Policy decision (deliberate P1 choice)
@@ -20,9 +24,9 @@ Inventory mutations are limited to `fixture_tenant_admin`. Analysts may read sou
 
 `AuditService.execute_mutation` commits the decision record before any change. It appends the success outcome while the mutation transaction is still open, so an audit failure rolls the mutation back (this is tested). **Residual:** if the database commit fails *after* the success outcome was appended, the append-only record cannot be amended. The service is only marked degraded. A transactional outbox or two-phase design is future work.
 
-## Executed checks (local, commit 0ccdeedc1ed94434186ef86d6ac9463928fc30d1)
+## Executed checks (local, commit 4c1aeb30de6a7268303989910cd8e8ad13097b66)
 
-- `uv run pytest`: 294 passed, 0 skipped. This includes 10 PostgreSQL inventory integration tests and 6 unit tests.
+- `uv run pytest`: 296 passed, 0 skipped. This includes 12 PostgreSQL inventory integration tests and 6 unit tests.
 - `uv run ruff check .` and `uv run mypy src`: pass.
 - `alembic upgrade head`, then a downgrade to 0002 and upgrade again: pass.
 

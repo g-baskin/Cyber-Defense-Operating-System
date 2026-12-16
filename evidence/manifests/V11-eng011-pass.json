@@ -10,11 +10,11 @@
   ],
   "expected_outcome": "Owner can be assigned, changed and left unassigned with same-tenant references only; history is append-only and visible only to the authorized role; cross-scope updates denied.",
   "actual_outcome": "Owner assign/reassign/unassign recorded as history sequence 1-3; foreign-tenant owner rejected; runtime role has no UPDATE/DELETE on history; analyst read of history denied and audited (resource_type_not_allowed).",
-  "commit": "0ccdeedc1ed94434186ef86d6ac9463928fc30d1",
+  "commit": "4c1aeb30de6a7268303989910cd8e8ad13097b66",
   "artifact_digests": {},
   "fixture_revision": "discovery fixture synthetic-network-v1",
   "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1:5545, synthetic only; hosted CI is authoritative",
-  "executed_at": "2026-12-16T03:24:39Z",
+  "executed_at": "2026-12-16T03:33:33Z",
   "reviewer_role": "none (local run; independent review pending)",
   "limitations": [
     "Owner portion only (ENG-011); report/finding owner display is ENG-015/ENG-021.",
