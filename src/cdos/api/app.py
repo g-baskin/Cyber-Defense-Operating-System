@@ -15,6 +15,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from cdos import __version__
 from cdos.api.errors import CDOSAPIError, ErrorBody, ErrorResponse
 from cdos.api.routes import WorkspaceServices, build_workspace_router
+from cdos.api.routes.cases import MAX_BODY_BYTES
 from cdos.api.web import register_web_ui
 from cdos.audit.service import (
     AuditedAuthorizationDenied,
@@ -125,6 +126,21 @@ def create_app(
     @app.middleware("http")
     async def assign_request_id(request: Request, call_next: RequestResponseEndpoint) -> Response:
         request.state.request_id = str(uuid4())
+        # ENG-036b: refuse oversized API write bodies before anything reads them.
+        if request.method == "POST" and request.url.path.startswith("/api/"):
+            declared = request.headers.get("content-length")
+            if declared is not None and (not declared.isdigit() or int(declared) > MAX_BODY_BYTES):
+                body = ErrorResponse(
+                    error=ErrorBody(
+                        code="request_too_large",
+                        message="The request body is too large.",
+                        request_id=request.state.request_id,
+                    )
+                )
+                rejected = JSONResponse(status_code=413, content=body.model_dump(mode="json"))
+                rejected.headers["X-Content-Type-Options"] = "nosniff"
+                rejected.headers["Cache-Control"] = "no-store"
+                return rejected
         started = time.monotonic()
         try:
             response = await call_next(request)
