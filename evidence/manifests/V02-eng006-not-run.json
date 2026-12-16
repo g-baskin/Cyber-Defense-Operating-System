@@ -1,0 +1,26 @@
+{
+  "test_id": "V02",
+  "status": "not_run",
+  "requirement_ids": [
+    "TEL-002"
+  ],
+  "threat_ids": [
+    "TM-02"
+  ],
+  "engineering_task_ids": [
+    "ENG-006"
+  ],
+  "expected_outcome": "Inventory and authorized discovery find the fixture source, deny other tenants and never probe real sources.",
+  "actual_outcome": "Not run as V02. ENG-006 adds only the tenant-keyed inventory lookup contract (another tenant's source is indistinguishable from an unknown source), tested in unit tests.",
+  "commit": "154676bdf28478f0c3f3c7c4dac102e273f5dc65",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned digest on 127.0.0.1:5541, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T02:58:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Source inventory and discovery are ENG-011.",
+    "Local run on a non-pinned interpreter/uv; hosted CI with Python 3.13.18 and uv 0.13.15 is the authoritative run. Independent review remains required."
+  ],
+  "exception_id": null
+}
