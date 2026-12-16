@@ -1,4 +1,5 @@
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     Column,
     DateTime,
@@ -9,7 +10,7 @@ from sqlalchemy import (
     Table,
     UniqueConstraint,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.sql import func
 
 metadata = MetaData()
@@ -77,5 +78,38 @@ audit_event = Table(
     ),
     CheckConstraint("classification = 'security_sensitive'", name="ck_audit_classification"),
     CheckConstraint("record_digest ~ '^[0-9a-f]{64}$'", name="ck_audit_digest"),
+    implicit_returning=False,
+)
+
+job_run = Table(
+    "job_run",
+    metadata,
+    Column("tenant_id", UUID(as_uuid=True), primary_key=True),
+    Column("job_id", UUID(as_uuid=True), primary_key=True),
+    Column("job_type", String(30), nullable=False),
+    Column("status", String(12), nullable=False),
+    Column("idempotency_key", String(64), nullable=False),
+    Column("parameters", JSONB, nullable=False),
+    Column("parameters_digest", String(64), nullable=False),
+    Column("policy_version", String(30), nullable=False),
+    Column("catalog_version", String(40), nullable=False),
+    Column("attempt_count", Integer, nullable=False),
+    Column("max_attempts", Integer, nullable=False),
+    Column("fencing_token", BigInteger, nullable=False),
+    Column("lease_owner", UUID(as_uuid=True), nullable=True),
+    Column("lease_expires_at", DateTime(timezone=True), nullable=True),
+    Column("deadline_at", DateTime(timezone=True), nullable=False),
+    Column("error_code", String(40), nullable=True),
+    Column("submitter_actor_id", UUID(as_uuid=True), nullable=False),
+    Column("submitter_membership_id", UUID(as_uuid=True), nullable=False),
+    Column("submitter_membership_version", Integer, nullable=False),
+    Column("submitter_session_id", UUID(as_uuid=True), nullable=False),
+    Column("submitter_roles", ARRAY(String(30)), nullable=False),
+    Column("submitter_purpose", String(200), nullable=False),
+    Column("submitter_issued_at", DateTime(timezone=True), nullable=False),
+    Column("submitter_expires_at", DateTime(timezone=True), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+    UniqueConstraint("tenant_id", "idempotency_key", name="uq_job_run_idempotency"),
     implicit_returning=False,
 )
