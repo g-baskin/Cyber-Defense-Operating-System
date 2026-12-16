@@ -17,7 +17,7 @@
 
 - `npm ci`, `npm run lint`, `npm run typecheck`, `npm test -- --run` (2 files, 26 tests), `npm run build` (`web/dist`, JS 226 kB / 71 kB gzip): pass. Built HTML contains the CSP meta tag.
 - `npm audit --omit=dev`: 0 vulnerabilities (2026-12-15).
-- `uv run --frozen ruff check .`, `uv run --frozen mypy src`, `uv run --frozen pytest -q`: see the PR for the run on the final commit. `tests/test_web_ui.py` (12 tests): no mount without a build, index headers, assets, SPA fallback, missing asset 404, API/health paths never fall back, API routes take precedence, traversal and symlink refusal.
+- `uv run --frozen ruff check .`, `uv run --frozen mypy src`, `uv run --frozen pytest -q` after rebasing onto `origin/main` (2026-12-16): ruff pass, mypy pass (103 files), pytest 980 passed, 104 skipped (PostgreSQL integration URLs not configured locally). `tests/test_web_ui.py` (12 tests): no mount without a build, index headers, assets, SPA fallback, missing asset 404, API/health paths never fall back, API routes take precedence, traversal and symlink refusal.
 - Python 3.13.9 is a local deviation from the pinned 3.13.18. Hosted CI is authoritative.
 
 ## Limitations
