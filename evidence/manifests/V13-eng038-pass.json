@@ -1,0 +1,30 @@
+{
+  "test_id": "V13",
+  "status": "pass",
+  "requirement_ids": [
+    "DET-002",
+    "DET-003"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-038"
+  ],
+  "expected_outcome": "Per-technique ATT&CK states kept separate (mapped, telemetry adequate/partial/insufficient/unknown/not applicable, configured, tested); explicit denominators, unknown when the inventory is partial; revoked techniques handled; Navigator layer export validates; rule metadata with attack tags and no execution.",
+  "actual_outcome": "Hand-authored per-technique oracles match for both tenants (A: 18 adequate, 14 partial, 2 insufficient, 3 not applicable, 18/37 adequate of mapped; B: 30 partial, 2 insufficient, 5 not applicable, 0/37); partial inventory gives a null denominator; revoked T1562.008 is inactive_mapping with replacement T1685.002 and is excluded from the layer; both layers pass structural validation and 17 malformed variants are rejected by property path; rule metadata is non-executable with sorted attack.* tags; deterministic digests. ENG-038 tests: 44 passed locally (with test_workspace_api.py and test_detection_applicability.py, 103 passed); full suite verified by hosted CI on the PR.",
+  "commit": "5e3e883876a74619c365726a4bb84b3682e30cf3",
+  "artifact_digests": {},
+  "fixture_revision": "F01/F02/F03 tenants A and B; harness network r1, authentication r2 and cloud audit r2 approved in memory; ENG-020 library 1.0.0 approved in memory; ATT&CK 20.1; Navigator layer format 4.5; Sigma specification 2.1.0 (metadata subset)",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database, synthetic only; full suite verified by hosted CI (authoritative)",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Telemetry suitability only; configured and tested remain not_assessed, so no technique has established assurance.",
+    "DET-002 enabled, tested positive/negative and outcome verification states are not implemented.",
+    "Sample-only field quality from ENG-021 via ENG-022; no population inference.",
+    "Only techniques named by an assessed use case are listed; unlisted techniques are unknown, not absent.",
+    "Layer validated structurally against the 4.5 prose spec; not loaded in ATT&CK Navigator.",
+    "Use cases and catalog revisions approved in memory for tests only; API store is server-configured, no persistence.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
