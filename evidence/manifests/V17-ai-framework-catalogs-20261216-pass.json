@@ -20,7 +20,7 @@
   },
   "fixture_revision": null,
   "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), poppler pdftotext; official NIST PDFs retrieved 2026-12-16; hosted CI is authoritative",
-  "executed_at": "2026-12-16T19:30:00Z",
+  "executed_at": "2026-12-16T16:15:10Z",
   "reviewer_role": "automated-local",
   "limitations": [
     "Commit field is the base commit; the change is on feature/v17-ai-framework-catalogs.",
