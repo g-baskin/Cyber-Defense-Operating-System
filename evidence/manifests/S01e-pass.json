@@ -1,0 +1,20 @@
+{
+  "test_id": "S01e",
+  "status": "pass",
+  "requirement_ids": ["REG-01", "REG-08"],
+  "threat_ids": ["TM-01", "TM-20"],
+  "engineering_task_ids": ["ENG-004"],
+  "expected_outcome": "P1 refuses production mode, development identity can be disabled, sessions expire by server time, and revoked sessions or memberships fail on the next protected request.",
+  "actual_outcome": "Fixed-clock expiry, session revocation, membership-version revocation, disabled identity, per-request membership revalidation and unconditional P1 production-mode refusal passed in hosted CI.",
+  "commit": "e3d3cdae264d350606df9938754fab2297440861",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "GitHub Actions ubuntu-26.04, Python 3.13.18, synthetic development identity",
+  "executed_at": "2026-12-16T00:33:07Z",
+  "reviewer_role": "automated-ci",
+  "limitations": [
+    "Worker execution and persistent job revocation remain ENG-007 scope.",
+    "Independent security review remains required before G1 acceptance."
+  ],
+  "exception_id": null
+}

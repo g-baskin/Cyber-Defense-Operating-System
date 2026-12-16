@@ -1,6 +1,6 @@
 # G0 — Implementation Readiness Decision Record
 
-**Version 0.3 | 2026-12-15 | Status: conditional go through tested ENG-003 boundary; G1 and G2 not approved complete.**
+**Version 0.4 | 2026-12-16 | Status: conditional go through tested ENG-004 boundary; G1 and G2 not approved complete.**
 
 The maintainer directed the project to proceed beyond P0.7/P0.8 planning and placed AI/agentic governance at the forefront. This record converts that direction into a controlled pre-implementation gate. It is not a production approval, security acceptance, procurement decision or regulated deployment authorization.
 
@@ -8,7 +8,7 @@ G0 documents: [PRD](../PRD.md), [architecture](ARCHITECTURE.md), [regulated requ
 
 ## 1. Decision
 
-**Decision:** ENG-002 and the ENG-003 PostgreSQL tenant-isolation boundary may proceed as tested foundation work, together with the tested configuration/policy subset of ENG-004 and model-disabled contract subset of ENG-029. P0.9 remains synthetic and non-production. Audit, connectors, normalization and G2 require their own dependent controls and tests. No live vendor or model provider, customer data, external runtime egress, source-system writes, public deployment or regulatory claim is authorized.
+**Decision:** ENG-002, ENG-003 and the synthetic development identity/authorization boundary of ENG-004 may proceed as tested foundation work, together with the model-disabled contract subset of ENG-029. P0.9 remains synthetic and non-production. Audit, connectors, normalization and G2 require their own dependent controls and tests. No live vendor or model provider, customer data, external runtime egress, source-system writes, public deployment or regulatory claim is authorized.
 
 Approved design direction for implementation planning:
 
@@ -111,4 +111,4 @@ User direction on 2026-12-15 authorizes preparation of this gate and movement to
 - **CONDITIONAL GO:** only named nonblocking items deferred with owner/expiry and no weakened trust boundary.
 - **NO-GO:** unapproved source/license, unresolved isolation/secret/egress concern, incompatible dependency, missing test boundary or other nonwaivable blocker.
 
-Current result: **CONDITIONAL GO — through the tested ENG-003 database boundary only.** Local checks and hosted CI run 6 support those narrow claims. G1 remains incomplete: development identity, audit, jobs, evidence, complete fixture controls, local Compose, failure recovery, additional supply-chain controls and independent review remain open. G2 is not authorized. This prevents a synthetic CI isolation result from being misrepresented as complete engineering, regulatory or production readiness.
+Current result: **CONDITIONAL GO — through the tested ENG-004 development identity boundary only.** Local checks and hosted CI run 8 support those narrow claims. G1 remains incomplete: audit, connectors, jobs, evidence, complete fixture controls, local Compose, failure recovery, additional supply-chain controls and independent review remain open. G2 is not authorized. This prevents synthetic identity and isolation results from being misrepresented as enterprise identity, complete engineering, regulatory or production readiness.

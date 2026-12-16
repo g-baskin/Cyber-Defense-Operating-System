@@ -1,8 +1,8 @@
 # G1 scaffold verification record
 
 **Execution date:** 2026-12-15  
-**Scope:** ENG-002 foundation, ENG-003 database boundary, ENG-004 configuration boundary subset,
-and ENG-029 AI contract subset. This is not G1 completion.
+**Scope:** ENG-002 foundation, ENG-003 database boundary, ENG-004 synthetic development identity
+boundary, and ENG-029 AI contract subset. This is not G1 completion.
 
 ## Environment and artifacts
 
@@ -26,7 +26,7 @@ and ENG-029 AI contract subset. This is not G1 completion.
 | `uv run pip-audit --skip-editable` | Pass: no known vulnerabilities reported | Time-bound advisory database result; editable CDOS package skipped |
 | `uv build` | Pass | Built wheel and source archive locally; `dist/` is ignored and not released |
 | CycloneDX environment SBOM generation/validation | Pass | Includes development environment components; not a production image SBOM |
-| GitHub Actions `ci` run 6 on `034ab55` | Pass: 23 tests | Repeated lock sync, lint, type, audit, build and SBOM; included eight PostgreSQL role/RLS/isolation tests |
+| GitHub Actions `ci` run 8 on `e3d3cda` | Pass: 43 tests | Repeated lock sync, lint, type, audit, build and SBOM; included PostgreSQL isolation plus development identity/authorization tests |
 
 Initial scaffold build artifact SHA-256 values from the earlier `d8ffaf8` verification (not the
 current tree and not released):
@@ -51,6 +51,9 @@ current tree and not released):
 - PostgreSQL runtime is a non-owner, non-superuser role without `BYPASSRLS`, DDL or `TRUNCATE`.
 - Forced RLS, composite tenant keys, missing/wrong context, pool reuse, rollback and concurrent
   tenant isolation passed against PostgreSQL 16.16.
+- Development sessions resolve server-owned tenant membership, roles and purpose; missing,
+  forged, expired and revoked identity fails closed with safe API errors.
+- P1 refuses production mode unconditionally and unavailable/stale policy denies.
 
 ## Not executed / not verified
 

@@ -1,0 +1,20 @@
+{
+  "test_id": "S01a",
+  "status": "pass",
+  "requirement_ids": ["REG-01", "REG-12"],
+  "threat_ids": ["TM-01", "TM-02"],
+  "engineering_task_ids": ["ENG-004"],
+  "expected_outcome": "Protected API requests resolve actor, tenant, membership, roles and purpose from a valid server-controlled development session and reject missing, forged or inactive identity.",
+  "actual_outcome": "Hosted tests rejected missing and forged credentials, ignored caller-supplied tenant and role headers as authority, resolved the session-bound tenant, and failed closed when identity service was unavailable.",
+  "commit": "e3d3cdae264d350606df9938754fab2297440861",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "GitHub Actions ubuntu-26.04, Python 3.13.18, synthetic development identity",
+  "executed_at": "2026-12-16T00:33:07Z",
+  "reviewer_role": "automated-ci",
+  "limitations": [
+    "Development identity is in-memory and synthetic; no OIDC, SAML, SCIM, MFA or production identity is implemented.",
+    "Independent security review remains required before G1 acceptance."
+  ],
+  "exception_id": null
+}

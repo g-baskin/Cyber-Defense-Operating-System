@@ -1,6 +1,6 @@
 # CDOS Development Roadmap
 
-**Updated 2026-12-15 | P0.5–P0.8 planned; G0 conditional go for a bounded P0.9 scaffold | No production-ready release.**
+**Updated 2026-12-16 | P0.5–P0.8 planned; G0 conditional go through ENG-004 | No production-ready release.**
 
 ## P0 — Foundation
 
@@ -14,11 +14,11 @@
 | P0.6 | System architecture, stack, trust boundaries and architecture decisions | Draft completed, review pending | [Architecture and ADRs](docs/ARCHITECTURE.md): API-first modular monolith, OCSF 1.10.0 candidate pin, local synthetic fixture, PostgreSQL scoped evidence and jobs, deployment/responsibility boundaries, REG-01–REG-12 traceability. Approve decisions and verify exact artifacts before implementation. |
 | P0.7 | Engineering backlog and validation plan | Draft completed, review pending | [Engineering backlog](docs/ENGINEERING-BACKLOG.md), [validation plan](docs/VALIDATION-PLAN.md); 28 dependency-ordered packages, all 15 P1 requirements and REG-01–REG-12 traced, 16 functional/preflight and 12 security test groups. No tests executed. |
 | P0.8 | Threat model, security policies and AI assurance | Draft completed, review pending | [Threat model](docs/THREAT-MODEL.md), [security policies](docs/SECURITY-POLICIES.md), [AI governance](docs/AI-GOVERNANCE.md): AI-001–020, AI-T01–15, framework and telemetry model. All controls unverified. |
-| P0.9 | Implement first synthetic telemetry intelligence vertical slice | In progress: G1 through ENG-003 tested boundary | Python/API package, deterministic policy/configuration boundary, model-disabled AI contract, dependency locks and SBOM; 15 local tests plus eight PostgreSQL integration tests passed in CI. Audit, jobs, evidence, connectors, normalization and G2 remain not started. [Scaffold verification](docs/evidence/G1-SCAFFOLD-VERIFICATION.md); [database verification](docs/evidence/ENG-003-DATABASE-ISOLATION.md). |
+| P0.9 | Implement first synthetic telemetry intelligence vertical slice | In progress: G1 through ENG-004 tested boundary | Scaffold, PostgreSQL tenant isolation, development identity/authorization, model-disabled AI contract, locks and SBOM; 43 tests passed in hosted CI. Audit, jobs, evidence, connectors, normalization and G2 remain not started. [Scaffold verification](docs/evidence/G1-SCAFFOLD-VERIFICATION.md); [database verification](docs/evidence/ENG-003-DATABASE-ISOLATION.md); [identity verification](docs/evidence/ENG-004-IDENTITY-AUTHORIZATION.md). |
 
 ## Readiness gates
 
-[G0 readiness](docs/G0-READINESS.md): **conditional go** through the tested ENG-003 database boundary, the tested subset of ENG-004, and the model-disabled contract subset of ENG-029. G1 secure foundation is not complete and G2 is not authorized. G3 is complete P1; G4 is a separately authorized non-production live adapter; G5 is scoped regulated production. Gate requirements, blockers and evidence are defined in the [validation plan](docs/VALIDATION-PLAN.md).
+[G0 readiness](docs/G0-READINESS.md): **conditional go** through the tested ENG-004 development identity boundary and the model-disabled contract subset of ENG-029. G1 secure foundation is not complete and G2 is not authorized. G3 is complete P1; G4 is a separately authorized non-production live adapter; G5 is scoped regulated production. Gate requirements, blockers and evidence are defined in the [validation plan](docs/VALIDATION-PLAN.md).
 
 ## P1 — Telemetry Intelligence MVP
 - Versioned vendor source registry/profile lifecycle and official standards ingestion.

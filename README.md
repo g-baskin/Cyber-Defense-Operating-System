@@ -146,10 +146,11 @@ uv run mypy src
 uv run pytest
 ```
 
-See the [dependency baseline](docs/DEPENDENCY-BASELINE.md), [G1 scaffold verification record](docs/evidence/G1-SCAFFOLD-VERIFICATION.md), [ENG-003 database-isolation evidence](docs/evidence/ENG-003-DATABASE-ISOLATION.md), and [security policy](SECURITY.md). The hosted suite executes PostgreSQL role and row-level-security tests. The Compose file remains an unverified local evaluation candidate and requires generated, distinct bootstrap, migrator, runtime and audit-role passwords; it must not be treated as a supported deployment.
+See the [dependency baseline](docs/DEPENDENCY-BASELINE.md), [G1 scaffold verification record](docs/evidence/G1-SCAFFOLD-VERIFICATION.md), [ENG-003 database-isolation evidence](docs/evidence/ENG-003-DATABASE-ISOLATION.md), [ENG-004 identity evidence](docs/evidence/ENG-004-IDENTITY-AUTHORIZATION.md), and [security policy](SECURITY.md). The hosted suite executes PostgreSQL isolation and development-identity tests. The Compose file remains an unverified local evaluation candidate and requires generated, distinct bootstrap, migrator, runtime and audit-role passwords; it must not be treated as a supported deployment.
 
 - [x] Establish the package, deterministic policy boundary and model-disabled AI assurance contract scaffold.
 - [x] Establish and test the initial PostgreSQL role, tenant-key, forced-RLS and pool-context boundary in synthetic CI.
+- [x] Establish and test development-only identity, membership, expiry, revocation, safe error and deny-default authorization contracts.
 - [ ] Define connector capability contracts and normalized evidence records.
 - [ ] Implement schema mapping, versioning and validation for selected OCSF event classes.
 - [ ] Build synthetic network, authentication, cloud audit and AI-operation telemetry fixtures plus a reference connector.
