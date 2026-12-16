@@ -29,6 +29,7 @@ from cdos.audit.service import (
 )
 from cdos.catalog import Catalog
 from cdos.compliance.export import ComplianceExportService
+from cdos.detection.coverage import TenantAttackAssurance
 from cdos.detection.usecases import UseCaseLibrary
 from cdos.domain.identity import PrincipalContext, TenantResource
 from cdos.evidence.models import EvidenceRef, SealedEvidence
@@ -117,6 +118,10 @@ class EvidenceReader(Protocol):
     def read(self, principal: PrincipalContext, ref: EvidenceRef) -> SealedEvidence: ...
 
 
+class AssuranceReader(Protocol):
+    def for_tenant(self, tenant_id: UUID) -> TenantAttackAssurance | None: ...
+
+
 class JobReader(Protocol):
     def get(self, principal: PrincipalContext, job_id: UUID) -> JobRecord: ...
 
@@ -144,6 +149,7 @@ class WorkspaceServices:
     control_catalogs: Mapping[ControlFramework, ControlCatalog] | None = None
     agents: AgentRegistry | None = None
     compliance_export: ComplianceExportService | None = None
+    coverage: AssuranceReader | None = None
     findings: FindingReader | None = None
     health: HealthReader | None = None
     ai_frameworks: FrameworkRegister | None = None
