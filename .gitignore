@@ -23,3 +23,15 @@ artifacts/private/
 # Web workspace (ENG-023B)
 node_modules/
 web/dist/
+
+# Personal assistant, agent and editor files (not part of the project)
+.gg/
+.gg-feature-map.json
+.cursor/
+.claude/
+CLAUDE.local.md
+.codex/
+.planning/
+.vscode/
+.idea/
+.DS_Store
