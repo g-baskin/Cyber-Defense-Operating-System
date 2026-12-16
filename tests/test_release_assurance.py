@@ -479,3 +479,41 @@ def test_assurance_ci_job_is_read_only_and_pinned() -> None:
     ):
         assert check in job
     assert "build_traceability.py --check" not in job
+
+
+def test_superseded_manifest_is_listed_but_not_counted(trace_root: Path) -> None:
+    manifests = trace_root / "evidence" / "manifests"
+    newer = {**_manifest("V03", "pass", "ENG-002"), "supersedes": ["V03-blocked.json"]}
+    (manifests / "V03-new-pass.json").write_text(json.dumps(newer))
+    data = trace.build(trace_root)
+    v03 = next(row for row in data["tests"] if row["id"] == "V03")
+    assert v03["status"] == "pass_evidence"
+    blocked = next(m for m in v03["manifests"] if m["file"].endswith("V03-blocked.json"))
+    assert blocked["superseded_by"] == "evidence/manifests/V03-new-pass.json"
+    assert data["summary"]["manifests_superseded"] == 1
+    assert data["gaps"]["invalid_supersessions"] == []
+    assert "superseded" in trace.render_markdown(data)
+
+
+@pytest.mark.parametrize(
+    "target",
+    ["missing.json", "V01-pass.json", "V03-new.json"],
+)
+def test_invalid_supersession_is_a_structural_error(trace_root: Path, target: str) -> None:
+    manifests = trace_root / "evidence" / "manifests"
+    newer = {**_manifest("V03", "pass", "ENG-002"), "supersedes": [target]}
+    (manifests / "V03-new.json").write_text(json.dumps(newer))
+    assert trace.build(trace_root)["gaps"]["invalid_supersessions"]
+    assert trace.main(["--root", str(trace_root), "--out-dir", str(trace_root / "out")]) == 1
+
+
+def test_fail_manifest_cannot_be_superseded(trace_root: Path) -> None:
+    manifests = trace_root / "evidence" / "manifests"
+    (manifests / "V01-fail.json").write_text(json.dumps(_manifest("V01", "fail")))
+    newer = {**_manifest("V01", "pass"), "supersedes": ["V01-fail.json"]}
+    (manifests / "V01-new.json").write_text(json.dumps(newer))
+    data = trace.build(trace_root)
+    assert data["gaps"]["invalid_supersessions"] == [
+        "evidence/manifests/V01-new.json -> V01-fail.json (fail)"
+    ]
+    assert data["gaps"]["failing_tests"] == ["V01"]

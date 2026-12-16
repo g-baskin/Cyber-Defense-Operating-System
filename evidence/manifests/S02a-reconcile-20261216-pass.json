@@ -1,0 +1,34 @@
+{
+  "test_id": "S02a",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-02"
+  ],
+  "threat_ids": [
+    "TM-05",
+    "TM-08"
+  ],
+  "engineering_task_ids": [
+    "ENG-006",
+    "ENG-009",
+    "ENG-012"
+  ],
+  "expected_outcome": "Only approved fixture IDs are usable; unknown or unsupported connectors and arbitrary paths or destinations are rejected.",
+  "actual_outcome": "The ENG-012 fixture adapter that blocked both earlier manifests exists and its tests pass: path/URL/file-name IDs rejected, unknown fixture -> fixture_unknown, cross-tenant binding -> fixture_not_authorized, tampered packaged file -> fixture_integrity (tests/test_fixture_adapter.py, tests/integration/test_fixture_query_job.py), alongside the ENG-006 registry (tests/test_connector_authorization.py, tests/test_connector_query.py) and ENG-009 loader negatives (tests/test_synthetic_harness.py). Full local run on commit 52421d3 with PostgreSQL integration enabled: 1671 passed, 2 skipped (destructive restore test not enabled; web/dist not built).",
+  "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+  "artifact_digests": {},
+  "fixture_revision": "F01-network-traffic-tenant-a-v1,F01-network-traffic-tenant-b-v1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1 (throwaway container, generated credentials), synthetic only; hosted CI run 49811512113 on the same commit passed and is authoritative",
+  "executed_at": "2026-12-16T15:05:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Runtime network denial is S02b and stays blocked separately.",
+    "Reconciliation record: no product code changed; it re-runs existing tests and retires blockers that later packages closed. The superseded manifest is kept unchanged.",
+    "Local run on a non-pinned interpreter; hosted CI is the authoritative pinned run. Independent review remains outstanding."
+  ],
+  "exception_id": null,
+  "supersedes": [
+    "S02a-eng006-blocked.json",
+    "S02a-eng009-blocked.json"
+  ]
+}

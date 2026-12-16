@@ -19,6 +19,12 @@ specific sub-case. No manifest is ``no_evidence``. A
 requirement takes the worst status of its tests; a requirement with no test is ``no_test``.
 Gaps are listed explicitly. Output is deterministic and contains no timestamps.
 
+Supersession. Historic manifests are never edited. A later manifest may list earlier manifest
+file names in ``supersedes``; a superseded manifest stays listed but no longer counts toward
+status or task counts. It must exist, share the superseding manifest's base test ID and not be a
+``fail`` (a failure is only cleared by review, never by a newer local run); otherwise it is a
+structural error.
+
 Exit codes: 0 written; 1 written but structural errors found (a manifest names a test that is not
 in the validation plan or an unknown ENG task); 2 inputs could not be parsed (including an invalid
 manifest status). Missing evidence is reported as a gap, not an error.
@@ -49,6 +55,7 @@ STRUCTURAL_GAPS = (
     "manifests_with_unknown_test",
     "manifests_with_unknown_task",
     "tests_not_in_validation_plan",
+    "invalid_supersessions",
 )
 
 TEST_TOKEN = re.compile(r"\b([VSA])(\d{2})[a-z]*(?:/[a-z]\b)*(?:\s*[–-]\s*([VSA])?(\d{2})\b)?")
@@ -93,6 +100,7 @@ class Manifest:
     status: str
     tasks: tuple[str, ...]
     requirements: tuple[str, ...]
+    supersedes: tuple[str, ...] = ()
 
 
 def _cells(line: str) -> list[str]:
@@ -219,6 +227,7 @@ def load_manifests(root: Path) -> list[Manifest]:
                 status=str(data.get("status", "")),
                 tasks=tuple(sorted(data.get("engineering_task_ids", []))),
                 requirements=tuple(sorted(data.get("requirement_ids", []))),
+                supersedes=tuple(sorted(data.get("supersedes", []))),
             )
         )
     return manifests
@@ -259,9 +268,26 @@ def build(root: Path) -> Json:
         if manifest.status not in {"pass", "fail", "blocked", "not_run", "not_applicable"}:
             raise TraceabilityError(f"{manifest.file}: invalid status {manifest.status!r}")
 
-    by_test: dict[str, list[Manifest]] = {}
+    by_name = {Path(m.file).name: m for m in manifests}
+    superseded_by: dict[str, str] = {}
+    invalid_supersessions = []
     for manifest in manifests:
+        for name in manifest.supersedes:
+            target = by_name.get(name)
+            if target is None or target is manifest or target.base != manifest.base:
+                invalid_supersessions.append(f"{manifest.file} -> {name}")
+            elif target.status == "fail":
+                invalid_supersessions.append(f"{manifest.file} -> {name} (fail)")
+            else:
+                superseded_by.setdefault(target.file, manifest.file)
+    active = [m for m in manifests if m.file not in superseded_by]
+
+    by_test: dict[str, list[Manifest]] = {}
+    all_by_test: dict[str, list[Manifest]] = {}
+    for manifest in active:
         by_test.setdefault(manifest.base, []).append(manifest)
+    for manifest in manifests:
+        all_by_test.setdefault(manifest.base, []).append(manifest)
 
     referenced = set(plan)
     for item in [*tasks.values(), *requirements.values()]:
@@ -278,7 +304,17 @@ def build(root: Path) -> Json:
                 "status": test_status(evidence, plan.get(test_id, {}).get("subcases", [])),
                 "subcases_with_pass": sorted({m.test_id for m in evidence if m.status == "pass"}),
                 "manifests": [
-                    {"file": m.file, "test_id": m.test_id, "status": m.status} for m in evidence
+                    {
+                        "file": m.file,
+                        "test_id": m.test_id,
+                        "status": m.status,
+                        **(
+                            {"superseded_by": superseded_by[m.file]}
+                            if m.file in superseded_by
+                            else {}
+                        ),
+                    }
+                    for m in all_by_test.get(test_id, [])
                 ],
             }
         )
@@ -293,7 +329,7 @@ def build(root: Path) -> Json:
 
     task_rows = []
     for task in sorted(tasks.values(), key=lambda item: item["id"]):
-        own = [m for m in manifests if task["id"] in m.tasks]
+        own = [m for m in active if task["id"] in m.tasks]
         counts: dict[str, int] = {}
         for manifest in own:
             counts[manifest.status] = counts.get(manifest.status, 0) + 1
@@ -316,6 +352,7 @@ def build(root: Path) -> Json:
             if re.match(r"^G[123]", t["gate"]) and not t["manifest_counts"]
         ],
         "failing_tests": [t["id"] for t in test_rows if t["status"] == "fail"],
+        "invalid_supersessions": sorted(invalid_supersessions),
     }
     summary = {
         "requirements": len(requirement_rows),
@@ -323,7 +360,8 @@ def build(root: Path) -> Json:
         "tests": len(test_rows),
         "tests_by_status": _count(t["status"] for t in test_rows),
         "manifests": len(manifests),
-        "manifests_by_status": _count(m.status for m in manifests),
+        "manifests_by_status": _count(m.status for m in active),
+        "manifests_superseded": len(superseded_by),
         "tasks": len(task_rows),
     }
     inputs = [
@@ -375,6 +413,7 @@ def render_markdown(data: Json) -> str:
         f"({_join(f'{k} {v}' for k, v in data['summary']['tests_by_status'].items())})",
         f"- Evidence manifests: {data['summary']['manifests']} "
         f"({_join(f'{k} {v}' for k, v in data['summary']['manifests_by_status'].items())})",
+        f"- Superseded manifests (kept, not counted): {data['summary']['manifests_superseded']}",
         f"- Engineering tasks: {data['summary']['tasks']}",
         "",
         "## Gaps",
@@ -403,7 +442,9 @@ def render_markdown(data: Json) -> str:
     ]
     for row in data["tests"]:
         manifests = _join(
-            f"[{Path(m['file']).name}](../../{m['file']}) ({m['status']})" for m in row["manifests"]
+            f"[{Path(m['file']).name}](../../{m['file']}) "
+            f"({m['status']}{', superseded' if 'superseded_by' in m else ''})"
+            for m in row["manifests"]
         )
         plan_note = "" if row["in_validation_plan"] else " (not in validation plan)"
         lines.append(

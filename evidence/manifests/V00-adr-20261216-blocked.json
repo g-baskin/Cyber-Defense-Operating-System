@@ -1,0 +1,25 @@
+{
+  "test_id": "V00",
+  "status": "blocked",
+  "requirement_ids": [
+    "REG-08"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-001"
+  ],
+  "expected_outcome": "Scoped ADR approval, approved source/terms and ownership/risk review recorded by the maintainer.",
+  "actual_outcome": "Not run: ENG-001 owner, ADR and source-permission decisions have not been recorded by the maintainer. An agent cannot make them.",
+  "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1 (throwaway container, generated credentials), synthetic only; hosted CI run 49811512113 on the same commit passed and is authoritative",
+  "executed_at": "2026-12-16T15:05:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Blocked on maintainer decisions (ENG-001).",
+    "Reconciliation record: no product code changed; it re-runs existing tests and retires blockers that later packages closed. The superseded manifest is kept unchanged.",
+    "Local run on a non-pinned interpreter; hosted CI is the authoritative pinned run. Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
