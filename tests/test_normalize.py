@@ -508,3 +508,54 @@ def test_f01_records_do_not_match_this_profile_and_are_quarantined(tenant: str) 
 
 def test_ocsf_subset_still_digest_verified() -> None:
     assert load_ocsf_schema().manifest["version"] == "1.10.0"
+
+
+# --- PR #12 review fixes: overflow-safe time parsing and full-range decimal conversion ------
+
+
+@pytest.mark.parametrize("value", ["9999-12-31T23:59:59-01:00", "0001-01-01T00:00:00+01:00"])
+def test_out_of_range_utc_conversion_is_quarantined_not_raised(value: str) -> None:
+    tz = {"origin": "source_device", "timezone": "offset_in_value", "precision": "millisecond"}
+    catalog, revision = approved({"evt_time": {"timestamp": tz}})
+    result = run(record(evt_time=value), catalog, revision)
+    assert reasons(result) == {("invalid_timestamp", "evt_time")}
+    assert result.time.event_time is None and result.ocsf_event is None
+
+
+def test_one_overflowing_timestamp_does_not_abort_the_batch() -> None:
+    tz = {"origin": "source_device", "timezone": "offset_in_value", "precision": "millisecond"}
+    catalog, revision = approved({"evt_time": {"timestamp": tz}})
+    natives = [record(), record(evt_time="9999-12-31T23:59:59-01:00"), record(src_port=40000)]
+    results = normalize_records(
+        natives,
+        catalog=catalog,
+        mapping_id=MAPPING_ID,
+        mapping_revision=revision,
+        product_version="1.1",
+        edition="enterprise",
+    )
+    assert [r.status for r in results] == ["accepted", "quarantined", "accepted"]
+    assert reasons(results[1]) == {("invalid_timestamp", "evt_time")}
+
+
+@pytest.mark.parametrize(
+    ("value", "expected", "projected"),
+    [
+        ("10000000000", FieldOutcome.MAPPED, 10_000_000_000),
+        (str(2**63 - 1), FieldOutcome.MAPPED, 2**63 - 1),
+        (str(2**63), FieldOutcome.INVALID_VALUE, None),
+        (2**63, FieldOutcome.INVALID_VALUE, None),
+        ("1" * 21, FieldOutcome.INVALID_TYPE, None),
+    ],
+)
+def test_decimal_conversion_covers_the_full_supported_integer_range(
+    value: object, expected: FieldOutcome, projected: int | None
+) -> None:
+    result = run(record(bytes_to_dst=value))
+    assert outcome(result, "bytes_to_dst") is expected
+    if projected is None:
+        assert result.status == "quarantined"
+        assert {r for r, _ in reasons(result)} == {expected.value}
+    else:
+        assert result.status == "accepted" and result.ocsf_event is not None
+        assert result.ocsf_event["traffic"]["bytes_out"] == projected

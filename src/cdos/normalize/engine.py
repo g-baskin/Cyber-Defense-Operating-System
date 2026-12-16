@@ -43,7 +43,8 @@ _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 _TIMESTAMP = re.compile(
     r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,6}))?(Z|[+-]\d{2}:\d{2})?"
 )
-_DECIMAL = re.compile(r"[0-9]{1,10}")
+_DECIMAL = re.compile(r"[0-9]{1,20}")
+"""Bounded digit count; the declared integer/port range check decides validity."""
 _PRECISION_RANK = {"second": 0, "millisecond": 1, "microsecond": 2}
 
 
@@ -241,14 +242,18 @@ def _parse_time(
             int(fraction.ljust(6, "0") or 0),
             tzinfo=timezone(offset),
         )
-    except ValueError:
+        # UTC conversion can leave the supported datetime range (e.g. year 9999 with a
+        # negative offset); it is part of parsing, so it quarantines instead of raising.
+        utc = _format_utc(moment)
+        epoch_ms = (moment - _EPOCH) // timedelta(milliseconds=1)
+    except (ValueError, OverflowError):
         return QuarantineReason.INVALID_TIMESTAMP
     return TimeValue(
         native_path=path,
         origin=semantics.origin,
         original=value,
-        utc=_format_utc(moment),
-        epoch_ms=(moment - _EPOCH) // timedelta(milliseconds=1),
+        utc=utc,
+        epoch_ms=epoch_ms,
         original_offset=original_offset,
         offset_source=source,  # type: ignore[arg-type]
         declared_timezone=semantics.timezone,
