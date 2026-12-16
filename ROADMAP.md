@@ -62,8 +62,8 @@ Status meanings: `tested-pass` = the stated scope has evidence (remaining subcas
 
 | Work package | Gate | Status | Evidence or next action |
 | --- | --- | --- | --- |
-| ENG-033 — Agent, skill and tool registry | G3-ext | Tested-pass | [Registry evidence](docs/evidence/ENG-033-AGENT-REGISTRY.md); execution disabled |
-| ENG-034 — Approval and autonomy policy | G3-ext | Tested-pass | [Approval evidence](docs/evidence/ENG-034-APPROVAL-POLICY.md) |
+| ENG-033 — Agent, skill and tool registry | G3-ext | Tested-pass | [Registry evidence](docs/evidence/ENG-033-AGENT-REGISTRY.md), [V19 capability audit](docs/evidence/V19-CAPABILITY-AUDIT.md); execution disabled |
+| ENG-034 — Approval and autonomy policy | G3-ext | Tested-pass | [Approval evidence](docs/evidence/ENG-034-APPROVAL-POLICY.md); capability decisions audited ([V19](docs/evidence/V19-CAPABILITY-AUDIT.md)) |
 | ENG-035 — Workflow and playbook definitions | G3-ext | Tested-pass | [Workflow evidence](docs/evidence/ENG-035-WORKFLOWS.md); definitions only, no execution |
 | ENG-036 — Case and investigation model | G3-ext | Tested-pass | [Cases evidence](docs/evidence/ENG-036-CASES.md), [cases API](docs/evidence/ENG-036B-CASES-API.md) |
 | ENG-037 — Tenant context memory | G3-ext | Tested-pass | [Memory evidence](docs/evidence/ENG-037-CONTEXT-MEMORY.md) |

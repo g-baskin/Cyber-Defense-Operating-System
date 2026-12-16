@@ -1,0 +1,31 @@
+{
+  "test_id": "V19",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-005",
+    "REG-04"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-005",
+    "ENG-033",
+    "ENG-034",
+    "ENG-035"
+  ],
+  "expected_outcome": "Every check_tool_use capability decision on a service path is recorded through the ENG-005 protected audit; an allowed decision never returns without a durable record; denials stay denied on audit outage; cross-tenant requests are denied; definition and fixture text cannot change policy.",
+  "actual_outcome": "AuditedCapabilityChecker records one decision row per capability decision (operation tool_execute, capability reason, correlated decision_id). tests/test_capability_audit.py 14 passed (allowed, denials, cross-tenant without registry access, outage fails closed for allow and keeps deny, revoked identity, injection text inert, scenario chain and workflow dry run identical with audit). tests/integration/test_capability_audit_db.py 2 passed: rows written through cdos_audit_append; runtime-role appender fails closed with no rows. Full local run with PostgreSQL: 1686 passed, 1 failed, 2 skipped; the failure was the committed OpenAPI file still carrying version 0.4.0 after the bump, regenerated with scripts/export_openapi.py, after which that test and tests/test_api.py passed.",
+  "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+  "artifact_digests": {},
+  "fixture_revision": "F14 ai-operation scenarios; synthetic agent registry",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1 (throwaway container, generated credentials), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T15:45:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Commit field is the base commit; the change is uncommitted on feature/v19-capability-audit.",
+    "Scenario memory-write decisions (check_memory_write) are not yet recorded through the audit service; V19-eng030-blocked stays active.",
+    "V19-eng033-blocked and V19-eng034-blocked should be superseded once the manifest supersedes field (evidence reconciliation branch) is merged.",
+    "No API route runs scenarios or plans for a live principal yet; the audited path is exercised by tests.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
