@@ -15,16 +15,18 @@ import psycopg
 import pytest
 from harness import TENANT_A, TENANT_B, FixedClock, IdentityHarness
 from psycopg.rows import dict_row
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, insert, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 
 from cdos.audit.persistence import PostgresAuditAppender
 from cdos.audit.service import AuditRecord, AuditService
 from cdos.evidence.models import (
+    MAX_CONTENT_BYTES,
     EvidenceRef,
     ExportRequest,
     SealedEvidence,
+    canonical_json,
     parse_evidence_draft,
     verify_integrity,
 )
@@ -33,6 +35,7 @@ from cdos.evidence.service import EvidenceAuditUnavailable, EvidenceDenied, Evid
 from cdos.jobs.models import parse_job_submission
 from cdos.jobs.service import JobService
 from cdos.persistence.database import tenant_transaction
+from cdos.persistence.schema import evidence_record
 
 RUNTIME_URL = os.environ.get("CDOS_TEST_DATABASE_URL")
 AUDIT_URL = os.environ.get("CDOS_AUDIT_DATABASE_URL")
@@ -417,3 +420,47 @@ def test_export_manifest_lists_only_allowed_items(env: Env) -> None:
     export_rows = [r for r in audit_rows(TENANT_A.tenant_id) if r["operation"] == "export"]
     assert [r["result"] for r in export_rows] == ["allowed", "succeeded"]
     assert export_rows[0]["resource_id"] == manifest.manifest_id
+
+
+def content_at_canonical_limit() -> dict[str, Any]:
+    """k0-k31 string values padded so the canonical JSON is exactly MAX_CONTENT_BYTES."""
+
+    content = {f"k{i}": "x" * 500 for i in range(32)}
+    shortfall = MAX_CONTENT_BYTES - len(canonical_json(content))
+    for i in range(32):
+        if shortfall <= 0:
+            break
+        grow = min(12, shortfall)
+        content[f"k{i}"] += "x" * grow
+        shortfall -= grow
+    assert len(canonical_json(content)) == MAX_CONTENT_BYTES
+    return content
+
+
+def test_content_at_canonical_limit_seals_despite_jsonb_spacing(env: Env) -> None:
+    content = content_at_canonical_limit()
+    sealed = env.seal(ruleset=None, content=content)
+    (row,) = admin(
+        "SELECT octet_length(content::text) AS stored, content_digest FROM evidence_record"
+    )
+    assert row["stored"] > MAX_CONTENT_BYTES  # jsonb rendering adds separator spacing
+    assert row["content_digest"] == sealed.content_digest
+    assert env.service().read(env.ids.authenticate("a.reviewer"), ref(sealed)) == sealed
+
+
+def test_database_rejects_content_far_above_ceiling(env: Env, runtime_engine: Engine) -> None:
+    sealed = env.seal(ruleset=None)
+    row = {
+        key: value.value if hasattr(value, "value") else value
+        for key, value in sealed.model_dump(exclude={"redactions"}).items()
+    }
+    row |= {
+        "evidence_id": uuid4(),
+        "redactions": [],
+        "content": {f"k{i}": "x" * 512 for i in range(80)},  # ~42 KiB, bypassing Python checks
+    }
+    with pytest.raises(DBAPIError) as error:
+        with tenant_transaction(runtime_engine, TENANT_A.tenant_id) as connection:
+            connection.execute(insert(evidence_record).values(**row))
+    assert error.value.orig.diag.constraint_name == ("ck_evidence_record_content_bounded")
+    assert evidence_count() == 1

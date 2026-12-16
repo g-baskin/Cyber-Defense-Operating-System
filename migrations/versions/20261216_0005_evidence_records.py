@@ -14,6 +14,11 @@ branch_labels = None
 depends_on = None
 
 _TENANT_EXPRESSION = "tenant_id = NULLIF(current_setting('cdos.tenant_id', true), '')::uuid"
+# Defense-in-depth ceiling only. The authoritative bound is the 16 KiB canonical-JSON check in
+# cdos.evidence.models (MAX_CONTENT_BYTES). jsonb::text renders ", " and ": " separators, so
+# content at the canonical limit can exceed 16 KiB here; 2x the canonical limit covers that
+# spacing overhead (at most two extra bytes per separator) while still rejecting oversized rows.
+_CONTENT_DB_CEILING_BYTES = 32768
 
 
 def upgrade() -> None:
@@ -78,7 +83,8 @@ def upgrade() -> None:
         ),
         sa.CheckConstraint("length(source_ref) > 0", name="ck_evidence_record_source_ref"),
         sa.CheckConstraint(
-            "jsonb_typeof(content) = 'object' AND octet_length(content::text) <= 16384",
+            "jsonb_typeof(content) = 'object' AND "
+            f"octet_length(content::text) <= {_CONTENT_DB_CEILING_BYTES}",
             name="ck_evidence_record_content_bounded",
         ),
         sa.CheckConstraint(

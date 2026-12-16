@@ -29,6 +29,8 @@ from pydantic import (
 
 from cdos.domain.identity import Role
 
+# Authoritative bound on canonical (compact) JSON. The database keeps a looser 2x ceiling on
+# jsonb::text (migration 20261216_0005) as defense in depth against bypassing this check.
 MAX_CONTENT_BYTES = 16_384
 MAX_DEPTH = 6
 MAX_LIST_ITEMS = 100

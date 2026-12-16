@@ -10,8 +10,9 @@ work. Independent security review has not been performed. This is not G1 complet
 
 - Migration `20261216_0005` (down_revision `20261216_0004`): tenant-scoped `evidence_record` with
   enabled and forced RLS; runtime grant SELECT/INSERT only; nothing for `cdos_audit_append` or PUBLIC.
-  Closed kind, classification, retention class and redaction state sets; content JSONB object at most
-  16 KiB; UTC window at most 31 days; digest format checks; linear version chain
+  Closed kind, classification, retention class and redaction state sets; content JSONB object
+  with a 32 KiB `jsonb::text` defense-in-depth ceiling (2x the authoritative 16 KiB canonical-JSON
+  limit enforced in Python, covering JSONB separator spacing); UTC window at most 31 days; digest format checks; linear version chain
   (`uq_evidence_record_supersedes`, same-tenant self foreign key). A trigger rejects every UPDATE and
   DELETE and checks that a new version directly follows a same-kind predecessor.
 - `src/cdos/evidence/models.py`: `EvidenceDraft` (no tenant, actor, digest or seal-time fields),
