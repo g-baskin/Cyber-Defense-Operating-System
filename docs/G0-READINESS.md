@@ -106,6 +106,13 @@ Each commit/PR identifies task IDs, requirement IDs, tests, threat/policy impact
 
 ## 7. G0 approval evidence and next decision
 
+### Maintainer scope authorization, 2026-12-15
+
+The maintainer (repository owner, acting accountable owner for ENG-001 through ENG-032) authorized implementation work to proceed through G1, G2 and G3 (complete P1) under these unchanged conditions: synthetic data only, read-only toward sources, no live vendor connection, no model/provider invocation, no external runtime egress, no customer data, no source-system writes. The maintainer also acts as the ENG-001 design reviewer for the recorded ADR direction.
+
+This authorization lets dependency-ordered work packages begin without a separate per-gate approval request. It does **not** mark any gate as passed or accepted: each gate still requires its executed tests and evidence, and the independent security review required for G1 completion and release (ENG-026) remains outstanding and cannot be satisfied by the maintainer or an AI agent. G4 (live lab adapter) and G5 (regulated production) still require separate, explicit approval.
+
+
 User direction on 2026-12-15 authorizes preparation of this gate and movement toward the next milestone. It does not by itself assert that open technical evidence exists. Record an explicit G0 result only after closing the blocking items:
 
 - **GO:** blocking preflight closed, no unresolved critical design blocker, scope/owners accepted; begin P0.9 G1.
