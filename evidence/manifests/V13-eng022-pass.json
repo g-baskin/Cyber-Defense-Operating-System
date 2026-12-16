@@ -10,7 +10,7 @@
   ],
   "expected_outcome": "Scoped use cases mapped to required families/roles; sufficient, deficient, unknown and not applicable distinguished; data suitability separate from detection validation; no claim of technique protection.",
   "actual_outcome": "Two-tenant hand-authored oracles match (A: 14 applicable, 18 partial, 2 insufficient, 1 not applicable; B: 29 partial, 2 insufficient, 4 not applicable); missing source, missing quality evidence and unapproved revision give data_unknown; wording guard passes. Applicability tests: 17 passed locally (including hash-seed replay, exact mapping pin and undetermined-applicability cases); full suite verified by hosted CI on PR #32.",
-  "commit": "6a3982a3d0857f50e3f5a42983a483061d931b4e",
+  "commit": "340492e2781152a7793f89261972202ce043d040",
   "artifact_digests": {},
   "fixture_revision": "F01/F02/F03 tenants A and B; harness network r1, authentication r2 and cloud audit r2 approved in memory; ENG-020 library 1.0.0 approved in memory; ATT&CK 20.1",
   "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database, synthetic only; full suite verified by hosted CI (authoritative)",
