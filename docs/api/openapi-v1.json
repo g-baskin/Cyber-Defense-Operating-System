@@ -1,6 +1,202 @@
 {
   "components": {
     "schemas": {
+      "AIDimension": {
+        "enum": [
+          "identity",
+          "model",
+          "tool",
+          "memory",
+          "approval"
+        ],
+        "title": "AIDimension",
+        "type": "string"
+      },
+      "AIDimensionCoverage": {
+        "additionalProperties": false,
+        "properties": {
+          "all_expected_observed": {
+            "title": "All Expected Observed",
+            "type": "boolean"
+          },
+          "declared": {
+            "title": "Declared",
+            "type": "integer"
+          },
+          "defects": {
+            "title": "Defects",
+            "type": "integer"
+          },
+          "dimension": {
+            "$ref": "#/components/schemas/AIDimension"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "not_observed_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Observed Ids",
+            "type": "array"
+          },
+          "observed": {
+            "$ref": "#/components/schemas/Ratio"
+          },
+          "observed_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Observed Ids",
+            "type": "array"
+          },
+          "population_known": {
+            "title": "Population Known",
+            "type": "boolean"
+          },
+          "population_reason": {
+            "enum": [
+              "inventory_complete",
+              "inventory_partial",
+              "inventory_has_unknowns"
+            ],
+            "title": "Population Reason",
+            "type": "string"
+          },
+          "unknown_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unknown Ids",
+            "type": "array"
+          },
+          "unreconciled_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unreconciled Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dimension",
+          "population_known",
+          "population_reason",
+          "declared",
+          "expected",
+          "observed",
+          "observed_ids",
+          "not_observed_ids",
+          "unknown_ids",
+          "unreconciled_ids",
+          "defects",
+          "all_expected_observed"
+        ],
+        "title": "AIDimensionCoverage",
+        "type": "object"
+      },
+      "AssetView": {
+        "properties": {
+          "agent_definition_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Agent Definition Ids",
+            "type": "array"
+          },
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "data_classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Data Classes",
+            "type": "array"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "inventory_state": {
+            "title": "Inventory State",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lifecycle": {
+            "title": "Lifecycle",
+            "type": "string"
+          },
+          "owner_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Ref"
+          },
+          "relations": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Relations",
+            "type": "array"
+          },
+          "risk_tier": {
+            "title": "Risk Tier",
+            "type": "string"
+          },
+          "tool_definition_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tool Definition Ids",
+            "type": "array"
+          },
+          "unknowns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unknowns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset_id",
+          "kind",
+          "display_name",
+          "inventory_state",
+          "owner_ref",
+          "data_classes",
+          "risk_tier",
+          "lifecycle",
+          "unknowns",
+          "relations",
+          "agent_definition_ids",
+          "tool_definition_ids"
+        ],
+        "title": "AssetView",
+        "type": "object"
+      },
       "AxisName": {
         "enum": [
           "documented",
@@ -194,6 +390,58 @@
           "withdrawn_to"
         ],
         "title": "ControlView",
+        "type": "object"
+      },
+      "CoverageView": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/AIDimensionCoverage"
+            },
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "evaluator": {
+            "title": "Evaluator",
+            "type": "string"
+          },
+          "quarantined": {
+            "title": "Quarantined",
+            "type": "integer"
+          },
+          "records_assessed": {
+            "title": "Records Assessed",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "scope_note": {
+            "default": "Observation coverage of the declared AI inventory only; an unknown denominator means the population is incomplete or holds unknown assets. Not adequacy or tested detection.",
+            "title": "Scope Note",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "evaluator",
+          "records_assessed",
+          "accepted",
+          "quarantined",
+          "rejected",
+          "dimensions"
+        ],
+        "title": "CoverageView",
         "type": "object"
       },
       "DefinitionKind": {
@@ -636,6 +884,218 @@
         "title": "FindingSummary",
         "type": "object"
       },
+      "FrameworkEvidenceView": {
+        "properties": {
+          "conformance": {
+            "const": "not_assessed",
+            "default": "not_assessed",
+            "title": "Conformance",
+            "type": "string"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "evaluated_at": {
+            "title": "Evaluated At",
+            "type": "string"
+          },
+          "mapping_digest": {
+            "title": "Mapping Digest",
+            "type": "string"
+          },
+          "mapping_eligible": {
+            "title": "Mapping Eligible",
+            "type": "boolean"
+          },
+          "mapping_id": {
+            "title": "Mapping Id",
+            "type": "string"
+          },
+          "mapping_review_status": {
+            "title": "Mapping Review Status",
+            "type": "string"
+          },
+          "mapping_revision": {
+            "title": "Mapping Revision",
+            "type": "integer"
+          },
+          "mapping_version": {
+            "title": "Mapping Version",
+            "type": "string"
+          },
+          "missing_links": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Links",
+            "type": "array"
+          },
+          "register_version": {
+            "title": "Register Version",
+            "type": "string"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementEvidenceView"
+            },
+            "title": "Requirements",
+            "type": "array"
+          },
+          "statement": {
+            "default": "No conformance, compliance, certification or authorization status is assessed or implied. Evidence states report only whether typed evidence references exist for a reviewed scope.",
+            "title": "Statement",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "use_case_fully_linked": {
+            "title": "Use Case Fully Linked",
+            "type": "boolean"
+          },
+          "use_case_id": {
+            "format": "uuid",
+            "title": "Use Case Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "use_case_id",
+          "use_case_fully_linked",
+          "missing_links",
+          "mapping_id",
+          "mapping_version",
+          "mapping_revision",
+          "mapping_review_status",
+          "mapping_eligible",
+          "mapping_digest",
+          "register_version",
+          "evaluated_at",
+          "requirements",
+          "disclaimer"
+        ],
+        "title": "FrameworkEvidenceView",
+        "type": "object"
+      },
+      "FrameworkRegisterView": {
+        "properties": {
+          "conformance": {
+            "const": "not_assessed",
+            "default": "not_assessed",
+            "title": "Conformance",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FrameworkSourceView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "register_version": {
+            "title": "Register Version",
+            "type": "string"
+          },
+          "retrieved_on": {
+            "format": "date",
+            "title": "Retrieved On",
+            "type": "string"
+          },
+          "statement": {
+            "default": "No conformance, compliance, certification or authorization status is assessed or implied. Evidence states report only whether typed evidence references exist for a reviewed scope.",
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "register_version",
+          "retrieved_on",
+          "items"
+        ],
+        "title": "FrameworkRegisterView",
+        "type": "object"
+      },
+      "FrameworkSourceView": {
+        "properties": {
+          "conformance": {
+            "const": "not_assessed",
+            "default": "not_assessed",
+            "title": "Conformance",
+            "type": "string"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "edition": {
+            "title": "Edition",
+            "type": "string"
+          },
+          "framework_id": {
+            "title": "Framework Id",
+            "type": "string"
+          },
+          "handling": {
+            "enum": [
+              "metadata_only",
+              "link_only"
+            ],
+            "title": "Handling",
+            "type": "string"
+          },
+          "mappable": {
+            "title": "Mappable",
+            "type": "boolean"
+          },
+          "official_url": {
+            "title": "Official Url",
+            "type": "string"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "released_on": {
+            "format": "date",
+            "title": "Released On",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FrameworkStatus"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "framework_id",
+          "title",
+          "publisher",
+          "edition",
+          "document_id",
+          "status",
+          "released_on",
+          "official_url",
+          "handling",
+          "mappable"
+        ],
+        "title": "FrameworkSourceView",
+        "type": "object"
+      },
+      "FrameworkStatus": {
+        "enum": [
+          "final",
+          "draft",
+          "community"
+        ],
+        "title": "FrameworkStatus",
+        "type": "string"
+      },
       "FrameworkView": {
         "properties": {
           "certification_claim": {
@@ -972,6 +1432,108 @@
           "limitations"
         ],
         "title": "HealthSummary",
+        "type": "object"
+      },
+      "InventoryView": {
+        "properties": {
+          "agent_tools": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Agent Tools",
+            "type": "object"
+          },
+          "agents": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Agents",
+            "type": "object"
+          },
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/AssetView"
+            },
+            "title": "Assets",
+            "type": "array"
+          },
+          "gated_tools": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gated Tools",
+            "type": "array"
+          },
+          "memory_stores": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Memory Stores",
+            "type": "object"
+          },
+          "models": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Models",
+            "type": "object"
+          },
+          "population_complete": {
+            "title": "Population Complete",
+            "type": "boolean"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "unknown_memory_stores": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unknown Memory Stores",
+            "type": "array"
+          },
+          "unknown_models": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unknown Models",
+            "type": "array"
+          },
+          "unresolved_agents": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unresolved Agents",
+            "type": "array"
+          },
+          "unresolved_tools": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unresolved Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "population_complete",
+          "assets",
+          "agents",
+          "agent_tools",
+          "gated_tools",
+          "models",
+          "memory_stores",
+          "unresolved_agents",
+          "unresolved_tools",
+          "unknown_models",
+          "unknown_memory_stores"
+        ],
+        "title": "InventoryView",
         "type": "object"
       },
       "JobErrorCode": {
@@ -1797,6 +2359,45 @@
         "title": "QueryState",
         "type": "string"
       },
+      "Ratio": {
+        "additionalProperties": false,
+        "description": "Numerator over a known denominator; no percentage when the denominator is absent or 0.",
+        "properties": {
+          "denominator": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
+          "numerator": {
+            "minimum": 0.0,
+            "title": "Numerator",
+            "type": "integer"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          }
+        },
+        "required": [
+          "numerator"
+        ],
+        "title": "Ratio",
+        "type": "object"
+      },
       "RedactionState": {
         "enum": [
           "not_redacted",
@@ -1833,6 +2434,80 @@
           "classification"
         ],
         "title": "RedactionView",
+        "type": "object"
+      },
+      "RequirementEvidenceView": {
+        "properties": {
+          "conformance": {
+            "const": "not_assessed",
+            "default": "not_assessed",
+            "title": "Conformance",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "evidence_state": {
+            "title": "Evidence State",
+            "type": "string"
+          },
+          "expected_evidence_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Expected Evidence Types",
+            "type": "array"
+          },
+          "framework_id": {
+            "title": "Framework Id",
+            "type": "string"
+          },
+          "framework_status": {
+            "$ref": "#/components/schemas/FrameworkStatus"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "mapping_entry_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Mapping Entry Ids",
+            "type": "array"
+          },
+          "not_assessed_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Assessed Reason"
+          },
+          "requirement": {
+            "title": "Requirement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requirement",
+          "framework_id",
+          "identifier",
+          "framework_status",
+          "evidence_state",
+          "evidence_ids",
+          "expected_evidence_types",
+          "mapping_entry_ids",
+          "not_assessed_reason"
+        ],
+        "title": "RequirementEvidenceView",
         "type": "object"
       },
       "Resolution": {
@@ -2458,6 +3133,461 @@
         "summary": "Registry definitions",
         "tags": [
           "agents"
+        ]
+      }
+    },
+    "/api/v1/ai/coverage": {
+      "get": {
+        "operationId": "coverage_api_v1_ai_coverage_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "AI telemetry coverage",
+        "tags": [
+          "ai-assurance"
+        ]
+      }
+    },
+    "/api/v1/ai/framework-evidence": {
+      "get": {
+        "operationId": "evidence_api_v1_ai_framework_evidence_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrameworkEvidenceView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Per-requirement AI framework evidence state (no conformance)",
+        "tags": [
+          "ai-assurance"
+        ]
+      }
+    },
+    "/api/v1/ai/frameworks": {
+      "get": {
+        "operationId": "frameworks_api_v1_ai_frameworks_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrameworkRegisterView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Pinned AI framework sources",
+        "tags": [
+          "ai-assurance"
+        ]
+      }
+    },
+    "/api/v1/ai/inventory": {
+      "get": {
+        "operationId": "inventory_api_v1_ai_inventory_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Tenant AI inventory view",
+        "tags": [
+          "ai-assurance"
+        ]
+      }
+    },
+    "/api/v1/ai/inventory/assets/{asset_id}": {
+      "get": {
+        "operationId": "asset_api_v1_ai_inventory_assets__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "One AI inventory asset",
+        "tags": [
+          "ai-assurance"
         ]
       }
     },
