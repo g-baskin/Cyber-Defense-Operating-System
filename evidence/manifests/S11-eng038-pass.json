@@ -10,7 +10,7 @@
   ],
   "expected_outcome": "No coverage claim from a mapping or telemetry alone; assurance requires configuration and test evidence; outputs carry no covered/detected/protected wording.",
   "actual_outcome": "assurance is not_established for every technique with configuration_evidence_absent and test_evidence_absent gaps; configured_assessed, tested_assessed and assurance_established are 0; the wording guard finds no covered/detected/protected in either tenant's view, layer or rule metadata; every layer carries the CDOS digest and the not-a-coverage-claim note; /api/v1/coverage reads are audited (resource assessment, operation read), cross-tenant answers match absent-tenant 404, disallowed roles get an audited 403, unconfigured gives 503. ENG-038 tests: 44 passed locally (with test_workspace_api.py and test_detection_applicability.py, 103 passed); full suite verified by hosted CI on the PR.",
-  "commit": "609f8ff4f8408cc54df9cbf17a67afa3c11f87cf",
+  "commit": "31d662f15c1020e1ed99d6e611d37a5d6ad6705e",
   "artifact_digests": {},
   "fixture_revision": "F01/F02/F03 tenants A and B; harness network r1, authentication r2 and cloud audit r2 approved in memory; ENG-020 library 1.0.0 approved in memory; ATT&CK 20.1; Navigator layer format 4.5; Sigma specification 2.1.0 (metadata subset)",
   "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database, synthetic only; full suite verified by hosted CI (authoritative)",
