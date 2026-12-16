@@ -110,9 +110,13 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "evidence",
             "report",
             "job",
+            # ENG-029: versioned AI inventory (register/update/read).
+            "ai_inventory",
         }
     ),
-    Role.ANALYST: frozenset({"principal", "source", "assessment", "evidence", "job"}),
+    Role.ANALYST: frozenset(
+        {"principal", "source", "assessment", "evidence", "job", "ai_inventory"}
+    ),
     Role.EVIDENCE_REVIEWER: frozenset({"principal", "evidence", "report"}),
     Role.RUNTIME_WORKER: frozenset({"principal", "source", "assessment", "job"}),
     Role.CATALOG_REVIEWER: frozenset({"principal", "catalog_profile"}),

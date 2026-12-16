@@ -1,0 +1,98 @@
+{
+  "schema": "cdos.ai-framework-register/1",
+  "register_version": "1.0.0",
+  "retrieved_on": "2026-12-15",
+  "entries": [
+    {
+      "framework_id": "nist-ai-rmf",
+      "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+      "publisher": "NIST",
+      "edition": "1.0",
+      "document_id": "NIST AI 100-1",
+      "status": "final",
+      "released_on": "2023-01-26",
+      "official_url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "handling": "metadata_only",
+      "rights_note": "US government work; identifiers only, no framework text is stored.",
+      "identifier_pattern": "^(GOVERN|MAP|MEASURE|MANAGE)-[1-6]\\.[0-9]{1,2}$"
+    },
+    {
+      "framework_id": "nist-ai-rmf-2-draft",
+      "title": "Draft update to the NIST AI RMF (announced as RMF 2.0)",
+      "publisher": "NIST",
+      "edition": "2.0-draft",
+      "document_id": "AI RMF 2.0 public draft",
+      "status": "draft",
+      "released_on": "2026-12-09",
+      "official_url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "handling": "metadata_only",
+      "rights_note": "Public draft for comment until 2027-02-08; monitored only. Not mapped; AI RMF 1.0 remains the pinned final edition. Title as announced needs reviewer confirmation.",
+      "identifier_pattern": "^(GOVERN|MAP|MEASURE|MANAGE)-[1-6]\\.[0-9]{1,2}$"
+    },
+    {
+      "framework_id": "nist-ai-600-1",
+      "title": "AI RMF: Generative Artificial Intelligence Profile",
+      "publisher": "NIST",
+      "edition": "600-1",
+      "document_id": "NIST AI 600-1",
+      "status": "final",
+      "released_on": "2024-07-26",
+      "official_url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+      "handling": "metadata_only",
+      "rights_note": "US government work; suggested-action identifiers only, no text is stored.",
+      "identifier_pattern": "^(GV|MP|MS|MG)-[1-6]\\.[0-9]{1,2}-[0-9]{3}$"
+    },
+    {
+      "framework_id": "mitre-atlas",
+      "title": "MITRE ATLAS (Adversarial Threat Landscape for AI Systems) data",
+      "publisher": "MITRE",
+      "edition": "v2026.11",
+      "document_id": "atlas-data v2026.11",
+      "status": "community",
+      "released_on": "2026-11-27",
+      "official_url": "https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.11",
+      "handling": "metadata_only",
+      "rights_note": "Technique and mitigation identifiers only; descriptions are not stored. Review the data license before importing content.",
+      "identifier_pattern": "^AML\\.(T[0-9]{4}(\\.[0-9]{3})?|M[0-9]{4})$"
+    },
+    {
+      "framework_id": "owasp-llm-top10",
+      "title": "OWASP GenAI LLM Top 10 2026",
+      "publisher": "OWASP GenAI Security Project",
+      "edition": "2026",
+      "document_id": "LLM Top 10 2026",
+      "status": "community",
+      "released_on": "2026-09-01",
+      "official_url": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/",
+      "handling": "metadata_only",
+      "rights_note": "Community guidance; risk identifiers only, no text is stored. Identifier format (LLMnn:2026) needs reviewer confirmation.",
+      "identifier_pattern": "^LLM(0[1-9]|10):2026$"
+    },
+    {
+      "framework_id": "owasp-agentic-top10",
+      "title": "OWASP Top 10 for Agentic Applications for 2026",
+      "publisher": "OWASP GenAI Security Project",
+      "edition": "2026",
+      "document_id": "Agentic Top 10 2026",
+      "status": "community",
+      "released_on": "2025-12-09",
+      "official_url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+      "handling": "metadata_only",
+      "rights_note": "Community guidance; ASI risk identifiers only, no text is stored. Identifier format (ASInn) needs reviewer confirmation.",
+      "identifier_pattern": "^ASI(0[1-9]|10)$"
+    },
+    {
+      "framework_id": "iso-iec-42001",
+      "title": "ISO/IEC 42001:2023 Artificial intelligence management system",
+      "publisher": "ISO/IEC",
+      "edition": "2023",
+      "document_id": "ISO/IEC 42001:2023",
+      "status": "final",
+      "released_on": "2023-12-18",
+      "official_url": "https://www.iso.org/standard/42001",
+      "handling": "link_only",
+      "rights_note": "Standard text is controlled by ISO. Link only; nothing is stored or mapped. Release date needs reviewer confirmation.",
+      "identifier_pattern": null
+    }
+  ]
+}

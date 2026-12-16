@@ -42,6 +42,7 @@ _RESOURCE_TYPES = frozenset(
         "job",
         "catalog_profile",
         "source_owner_history",
+        "ai_inventory",
     }
 )
 _POLICY_REASONS = frozenset(
@@ -111,6 +112,7 @@ class AuditRecord(BaseModel):
         "catalog_profile",
         "source_owner_history",
         "approval",
+        "ai_inventory",
         "unrecognized",
         "redacted",
     ]
