@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import Counter
+from collections.abc import Sequence
 from enum import StrEnum
 from typing import Final
 from uuid import UUID
@@ -245,3 +246,24 @@ def build_attack_assurance(
         ),
     )
     return view.model_copy(update={"digest": assurance_digest(view)})
+
+
+class AssuranceStore:
+    """Server-configured, read-only per-tenant views built from sealed ENG-022 assessments.
+
+    Lookup is by the caller's tenant only; there is no way to address another tenant's view.
+    """
+
+    def __init__(
+        self, assessments: Sequence[ApplicabilityAssessment], attack: AttackKnowledge
+    ) -> None:
+        views: dict[UUID, TenantAttackAssurance] = {}
+        for assessment in assessments:
+            if assessment.tenant_id in views:
+                raise ValueError("one assessment per tenant")
+            views[assessment.tenant_id] = build_attack_assurance(assessment, attack)
+        self._views = views
+
+    def for_tenant(self, tenant_id: UUID) -> TenantAttackAssurance | None:
+        view = self._views.get(tenant_id)
+        return view if view is not None and view.tenant_id == tenant_id else None

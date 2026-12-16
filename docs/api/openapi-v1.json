@@ -197,6 +197,75 @@
         "title": "AssetView",
         "type": "object"
       },
+      "AssuranceState": {
+        "enum": [
+          "established",
+          "not_established"
+        ],
+        "title": "AssuranceState",
+        "type": "string"
+      },
+      "AssuranceSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "assurance_established": {
+            "title": "Assurance Established",
+            "type": "integer"
+          },
+          "attack_current_techniques": {
+            "title": "Attack Current Techniques",
+            "type": "integer"
+          },
+          "by_telemetry": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Telemetry",
+            "type": "object"
+          },
+          "configured_assessed": {
+            "title": "Configured Assessed",
+            "type": "integer"
+          },
+          "inactive_mappings": {
+            "title": "Inactive Mappings",
+            "type": "integer"
+          },
+          "inventory_complete": {
+            "title": "Inventory Complete",
+            "type": "boolean"
+          },
+          "mapped_current": {
+            "title": "Mapped Current",
+            "type": "integer"
+          },
+          "techniques_listed": {
+            "title": "Techniques Listed",
+            "type": "integer"
+          },
+          "telemetry_adequate_of_mapped": {
+            "$ref": "#/components/schemas/Fraction"
+          },
+          "tested_assessed": {
+            "title": "Tested Assessed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attack_current_techniques",
+          "techniques_listed",
+          "mapped_current",
+          "inactive_mappings",
+          "by_telemetry",
+          "telemetry_adequate_of_mapped",
+          "configured_assessed",
+          "tested_assessed",
+          "assurance_established",
+          "inventory_complete"
+        ],
+        "title": "AssuranceSummary",
+        "type": "object"
+      },
       "AxisName": {
         "enum": [
           "documented",
@@ -636,6 +705,13 @@
         "title": "EvidenceKind",
         "type": "string"
       },
+      "EvidenceState": {
+        "enum": [
+          "not_assessed"
+        ],
+        "title": "EvidenceState",
+        "type": "string"
+      },
       "EvidenceView": {
         "properties": {
           "classification": {
@@ -905,6 +981,32 @@
           "events"
         ],
         "title": "FindingSummary",
+        "type": "object"
+      },
+      "Fraction": {
+        "additionalProperties": false,
+        "properties": {
+          "denominator": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
+          "numerator": {
+            "title": "Numerator",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "title": "Fraction",
         "type": "object"
       },
       "FrameworkEvidenceView": {
@@ -1766,6 +1868,15 @@
           "fixture_query"
         ],
         "title": "JobType",
+        "type": "string"
+      },
+      "MappingState": {
+        "enum": [
+          "mapped",
+          "inactive_mapping",
+          "unknown_technique"
+        ],
+        "title": "MappingState",
         "type": "string"
       },
       "MappingSummary": {
@@ -2903,6 +3014,115 @@
         "title": "TacticView",
         "type": "object"
       },
+      "TechniqueAssurance": {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "$ref": "#/components/schemas/AssuranceState"
+          },
+          "assurance_gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assurance Gaps",
+            "type": "array"
+          },
+          "configured": {
+            "$ref": "#/components/schemas/EvidenceState",
+            "default": "not_assessed"
+          },
+          "is_subtechnique": {
+            "title": "Is Subtechnique",
+            "type": "boolean"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/MappingState"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "replacement_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replacement Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TechniqueStatus"
+          },
+          "tactics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tactics",
+            "type": "array"
+          },
+          "technique_id": {
+            "title": "Technique Id",
+            "type": "string"
+          },
+          "telemetry": {
+            "$ref": "#/components/schemas/TelemetryState"
+          },
+          "telemetry_by_use_case": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Telemetry By Use Case",
+            "type": "object"
+          },
+          "tested": {
+            "$ref": "#/components/schemas/EvidenceState",
+            "default": "not_assessed"
+          },
+          "use_cases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Use Cases",
+            "type": "array"
+          }
+        },
+        "required": [
+          "technique_id",
+          "name",
+          "is_subtechnique",
+          "tactics",
+          "status",
+          "replacement_id",
+          "mapping",
+          "use_cases",
+          "telemetry",
+          "telemetry_by_use_case",
+          "assurance",
+          "assurance_gaps"
+        ],
+        "title": "TechniqueAssurance",
+        "type": "object"
+      },
+      "TechniqueStatus": {
+        "enum": [
+          "current",
+          "revoked",
+          "deprecated",
+          "unknown"
+        ],
+        "title": "TechniqueStatus",
+        "type": "string"
+      },
       "TechniqueView": {
         "properties": {
           "deprecated": {
@@ -2979,6 +3199,82 @@
           "url"
         ],
         "title": "TechniqueView",
+        "type": "object"
+      },
+      "TelemetryState": {
+        "enum": [
+          "telemetry_adequate",
+          "telemetry_partial",
+          "telemetry_unknown",
+          "telemetry_insufficient",
+          "not_applicable"
+        ],
+        "title": "TelemetryState",
+        "type": "string"
+      },
+      "TenantAttackAssurance": {
+        "additionalProperties": false,
+        "properties": {
+          "applicability_digest": {
+            "title": "Applicability Digest",
+            "type": "string"
+          },
+          "applicability_evaluator": {
+            "title": "Applicability Evaluator",
+            "type": "string"
+          },
+          "attack_version": {
+            "title": "Attack Version",
+            "type": "string"
+          },
+          "digest": {
+            "default": "",
+            "title": "Digest",
+            "type": "string"
+          },
+          "evaluator": {
+            "default": "eng038-coverage-1",
+            "title": "Evaluator",
+            "type": "string"
+          },
+          "limitations": {
+            "default": [
+              "Telemetry suitability only; configuration and testing are not assessed, so no technique has established assurance.",
+              "Telemetry states come from sampled field quality (ENG-021) through ENG-022 use cases; no population inference.",
+              "A technique is listed only when an assessed use case names it; unlisted techniques are unknown, not absent.",
+              "Telemetry evidence is never transferred from a revoked technique to its replacement."
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AssuranceSummary"
+          },
+          "techniques": {
+            "items": {
+              "$ref": "#/components/schemas/TechniqueAssurance"
+            },
+            "title": "Techniques",
+            "type": "array"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "attack_version",
+          "applicability_evaluator",
+          "applicability_digest",
+          "techniques",
+          "summary"
+        ],
+        "title": "TenantAttackAssurance",
         "type": "object"
       },
       "UseCaseSummary": {
@@ -4682,6 +4978,186 @@
         "summary": "Control catalogs",
         "tags": [
           "compliance"
+        ]
+      }
+    },
+    "/api/v1/coverage": {
+      "get": {
+        "operationId": "get_assurance_api_v1_coverage_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantAttackAssurance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Per-technique mapping, telemetry, configuration and test states (no claim)",
+        "tags": [
+          "coverage"
+        ]
+      }
+    },
+    "/api/v1/coverage/layer": {
+      "get": {
+        "operationId": "get_layer_api_v1_coverage_layer_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Layer Api V1 Coverage Layer Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "ATT&CK Navigator layer 4.5 of telemetry suitability (not a coverage claim)",
+        "tags": [
+          "coverage"
         ]
       }
     },
