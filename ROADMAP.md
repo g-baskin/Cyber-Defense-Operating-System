@@ -1,6 +1,6 @@
 # CDOS Development Roadmap
 
-**Updated 2026-12-16 UTC | v0.2.0 | P0.9 / G1 secure foundation with G2 work authorized | Next: ENG-007, ENG-011, then ENG-008/012 | No production-ready release.**
+**Updated 2026-12-16 UTC | v0.3.0 | G1 foundation plus G2/G3 synthetic slices in progress | Next: ENG-014, ENG-015, ENG-016, ENG-019, ENG-029/030 | No production-ready release.**
 
 ## Start here — coding agent handoff
 
@@ -18,7 +18,7 @@ This roadmap is the authoritative mutable package-status register. Update it at 
 - **G0:** Conditional go through ENG-005 and the model-disabled subset of ENG-029.
 - **G1:** Incomplete; independent acceptance, complete jobs/evidence/catalog/harness and security verification are outstanding.
 - **G2/G3:** Work authorized by the maintainer on 2026-12-15 (synthetic only); neither gate is passed. G4/G5 require separate approval.
-- **Progress:** 32 packages; 7 tested-pass (bounded), 1 review, 2 in progress, 1 ready, 7 blocked, 14 planned. Tested-pass is not accepted or production readiness.
+- **Progress:** 32 core packages: 14 tested-pass (bounded), 1 review, 4 in progress, 13 planned or blocked; plus 10 extension packages (1 tested-pass, 1 review, 1 in progress, 7 planned).
 
 Status meanings: `tested-pass` = the stated scope has evidence (remaining subcases stay open); `review` = a maintainer/reviewer decision is pending; `in progress` = partial implementation or active work; `ready` = next eligible for scoped intake and preflight, not blanket coding authorization; `blocked` = unresolved prerequisite/gate in the current tranche; `planned` = later work not yet scheduled for intake. `tested-fail` and `accepted` may be used only with recorded evidence/review.
 
@@ -30,19 +30,19 @@ Status meanings: `tested-pass` = the stated scope has evidence (remaining subcas
 | ENG-004 — Development identity and authorization | G1 | Tested-pass | [Identity evidence](docs/evidence/ENG-004-IDENTITY-AUTHORIZATION.md); expanded object/resource checks and worker revocation remain |
 | ENG-005 — Protected audit | G1 | Tested-pass | [Audit evidence](docs/evidence/ENG-005-PROTECTED-AUDIT.md); bounded protected reads only; durable job/export and source-time audit integration remain |
 | ENG-006 — Connector/query contracts | G1 | Tested-pass | [Connector evidence](docs/evidence/ENG-006-CONNECTOR-CONTRACTS.md); adapter execution limits, execution-time recheck and connector audit remain (ENG-007/012) |
-| ENG-007 — Durable jobs and transactional audit | G1 | In progress | Lease/fencing/idempotency jobs with same-transaction audit under implementation |
-| ENG-008 — Evidence and records contracts | G1 | Blocked | ENG-007, scoped evidence and export guards |
+| ENG-007 — Durable jobs and transactional audit | G1 | Tested-pass | [Jobs evidence](docs/evidence/ENG-007-DURABLE-JOBS.md); SECURITY DEFINER audit function needs security review; no separate worker process yet |
+| ENG-008 — Evidence and records contracts | G1 | Tested-pass | [Evidence records](docs/evidence/ENG-008-EVIDENCE-RECORDS.md); file export, retention and hold management are ENG-024 |
 | ENG-009 — Synthetic two-tenant harness | G1 | Tested-pass | [Harness evidence](docs/evidence/ENG-009-SYNTHETIC-HARNESS.md); F01 only; Compose demo and further families remain |
 | ENG-010 — Offline approved catalog | G1 | Tested-pass | [Catalog evidence](docs/evidence/ENG-010-OFFLINE-CATALOG.md); synthetic candidate profile only; tenant-scoped use and OCSF mapping content remain |
-| ENG-011 — Source inventory | G2 | Ready (in progress) | Dependencies ENG-006/010 met; persisted catalog-first inventory under implementation |
-| ENG-012 — Local fixture adapter | G2 | Blocked | G2 approval; ENG-006/007/009/011 |
-| ENG-013 — OCSF network mapping | G2 | Blocked | G2 approval; ENG-001/010/012 and targeted schema validation |
-| ENG-014 — Telemetry health evaluation | G2 | Blocked | G2 approval; ENG-007/011–013 |
+| ENG-011 — Source inventory | G2 | Tested-pass | [Inventory evidence](docs/evidence/ENG-011-SOURCE-INVENTORY.md); admin-only mutation by design; no REST endpoints |
+| ENG-012 — Local fixture adapter | G2 | Tested-pass | [Adapter evidence](docs/evidence/ENG-012-FIXTURE-ADAPTER.md); no paging cursor; runtime egress test (S02b) open |
+| ENG-013 — OCSF network mapping | G2 | Tested-pass | [Mapping evidence](docs/evidence/ENG-013-OCSF-NETWORK-MAPPING.md); OCSF 1.10.0 subset and validator ([G0-05](docs/evidence/G0-05-OCSF-TARGETED-IMPORT.md)); mappings remain candidates pending review |
+| ENG-014 — Telemetry health evaluation | G2 | In progress | Seven-axis health and expected-vs-observed evaluator under implementation |
 | ENG-015 — Findings and redacted report | G2 | Blocked | G2 approval; ENG-008/014 |
 | ENG-016 — Network vertical-slice demo | G2 | Blocked | G2 approval; ENG-009/015 and adversarial verification |
-| ENG-017 — Authentication and cloud audit families | G3 | Planned | After G2 and ENG-010/013/016 |
-| ENG-018 — Synthetic input format onboarding | G3 | Planned | ENG-017 and prior fixture/catalog/adapter dependencies |
-| ENG-019 — Documentation version lifecycle | G3 | Planned | ENG-010/013/017 |
+| ENG-017 — Authentication and cloud audit families | G3 | Tested-pass | [Families evidence](docs/evidence/ENG-017-AUTH-CLOUD-FAMILIES.md); candidates only; array targets not projected |
+| ENG-018 — Synthetic input format onboarding | G3 | Tested-pass | [Onboarding evidence](docs/evidence/ENG-018-FORMAT-ONBOARDING.md); decision persistence/audit and catalog-first path remain |
+| ENG-019 — Documentation version lifecycle | G3 | In progress | Change candidates, diff, review, rollback and mapping impact under implementation |
 | ENG-020 — ATT&CK and OCSF knowledge | G3 | In progress | ATT&CK Enterprise 20.1 minimized subset imported ([evidence](docs/evidence/G0-06-ATTACK-KNOWLEDGE-IMPORT.md)); redistribution review, OCSF metadata and use-case requirements remain |
 | ENG-021 — Data quality and source ownership | G3 | Planned | ENG-014/017/018 |
 | ENG-022 — Detection applicability | G3 | Planned | ENG-020/021 |
@@ -52,10 +52,25 @@ Status meanings: `tested-pass` = the stated scope has evidence (remaining subcas
 | ENG-026 — Release assurance | G3 | Planned | Full P1 scope, including AI work, and independent verification |
 | ENG-027 — First live read-only lab connector | G4 | Planned | G3 acceptance and separate authorized synthetic lab gate |
 | ENG-028 — Regulated production readiness | G5 | Planned | Separate scoped approval, operating evidence and independent assessment |
-| ENG-029 — AI inventory and control contracts | G1 | In progress | Model-disabled subset tested; complete after ENG-008 with scoped AI evidence and framework metadata review |
+| ENG-029 — AI inventory and control contracts | G1 | In progress | Persistence, evidence minimization and AI framework register under implementation |
 | ENG-030 — Synthetic AI inventory/control fixture | G2 | Blocked | G2 approval; ENG-009/010/029 and G0-13 preflight |
 | ENG-031 — AI operation and agent telemetry | G3 | Planned | ENG-013/014/017/029/030 |
 | ENG-032 — AI assurance registry/workspace | G3 | Planned | ENG-019/023/030/031; AI validation and scoped framework mapping |
+
+### Synthetic extension packages (backlog §2a, maintainer-authorized 2026-12-15)
+
+| Work package | Gate | Status | Evidence or next action |
+| --- | --- | --- | --- |
+| ENG-033 — Agent, skill and tool registry | G3-ext | Tested-pass | [Registry evidence](docs/evidence/ENG-033-AGENT-REGISTRY.md); execution disabled; decisions not yet audited (V19 blocked) |
+| ENG-034 — Approval and autonomy policy | G3-ext | Review | PR open; rebasing onto migration 0006 |
+| ENG-035 — Workflow and playbook definitions | G3-ext | Planned | After ENG-034 |
+| ENG-036 — Case and investigation model | G3-ext | Planned | After ENG-015 |
+| ENG-037 — Tenant context memory | G3-ext | Planned | After ENG-033 |
+| ENG-038 — ATT&CK coverage and detection assurance | G3-ext | Planned | After ENG-022 |
+| ENG-039 — Compliance control framework mapping | G3-ext | In progress | [Controls evidence](docs/evidence/ENG-039-COMPLIANCE-CONTROLS.md): NIST CSF 2.0 and SP 800-53 r5.2.0 catalogs plus a candidate mapping; ENG-008 integration and OSCAL export remain |
+| ENG-040 — Security context graph | G3-ext | Planned | After ENG-036 |
+| ENG-041 — Threat intelligence records | G3-ext | Planned | After ENG-040 |
+| ENG-042 — Management workspace and metrics | G3-ext | Planned | After ENG-023/036/038 |
 
 Engineering counts measure packages, not elapsed time, product completeness, compliance or acceptance. Code changes require fresh scoped tests and corresponding evidence. See [CLI end-of-session checklist](docs/CLI-HANDOFF.md#session-end-and-handoff).
 
