@@ -1,3 +1,10 @@
+# Local synthetic evaluation only (ENG-025). Not a supported deployment.
+# - PostgreSQL is pinned by digest, health-checked and published on loopback only.
+# - The optional app container (profile "app") joins only the internal network: it has no
+#   route out of the host (no runtime egress) and no published port. Use the host process
+#   (`uv run --frozen cdos`, bound to 127.0.0.1) for interactive access.
+# - Login roles (migrator, runtime, audit append) are created by scripts/provision_database.py
+#   with generated passwords kept outside the repository; no password is written here.
 services:
   postgres:
     image: postgres:16.16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
@@ -7,6 +14,11 @@ services:
       POSTGRES_PASSWORD: ${CDOS_POSTGRES_BOOTSTRAP_PASSWORD:?set a generated local bootstrap password}
     ports:
       - "127.0.0.1:5432:5432"
+    networks:
+      - cdos-host
+      - cdos-internal
+    security_opt:
+      - "no-new-privileges:true"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U cdos_bootstrap -d cdos"]
       interval: 5s
@@ -15,6 +27,47 @@ services:
     restart: "no"
     volumes:
       - cdos-postgres:/var/lib/postgresql/data
+
+  app:
+    profiles: ["app"]
+    build: .
+    image: cdos-local:evaluation
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    environment:
+      CDOS_MODE: evaluation
+      CDOS_EXTERNAL_MODEL_ENABLED: "false"
+      CDOS_SOURCE_WRITE_ENABLED: "false"
+      CDOS_LIVE_CONNECTORS_ENABLED: "false"
+      CDOS_EXTERNAL_NETWORK_ENABLED: "false"
+    networks:
+      - cdos-internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/live', timeout=2)"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: "no"
+
+networks:
+  # Bridge used only to publish PostgreSQL on the host loopback interface.
+  cdos-host: {}
+  # No gateway: containers here can reach each other but nothing outside the host.
+  cdos-internal:
+    internal: true
 
 volumes:
   cdos-postgres:
