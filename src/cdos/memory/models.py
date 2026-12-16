@@ -41,13 +41,28 @@ FieldPath = Annotated[
     str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,63}(\.[a-z][a-z0-9_]{0,63}){0,7}$")
 ]
 MatchValue = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9._:/@*-]{1,200}$")]
+# The whole reference (prefix included) is capped at 128 characters to match the
+# varchar(128) storage columns in migration 0009; the patterns only fix the shape.
+P1_MAX_REF_CHARS = 128
 ScopeRef = Annotated[
-    str, StringConstraints(pattern=r"^(source|asset|identity):[A-Za-z0-9][A-Za-z0-9._-]{0,119}$")
+    str,
+    StringConstraints(
+        pattern=r"^(source|asset|identity):[A-Za-z0-9][A-Za-z0-9._-]{0,126}$",
+        max_length=P1_MAX_REF_CHARS,
+    ),
 ]
 EvidenceRef = Annotated[
-    str, StringConstraints(pattern=r"^evidence:[A-Za-z0-9][A-Za-z0-9._-]{0,119}$")
+    str,
+    StringConstraints(
+        pattern=r"^evidence:[A-Za-z0-9][A-Za-z0-9._-]{0,126}$", max_length=P1_MAX_REF_CHARS
+    ),
 ]
-CaseRef = Annotated[str, StringConstraints(pattern=r"^case:[A-Za-z0-9][A-Za-z0-9._-]{0,119}$")]
+CaseRef = Annotated[
+    str,
+    StringConstraints(
+        pattern=r"^case:[A-Za-z0-9][A-Za-z0-9._-]{0,126}$", max_length=P1_MAX_REF_CHARS
+    ),
+]
 InertDescription = Annotated[
     str, StringConstraints(min_length=1, max_length=P1_MAX_DESCRIPTION_CHARS)
 ]

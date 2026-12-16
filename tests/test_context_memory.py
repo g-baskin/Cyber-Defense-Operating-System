@@ -21,6 +21,7 @@ from cdos.approvals.verify import verify_approval
 from cdos.audit.service import AuditPhase, AuditRecord, AuditResult
 from cdos.domain.identity import PrincipalContext, Role
 from cdos.memory.models import (
+    P1_MAX_REF_CHARS,
     AssetCriticalityValue,
     ContextQuery,
     DerivedFromVerdict,
@@ -391,3 +392,26 @@ def test_memory_audit_writer_rejects_other_resources() -> None:
     with pytest.raises(ValueError):
         PostgresMemoryAuditWriter().write(connection, other)  # type: ignore[arg-type]
     assert len(connection.calls) == 1
+
+
+# ---------------------------------------------------------------- reference length boundary
+
+
+@pytest.mark.parametrize("prefix", ["identity:", "source:", "asset:"])
+def test_scope_ref_capped_at_storage_width(prefix: str) -> None:
+    assert P1_MAX_REF_CHARS == 128  # context_fact_version.scope_refs is varchar(128)[]
+    fit = prefix + "a" * (P1_MAX_REF_CHARS - len(prefix))
+    assert len(fit) == 128 and FactScope(refs=frozenset({fit})).refs == {fit}
+    with pytest.raises(ValidationError):
+        FactScope(refs=frozenset({fit + "a"}))
+
+
+def test_provenance_refs_capped_at_storage_width() -> None:
+    evidence = "evidence:" + "e" * (P1_MAX_REF_CHARS - len("evidence:"))
+    case = "case:" + "c" * (P1_MAX_REF_CHARS - len("case:"))
+    assert len(evidence) == len(case) == 128  # case_ref / evidence_refs are varchar(128)
+    DerivedFromVerdict(case_ref=case, evidence_refs=frozenset({evidence}))
+    with pytest.raises(ValidationError):
+        DerivedFromVerdict(case_ref="case:c1", evidence_refs=frozenset({evidence + "e"}))
+    with pytest.raises(ValidationError):
+        DerivedFromVerdict(case_ref=case + "c", evidence_refs=frozenset({"evidence:e1"}))
