@@ -26,6 +26,7 @@ from cdos.audit.service import (
     AuditUnavailable,
 )
 from cdos.catalog import Catalog
+from cdos.compliance.export import ComplianceExportService
 from cdos.detection.usecases import UseCaseLibrary
 from cdos.domain.identity import PrincipalContext, TenantResource
 from cdos.evidence.models import EvidenceRef, SealedEvidence
@@ -55,10 +56,14 @@ ERROR_CODES = frozenset(
         "audit_unavailable",
         "operation_failed",
         "service_unavailable",
+        "evidence_link_rejected",
     }
 )
 ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
     status: {"model": ErrorResponse} for status in (401, 403, 404, 422, 503)
+}
+EXPORT_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    status: {"model": ErrorResponse} for status in (401, 403, 404, 409, 422, 503)
 }
 
 Limit = Annotated[
@@ -122,6 +127,7 @@ class WorkspaceServices:
     use_cases: UseCaseLibrary | None = None
     control_catalogs: Mapping[ControlFramework, ControlCatalog] | None = None
     agents: AgentRegistry | None = None
+    compliance_export: ComplianceExportService | None = None
 
 
 # -- fixed errors ---------------------------------------------------------------------------
@@ -246,10 +252,14 @@ class RouteContext:
         resource_type: str,
         operation: Operation,
         work: Callable[[], T],
+        resource_id: str | None = None,
+        rejected: tuple[type[Exception], ...] = (),
     ) -> T:
-        """Policy + protected audit around a side-effect-free read of tenant-neutral data.
+        """Policy + protected audit around a side-effect-free read.
 
-        The audited resource is the caller's own tenant scope; ``missing()`` becomes not_found.
+        The audited resource defaults to the caller's own tenant scope; ``missing()`` becomes
+        not_found and an exception of a ``rejected`` type becomes evidence_link_rejected (409),
+        both after the failed outcome is audited.
         """
         if self.audit is None:
             raise audit_unavailable(principal.request_id)
@@ -257,17 +267,27 @@ class RouteContext:
             principal=principal,
             resource=TenantResource(
                 tenant_id=principal.tenant_id,
-                resource_id=principal.tenant_id,
+                resource_id=resource_id or principal.tenant_id,
                 resource_type=resource_type,
             ),
             operation=operation,
         )
         try:
             return self.audit.execute_read(
-                request, validator=self.validator, operation=work, passthrough=(_Missing,)
+                request,
+                validator=self.validator,
+                operation=work,
+                passthrough=(_Missing, *rejected),
             )
         except _Missing:
             raise not_found(principal.request_id) from None
+        except rejected:
+            raise api_error(
+                principal.request_id,
+                409,
+                "evidence_link_rejected",
+                "Linked evidence did not verify.",
+            ) from None
         except AuditedAuthorizationDenied:
             raise denied(principal.request_id) from None
         except AuditUnavailable:

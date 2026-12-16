@@ -3,7 +3,8 @@
 No mapping status, assessment, score or compliance claim is exposed here.
 """
 
-from typing import Annotated
+from typing import Annotated, Any
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict
@@ -11,6 +12,7 @@ from pydantic import BaseModel, ConfigDict
 from cdos.api.routes.common import (
     DEFAULT_PAGE_SIZE,
     ERROR_RESPONSES,
+    EXPORT_ERROR_RESPONSES,
     KNOWLEDGE_RESOURCE_TYPE,
     Cursor,
     Limit,
@@ -18,11 +20,20 @@ from cdos.api.routes.common import (
     RouteContext,
     decode_cursor,
     missing,
+    not_found,
     page_items,
 )
+from cdos.compliance.models import ComplianceError
 from cdos.domain.identity import PrincipalContext
+from cdos.evidence.models import clearance_for
 from cdos.knowledge.controls import ControlFramework, ControlKind
 from cdos.policy.engine import Operation
+
+COMPLIANCE_RESOURCE_TYPE = "compliance_assessment"
+
+
+def missing_tenant(principal: PrincipalContext) -> Exception:
+    return not_found(principal.request_id)
 
 
 class FrameworkView(BaseModel):
@@ -108,5 +119,38 @@ def build(ctx: RouteContext) -> APIRouter:
             principal, resource_type=KNOWLEDGE_RESOURCE_TYPE, operation=Operation.LIST, work=work
         )
         return Page(items=chunk, limit=limit, next_cursor=next_cursor)
+
+    @router.get(
+        "/assessment-results",
+        response_model=dict[str, Any],
+        responses=EXPORT_ERROR_RESPONSES,
+        summary="OSCAL assessment-results export (evidence status; not a certification)",
+    )
+    def export_assessment_results(
+        principal: Annotated[PrincipalContext, Depends(ctx.principal)],
+        _guard: Annotated[None, Depends(ctx.query_guard("assessment_id"))],
+        assessment_id: Annotated[UUID, Query()],
+    ) -> dict[str, Any]:
+        service = ctx.require(ctx.services.compliance_export, principal)
+        try:
+            tenant_id = UUID(principal.tenant_id)
+        except ValueError:
+            raise missing_tenant(principal) from None
+        clearance = clearance_for(principal.roles)
+
+        def work() -> dict[str, Any]:
+            document = service.export(tenant_id, assessment_id, clearance)
+            if document is None:
+                raise missing()
+            return document
+
+        return ctx.audited_read(
+            principal,
+            resource_type=COMPLIANCE_RESOURCE_TYPE,
+            operation=Operation.EXPORT,
+            work=work,
+            resource_id=str(assessment_id),
+            rejected=(ComplianceError,),
+        )
 
     return router
