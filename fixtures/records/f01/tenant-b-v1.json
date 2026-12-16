@@ -1,0 +1,61 @@
+[
+  {
+    "record_id": "b-f01-0001",
+    "event_time": "2026-01-15T14:03:00.000+02:00",
+    "receipt_time": "2026-01-15T12:03:00.120Z",
+    "observer": {"observer_id": "sensor-core-01.tenant-b.test", "collector_id": "relay-01.tenant-b.test"},
+    "storage": {"index": "synthetic_network_b", "source_host": "relay-01.tenant-b.test"},
+    "src": {"ip": "198.51.100.40", "port": 60022},
+    "dst": {"ip": "203.0.113.80", "port": 22},
+    "protocol": "tcp",
+    "action": "allowed",
+    "bytes_out": 4096,
+    "bytes_in": 2048
+  },
+  {
+    "record_id": "b-f01-0002",
+    "event_time": "2026-01-15T12:05:10.500Z",
+    "receipt_time": "2026-01-15T12:05:11.000Z",
+    "observer": {"observer_id": "sensor-core-01.tenant-b.test", "collector_id": "relay-01.tenant-b.test"},
+    "storage": {"index": "synthetic_network_b", "source_host": "relay-01.tenant-b.test"},
+    "src": {"ip": "2001:db8:10::5", "port": 61000},
+    "dst": {"ip": "2001:db8:20::9", "port": 443},
+    "protocol": "tcp",
+    "action": "allowed",
+    "bytes_out": 700,
+    "bytes_in": 7000
+  },
+  {
+    "record_id": "b-f01-0003",
+    "event_time": "2026-01-15T12:06:00.000Z",
+    "observer": {"observer_id": "sensor-core-01.tenant-b.test", "collector_id": "relay-01.tenant-b.test"},
+    "src": {"ip": "198.51.100.300", "port": 60100},
+    "dst": {"ip": "203.0.113.81", "port": 443},
+    "protocol": "tcp",
+    "action": "allowed"
+  },
+  {
+    "record_id": "b-f01-0004",
+    "event_time": "2026-01-15T12:09:00.000Z",
+    "receipt_time": "2026-01-15T12:09:00.300Z",
+    "storage": {"index": "synthetic_network_b", "source_host": "relay-01.tenant-b.test"},
+    "src": {"ip": "198.51.100.41", "port": 60200},
+    "dst": {"ip": "203.0.113.82", "port": 443},
+    "protocol": "tcp",
+    "action": "allowed"
+  },
+  {
+    "record_id": "b-f01-0005",
+    "event_time": "2026-01-15T12:10:00.000Z",
+    "receipt_time": "2026-01-15T12:10:01.250Z",
+    "observer": {"observer_id": "sensor-dmz-01.tenant-b.test", "collector_id": "relay-01.tenant-b.test"},
+    "storage": {"index": "synthetic_network_b", "source_host": "relay-01.tenant-b.test"},
+    "src": {"ip": "198.51.100.42", "port": 60300},
+    "dst": {"ip": "203.0.113.80", "port": 443},
+    "nat": {"dst_ip": "192.0.2.80", "dst_port": 8443},
+    "protocol": "tcp",
+    "action": "allowed",
+    "bytes_out": 1500,
+    "bytes_in": 3000
+  }
+]

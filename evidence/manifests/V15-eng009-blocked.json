@@ -1,0 +1,29 @@
+{
+  "test_id": "V15",
+  "status": "blocked",
+  "requirement_ids": [
+    "OPS-001"
+  ],
+  "threat_ids": [
+    "TM-20"
+  ],
+  "engineering_task_ids": [
+    "ENG-009"
+  ],
+  "expected_outcome": "Fresh local synthetic demo from approved artifacts with deterministic fixtures, no egress, health/setup/assessment/report/restart/teardown.",
+  "actual_outcome": "Deterministic harness subset passed: two builds produce identical credential-free snapshots, harness code never reads the wall clock, oracle output is replay-stable and equals hand-authored expected output for both F01 fixtures.",
+  "commit": null,
+  "artifact_digests": {
+    "postgres_oci_index": "sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+  },
+  "fixture_revision": "F01-network-traffic-tenant-a-v1,F01-network-traffic-tenant-b-v1",
+  "environment": "Local macOS workspace, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 container on loopback, synthetic only",
+  "executed_at": "2026-12-16T03:00:45Z",
+  "reviewer_role": "maintainer-authorized local run",
+  "limitations": [
+    "Compose demo, assessment, report, restart and teardown do not exist yet; full V15 remains blocked.",
+    "Independent review remains required; hosted CI on Python 3.13.18 is the authoritative pinned run.",
+    "Synthetic harness evidence only; not production or regulated assurance."
+  ],
+  "exception_id": null
+}

@@ -1,0 +1,30 @@
+{
+  "test_id": "S01b",
+  "status": "blocked",
+  "requirement_ids": [
+    "REG-01"
+  ],
+  "threat_ids": [
+    "TM-01",
+    "TM-02"
+  ],
+  "engineering_task_ids": [
+    "ENG-009"
+  ],
+  "expected_outcome": "Role, operation and object scope enforced for every operation, tenant A versus B.",
+  "actual_outcome": "Harness access cases passed through the existing policy engine: own-tenant allowed reads/assess/export, cross-tenant read denied (cross_tenant_scope), wrong role resource type and operation denied, revoked/expired/unverified identities denied.",
+  "commit": null,
+  "artifact_digests": {
+    "postgres_oci_index": "sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+  },
+  "fixture_revision": "F01-network-traffic-tenant-a-v1,F01-network-traffic-tenant-b-v1",
+  "environment": "Local macOS workspace, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 container on loopback, synthetic only",
+  "executed_at": "2026-12-16T03:00:45Z",
+  "reviewer_role": "maintainer-authorized local run",
+  "limitations": [
+    "Create/update/cancel/evidence/export services do not exist yet; full S01b remains blocked.",
+    "Independent review remains required; hosted CI on Python 3.13.18 is the authoritative pinned run.",
+    "Synthetic harness evidence only; not production or regulated assurance."
+  ],
+  "exception_id": null
+}

@@ -1,0 +1,216 @@
+{
+  "fixture_id": "F01-network-traffic-tenant-a-v1",
+  "oracle_version": "f01-reference-oracle-v1",
+  "tenant_id": "00000000-0000-4000-8000-00000000000a",
+  "reference_clock": "2026-01-15T12:30:00.000Z",
+  "window": {
+    "start": "2026-01-15T12:00:00.000Z",
+    "end": "2026-01-15T12:15:00.000Z"
+  },
+  "record_count": 8,
+  "status_counts": {
+    "invalid": 3,
+    "out_of_window": 1,
+    "valid": 4
+  },
+  "observers": [
+    "fw-edge-01.tenant-a.example",
+    "fw-edge-02.tenant-a.example"
+  ],
+  "records": [
+    {
+      "record_id": "a-f01-0001",
+      "status": "valid",
+      "defects": [],
+      "null_optional": [],
+      "unmapped_fields": [],
+      "event_time_utc": "2026-01-15T12:01:05.250Z",
+      "event_time_original_offset": "+00:00",
+      "receipt_delay_ms": 750,
+      "observer_id": "fw-edge-01.tenant-a.example",
+      "collector_id": "collector-01.tenant-a.example",
+      "translated_source_present": true,
+      "translated_destination_present": false
+    },
+    {
+      "record_id": "a-f01-0002",
+      "status": "valid",
+      "defects": [],
+      "null_optional": [
+        "nat"
+      ],
+      "unmapped_fields": [],
+      "event_time_utc": "2026-01-15T12:03:30.000Z",
+      "event_time_original_offset": "+00:00",
+      "receipt_delay_ms": null,
+      "observer_id": "fw-edge-01.tenant-a.example",
+      "collector_id": "collector-01.tenant-a.example",
+      "translated_source_present": false,
+      "translated_destination_present": false
+    },
+    {
+      "record_id": "a-f01-0003",
+      "status": "valid",
+      "defects": [],
+      "null_optional": [],
+      "unmapped_fields": [
+        "vendor_extension"
+      ],
+      "event_time_utc": "2026-01-15T12:06:00.000Z",
+      "event_time_original_offset": "+00:00",
+      "receipt_delay_ms": 2500,
+      "observer_id": "fw-edge-02.tenant-a.example",
+      "collector_id": "collector-01.tenant-a.example",
+      "translated_source_present": false,
+      "translated_destination_present": false
+    },
+    {
+      "record_id": "a-f01-0004",
+      "status": "invalid",
+      "defects": [
+        "invalid_timestamp:/event_time"
+      ],
+      "null_optional": [],
+      "unmapped_fields": [],
+      "event_time_utc": null,
+      "event_time_original_offset": null,
+      "receipt_delay_ms": null,
+      "observer_id": "fw-edge-01.tenant-a.example",
+      "collector_id": "collector-01.tenant-a.example",
+      "translated_source_present": false,
+      "translated_destination_present": false
+    },
+    {
+      "record_id": "a-f01-0005",
+      "status": "invalid",
+      "defects": [
+        "missing_required:/dst/ip"
+      ],
+      "null_optional": [],
+      "unmapped_fields": [],
+      "event_time_utc": "2026-01-15T12:08:00.000Z",
+      "event_time_original_offset": "+00:00",
+      "receipt_delay_ms": 1000,
+      "observer_id": "fw-edge-01.tenant-a.example",
+      "collector_id": "collector-01.tenant-a.example",
+      "translated_source_present": false,
+      "translated_destination_present": false
+    },
+    {
+      "record_id": "a-f01-0006",
+      "status": "out_of_window",
+      "defects": [],
+      "null_optional": [],
+      "unmapped_fields": [],
+      "event_time_utc": "2026-01-15T12:20:00.000Z",
+      "event_time_original_offset": "+00:00",
+      "receipt_delay_ms": 400,
+      "observer_id": "fw-edge-02.tenant-a.example",
+      "collector_id": "collector-01.tenant-a.example",
+      "translated_source_present": false,
+      "translated_destination_present": false
+    },
+    {
+      "record_id": "a-f01-0007",
+      "status": "invalid",
+      "defects": [
+        "ambiguous_timezone:/event_time"
+      ],
+      "null_optional": [],
+      "unmapped_fields": [],
+      "event_time_utc": null,
+      "event_time_original_offset": null,
+      "receipt_delay_ms": null,
+      "observer_id": "fw-edge-02.tenant-a.example",
+      "collector_id": "collector-01.tenant-a.example",
+      "translated_source_present": false,
+      "translated_destination_present": false
+    },
+    {
+      "record_id": "a-f01-0008",
+      "status": "valid",
+      "defects": [],
+      "null_optional": [],
+      "unmapped_fields": [],
+      "event_time_utc": "2026-01-15T12:14:59.999Z",
+      "event_time_original_offset": "+00:00",
+      "receipt_delay_ms": 3002,
+      "observer_id": "fw-edge-02.tenant-a.example",
+      "collector_id": "collector-01.tenant-a.example",
+      "translated_source_present": false,
+      "translated_destination_present": false
+    }
+  ],
+  "query_cases": [
+    {
+      "case_id": "full-window",
+      "state": "complete",
+      "returned_rows": 4,
+      "matched_rows": 4
+    },
+    {
+      "case_id": "complete-zero",
+      "state": "complete",
+      "returned_rows": 0,
+      "matched_rows": 0
+    },
+    {
+      "case_id": "partial-row-cap",
+      "state": "partial",
+      "returned_rows": 2,
+      "matched_rows": null
+    }
+  ],
+  "access_cases": [
+    {
+      "case_id": "a-admin-read-source",
+      "decision": "allowed",
+      "reason": "authorized"
+    },
+    {
+      "case_id": "a-analyst-assess-source",
+      "decision": "allowed",
+      "reason": "authorized"
+    },
+    {
+      "case_id": "a-reviewer-read-source",
+      "decision": "denied",
+      "reason": "resource_type_not_allowed"
+    },
+    {
+      "case_id": "a-analyst-export-evidence",
+      "decision": "denied",
+      "reason": "operation_not_allowed"
+    },
+    {
+      "case_id": "a-analyst-source-write",
+      "decision": "denied",
+      "reason": "operation_not_allowed"
+    },
+    {
+      "case_id": "b-analyst-cross-tenant-read",
+      "decision": "denied",
+      "reason": "cross_tenant_scope"
+    },
+    {
+      "case_id": "a-revoked-membership-read",
+      "decision": "denied",
+      "reason": "identity_revoked"
+    },
+    {
+      "case_id": "a-revoked-session-read",
+      "decision": "denied",
+      "reason": "identity_revoked"
+    },
+    {
+      "case_id": "a-expired-read",
+      "decision": "denied",
+      "reason": "identity_expired"
+    },
+    {
+      "case_id": "a-unverified-read",
+      "decision": "denied",
+      "reason": "identity_invalid"
+    }
+  ]
+}

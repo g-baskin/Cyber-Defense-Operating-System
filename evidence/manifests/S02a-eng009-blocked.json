@@ -1,0 +1,29 @@
+{
+  "test_id": "S02a",
+  "status": "blocked",
+  "requirement_ids": [
+    "REG-02"
+  ],
+  "threat_ids": [
+    "TM-05"
+  ],
+  "engineering_task_ids": [
+    "ENG-009"
+  ],
+  "expected_outcome": "Only approved fixture IDs and paths; unknown connector or arbitrary path/destination rejected.",
+  "actual_outcome": "Fixture loader passed negatives: unknown fixture ID, parent traversal, absolute path, backslash path, missing file, symlink, oversize file, digest mismatch and mismatched expected output rejected.",
+  "commit": null,
+  "artifact_digests": {
+    "postgres_oci_index": "sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+  },
+  "fixture_revision": "F01-network-traffic-tenant-a-v1,F01-network-traffic-tenant-b-v1",
+  "environment": "Local macOS workspace, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 container on loopback, synthetic only",
+  "executed_at": "2026-12-16T03:00:45Z",
+  "reviewer_role": "maintainer-authorized local run",
+  "limitations": [
+    "Connector registry (ENG-006) and fixture adapter (ENG-012) do not exist; full S02a remains blocked.",
+    "Independent review remains required; hosted CI on Python 3.13.18 is the authoritative pinned run.",
+    "Synthetic harness evidence only; not production or regulated assurance."
+  ],
+  "exception_id": null
+}
