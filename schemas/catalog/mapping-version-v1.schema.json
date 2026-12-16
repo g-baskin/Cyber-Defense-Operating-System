@@ -1,8 +1,78 @@
 {
   "$defs": {
+    "ConstantAssignment": {
+      "additionalProperties": false,
+      "description": "A fixed target value declared by the mapping, never derived from native content.",
+      "properties": {
+        "target_attribute": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Target Attribute",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "target_attribute",
+        "value"
+      ],
+      "title": "ConstantAssignment",
+      "type": "object"
+    },
+    "EnumEntry": {
+      "additionalProperties": false,
+      "description": "One native enum value and the target value it projects to (ENG-013).",
+      "properties": {
+        "native": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Native",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Target"
+        }
+      },
+      "required": [
+        "native",
+        "target"
+      ],
+      "title": "EnumEntry",
+      "type": "object"
+    },
     "FieldMapping": {
       "additionalProperties": false,
       "properties": {
+        "enum_map": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EnumEntry"
+          },
+          "maxItems": 100,
+          "title": "Enum Map",
+          "type": "array"
+        },
         "native_path": {
           "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.\\[\\]-]{0,199}$",
           "title": "Native Path",
@@ -253,7 +323,8 @@
         "direct",
         "type_conversion",
         "enum_translation",
-        "time_normalization"
+        "time_normalization",
+        "ip_validation"
       ],
       "title": "Transform",
       "type": "string"
@@ -263,6 +334,15 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "constants": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ConstantAssignment"
+      },
+      "maxItems": 50,
+      "title": "Constants",
+      "type": "array"
+    },
     "content_digest": {
       "pattern": "^[0-9a-f]{64}$",
       "title": "Content Digest",

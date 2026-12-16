@@ -13,7 +13,16 @@ from datetime import date
 from enum import StrEnum
 from typing import Annotated, Final, Literal, Self
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    model_validator,
+)
 
 from cdos.catalog.errors import CatalogError, CatalogErrorCode
 
@@ -298,6 +307,24 @@ class Transform(StrEnum):
     TYPE_CONVERSION = "type_conversion"
     ENUM_TRANSLATION = "enum_translation"
     TIME_NORMALIZATION = "time_normalization"
+    IP_VALIDATION = "ip_validation"
+
+
+ConstantValue = StrictBool | StrictInt | StrictStr
+
+
+class EnumEntry(_Frozen):
+    """One native enum value and the target value it projects to (ENG-013)."""
+
+    native: Annotated[str, Field(min_length=1, max_length=200)]
+    target: StrictInt | StrictStr
+
+
+class ConstantAssignment(_Frozen):
+    """A fixed target value declared by the mapping, never derived from native content."""
+
+    target_attribute: ShortText
+    value: ConstantValue
 
 
 class FieldMapping(_Frozen):
@@ -305,6 +332,17 @@ class FieldMapping(_Frozen):
     target_attribute: ShortText
     transform: Transform
     semantic_loss: NoteText | None = None
+    enum_map: tuple[EnumEntry, ...] = Field(default=(), max_length=100)
+    """Closed native-to-target table; required for, and only for, enum_translation."""
+
+    @model_validator(mode="after")
+    def check_enum_map(self) -> Self:
+        if (self.transform is Transform.ENUM_TRANSLATION) != bool(self.enum_map):
+            raise ValueError("enum_map is required for, and only for, enum_translation")
+        natives = [entry.native for entry in self.enum_map]
+        if natives != sorted(set(natives)):
+            raise ValueError("enum_map native values must be unique and sorted")
+        return self
 
 
 class MappingVersion(_VersionedRecord):
@@ -315,6 +353,7 @@ class MappingVersion(_VersionedRecord):
     target_schema: TargetSchema
     field_mappings: tuple[FieldMapping, ...] = Field(max_length=200)
     unmapped_native_paths: SortedUnique = ()
+    constants: tuple[ConstantAssignment, ...] = Field(default=(), max_length=50)
 
     @property
     def record_id(self) -> str:
@@ -327,6 +366,10 @@ class MappingVersion(_VersionedRecord):
             raise ValueError("a native path may be mapped only once")
         if set(mapped) & set(self.unmapped_native_paths):
             raise ValueError("a native path cannot be both mapped and unmapped")
+        targets = [m.target_attribute for m in self.field_mappings]
+        targets += [c.target_attribute for c in self.constants]
+        if len(targets) != len(set(targets)):
+            raise ValueError("a target attribute may be assigned only once")
         return self
 
 

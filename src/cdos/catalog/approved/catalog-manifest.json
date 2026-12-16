@@ -11,6 +11,13 @@
       "revision": 1,
       "path": "profiles/synthetic-firewall.network-traffic/r1.json",
       "sha256": "0674e0591fc8b3684ed5a35edce3546e13648d829095a11c5fbcf37cbcdf381c"
+    },
+    {
+      "kind": "mapping",
+      "record_id": "synthetic-firewall.network-traffic.ocsf-network-activity",
+      "revision": 1,
+      "path": "mappings/synthetic-firewall.network-traffic.ocsf-network-activity/r1.json",
+      "sha256": "ce4415b637e357601a7be04ed7cd9c210fdf4fa4773e61c678040e3d5087fbb4"
     }
   ]
 }

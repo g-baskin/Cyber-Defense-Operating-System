@@ -1,0 +1,216 @@
+{
+  "revision": 1,
+  "supersedes": null,
+  "synthetic": true,
+  "sources": [
+    {
+      "url": "https://github.com/g-baskin/Cyber-Defense-Operating-System/blob/main/docs/evidence/ENG-013-OCSF-NETWORK-MAPPING.md",
+      "title": "CDOS ENG-013 synthetic firewall to OCSF network_activity mapping",
+      "publisher": "CDOS contributors",
+      "document_version": "r1",
+      "retrieved_on": "2026-12-16",
+      "access": "public",
+      "rights": "cdos_original",
+      "license_spdx": null,
+      "snapshot_sha256": null
+    },
+    {
+      "url": "https://github.com/ocsf/ocsf-schema/releases/tag/1.10",
+      "title": "OCSF schema release 1.10 (network_activity class)",
+      "publisher": "OCSF project",
+      "document_version": "1.10.0",
+      "retrieved_on": "2026-12-16",
+      "access": "public",
+      "rights": "open_license",
+      "license_spdx": "Apache-2.0",
+      "snapshot_sha256": null
+    }
+  ],
+  "limitations": [
+    "Synthetic candidate only; not reviewed or approved for assessment use.",
+    "Native conditions are documented prose and are not evaluated; an absent conditional field is reported as missing_conditional, not as a defect or verified absence.",
+    "Translated addresses and the collector tag are retained as separate roles and are not projected into OCSF attributes.",
+    "severity_id 1 (Informational), device.type_id 9 (Firewall) and direction_id 0 (Unknown) are declared mapping constants, not native values.",
+    "Native verdicts deny and drop both project to action_id 2 (Denied); native proto 'other' has no protocol number and is reported as an unmapped value."
+  ],
+  "review": {
+    "status": "candidate",
+    "author": "cdos:eng-013-builder",
+    "reviewer": null,
+    "reviewed_on": null,
+    "decision_note": null
+  },
+  "content_digest": "a1b6d0889dc868df62bc1490b2b3b04c3ebf06ed847c2e06c9df93eebe552d9c",
+  "record_format": "cdos.catalog.mapping/v1",
+  "mapping_id": "synthetic-firewall.network-traffic.ocsf-network-activity",
+  "profile_id": "synthetic-firewall.network-traffic",
+  "profile_revision": 1,
+  "target_schema": {
+    "name": "ocsf",
+    "version": "1.10.0",
+    "artifact_commit": "2d209039d9c476ab76e83fb58b6f99374d40a994",
+    "class_ref": "network_activity"
+  },
+  "field_mappings": [
+    {
+      "native_path": "bytes_to_dst",
+      "target_attribute": "traffic.bytes_out",
+      "transform": "type_conversion",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "bytes_to_src",
+      "target_attribute": "traffic.bytes_in",
+      "transform": "type_conversion",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "dst_addr",
+      "target_attribute": "dst_endpoint.ip",
+      "transform": "ip_validation",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "dst_port",
+      "target_attribute": "dst_endpoint.port",
+      "transform": "type_conversion",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "evt_time",
+      "target_attribute": "time",
+      "transform": "time_normalization",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "observer_id",
+      "target_attribute": "device.uid",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "proto",
+      "target_attribute": "connection_info.protocol_num",
+      "transform": "enum_translation",
+      "semantic_loss": "Native value 'other' has no protocol number and is reported as an unmapped value.",
+      "enum_map": [
+        {
+          "native": "icmp",
+          "target": 1
+        },
+        {
+          "native": "tcp",
+          "target": 6
+        },
+        {
+          "native": "udp",
+          "target": 17
+        }
+      ]
+    },
+    {
+      "native_path": "rcv_time",
+      "target_attribute": "metadata.received_time",
+      "transform": "time_normalization",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "rule_ref",
+      "target_attribute": "firewall_rule.uid",
+      "transform": "direct",
+      "semantic_loss": "Rule reference is unique only within its observer.",
+      "enum_map": []
+    },
+    {
+      "native_path": "session_ref",
+      "target_attribute": "connection_info.uid",
+      "transform": "direct",
+      "semantic_loss": "Session reference is unique only within one observer and its restart epoch.",
+      "enum_map": []
+    },
+    {
+      "native_path": "src_addr",
+      "target_attribute": "src_endpoint.ip",
+      "transform": "ip_validation",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "src_port",
+      "target_attribute": "src_endpoint.port",
+      "transform": "type_conversion",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "stage",
+      "target_attribute": "activity_id",
+      "transform": "enum_translation",
+      "semantic_loss": null,
+      "enum_map": [
+        {
+          "native": "end",
+          "target": 2
+        },
+        {
+          "native": "start",
+          "target": 1
+        }
+      ]
+    },
+    {
+      "native_path": "verdict",
+      "target_attribute": "action_id",
+      "transform": "enum_translation",
+      "semantic_loss": "deny and drop both project to Denied (2); only the native verdict distinguishes them.",
+      "enum_map": [
+        {
+          "native": "allow",
+          "target": 1
+        },
+        {
+          "native": "deny",
+          "target": 2
+        },
+        {
+          "native": "drop",
+          "target": 2
+        }
+      ]
+    }
+  ],
+  "unmapped_native_paths": [
+    "collector_tag",
+    "xlat_dst_addr",
+    "xlat_src_addr"
+  ],
+  "constants": [
+    {
+      "target_attribute": "connection_info.direction_id",
+      "value": 0
+    },
+    {
+      "target_attribute": "device.type_id",
+      "value": 9
+    },
+    {
+      "target_attribute": "metadata.product.name",
+      "value": "Synthetic Firewall"
+    },
+    {
+      "target_attribute": "metadata.product.vendor_name",
+      "value": "CDOS synthetic"
+    },
+    {
+      "target_attribute": "severity_id",
+      "value": 1
+    }
+  ]
+}
