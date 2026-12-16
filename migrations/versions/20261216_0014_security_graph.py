@@ -57,7 +57,8 @@ EDGE_RULES = (
 _UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 _PROVENANCE = (
     "(provenance_kind = 'source_record' AND provenance_ref ~ "
-    f"'^inventory:(source|owner):{_UUID}(:v[1-9][0-9]{{0,8}})?$') "
+    # "\\:" keeps SQLAlchemy from reading ":v" as a bind parameter in the constraint text.
+    f"'^inventory:(source|owner):{_UUID}(\\:v[1-9][0-9]{{0,8}})?$') "
     "OR (provenance_kind = 'evidence_digest' AND provenance_ref ~ '^sha256:[0-9a-f]{64}$') "
     "OR (provenance_kind = 'catalog_revision' AND provenance_ref ~ "
     "'^[a-z0-9][a-z0-9._-]{1,80}@[0-9][0-9a-z.-]{0,30}#r[1-9][0-9]{0,5}:[0-9a-f]{16,64}$')"

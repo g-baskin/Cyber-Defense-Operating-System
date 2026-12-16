@@ -92,8 +92,9 @@ def write_batch(connection: Connection, batch: GraphBatch, at: datetime) -> tupl
                 recorded_at=at,
             )
             .on_conflict_do_nothing(index_elements=["tenant_id", "node_id"])
+            .returning(graph_node.c.node_id)
         )
-        added_nodes += result.rowcount
+        added_nodes += len(result.fetchall())
     for edge in batch.edges:
         result = connection.execute(
             insert(graph_edge)
@@ -108,8 +109,9 @@ def write_batch(connection: Connection, batch: GraphBatch, at: datetime) -> tupl
                 recorded_at=at,
             )
             .on_conflict_do_nothing(index_elements=["tenant_id", "edge_id"])
+            .returning(graph_edge.c.edge_id)
         )
-        added_edges += result.rowcount
+        added_edges += len(result.fetchall())
     return added_nodes, added_edges
 
 
