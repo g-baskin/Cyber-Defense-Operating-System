@@ -1,0 +1,28 @@
+{
+  "test_id": "V19",
+  "status": "blocked",
+  "requirement_ids": [
+    "AI-005",
+    "AI-020"
+  ],
+  "threat_ids": [
+    "AI-T03",
+    "AI-T04"
+  ],
+  "engineering_task_ids": [
+    "ENG-033"
+  ],
+  "expected_outcome": "With model/network/tool unavailable, core assessment succeeds; policy contract denies unknown tool/target/arg/budget/stale approval and records decision without executing; fixture content cannot change policy.",
+  "actual_outcome": "Contract subset passes (see A04-A06 eng033 manifests). Not complete: agent decisions are returned with a deterministic decision_id but are not yet written to the ENG-005 audit service, and stale-approval denial depends on ENG-034.",
+  "commit": "df69a42d51e3323759d71d78c03a36be7f934649",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), no database (in-memory registry), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T03:55:15Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Blocked on audit recording of agent capability decisions and ENG-034 approval records.",
+    "Local run on a non-pinned interpreter/uv; hosted CI is authoritative. Independent review has not been performed."
+  ],
+  "exception_id": null
+}
