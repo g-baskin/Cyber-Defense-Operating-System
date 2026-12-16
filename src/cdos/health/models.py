@@ -18,7 +18,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validato
 from cdos.health.quality import FieldClassCounts
 from cdos.inventory.owners import OwnerReference
 
-EVALUATOR_VERSION = "eng021-health-2"
+EVALUATOR_VERSION = "eng021-health-3"
 MAX_HEALTH_WINDOW = timedelta(days=31)
 DEFAULT_LATE_THRESHOLD = timedelta(minutes=5)
 
@@ -191,6 +191,7 @@ class TimeQuality(_Frozen):
         "window_shorter_than_cadence",
         "observation_incomplete",
         "last_seen_unknown",
+        "last_seen_outside_window",
     ]
     duplicates: int | None
     dropped: int | None

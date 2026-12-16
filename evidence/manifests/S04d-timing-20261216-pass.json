@@ -1,0 +1,28 @@
+{
+  "test_id": "S04d",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-04"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-006",
+    "ENG-014",
+    "ENG-021"
+  ],
+  "expected_outcome": "Verify event, ingest and query UTC timestamps, clock semantics and audit correlation.",
+  "actual_outcome": "tests/test_timing_s04d.py 16 passed: fixture source time accepted only as explicit UTC (offsets, naive, epoch, junk rejected); query retrieval time from the injected clock kept separate from source times; non-UTC or reversed source times and non-UTC health windows rejected; receipt-before-event skew counted; a last source time outside the assessment window (after, far future, before, or at the exclusive end) gives stale unknown (last_seen_outside_window) instead of fresh. The four out-of-window cases failed before the evaluator fix (eng021-health-3). Audit UTC normalization and decision/outcome correlation remain covered by tests/test_audit.py.",
+  "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+  "artifact_digests": {},
+  "fixture_revision": "health_support clean records; fixture adapter source-time parser",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T17:30:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Commit field is the base commit; the change is on feature/s04d-timing.",
+    "No clock synchronization or regulatory chronology assurance is claimed.",
+    "S04d-blocked remains listed until superseded once the manifest supersedes field is merged.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
