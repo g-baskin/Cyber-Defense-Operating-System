@@ -17,6 +17,7 @@ from cdos.api.routes import (
     findings,
     graph,
     health,
+    intel,
     jobs,
     sources,
 )
@@ -41,6 +42,7 @@ _BUILDERS = (
     ai,
     graph,
     cases,
+    intel,
 )
 
 

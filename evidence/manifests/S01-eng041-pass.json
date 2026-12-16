@@ -1,0 +1,25 @@
+{
+  "test_id": "S01",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-01"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-041"
+  ],
+  "expected_outcome": "Intel indicators and matches are tenant-scoped; another tenant's match is indistinguishable from a missing one; roles without intel grants are denied.",
+  "actual_outcome": "Another tenant's match ID answers the same 404 not_found as an absent ID (unit and PostgreSQL integration under forced RLS); tenant B sees none of A's matches; runtime worker, catalog reviewer and evidence reviewer are denied (403); analysts and workers cannot import feeds; a match referencing an indicator not stored for its tenant is rejected by the composite FK.",
+  "commit": "d132356e09a4e2708b1262d5b4a7b2889c28c946",
+  "artifact_digests": {},
+  "fixture_revision": "cdos-synthetic-indicators 1.0.0 r1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest in an own container on a random port (removed by exact ID), synthetic only; full suite verified by hosted CI on the PR",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Independent review pending; not a certification.",
+    "STIX 2.1 import skipped; packaged synthetic feed only.",
+    "Full suite not run locally; hosted CI is authoritative."
+  ],
+  "exception_id": null
+}

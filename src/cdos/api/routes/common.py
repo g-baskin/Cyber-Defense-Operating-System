@@ -9,7 +9,7 @@ leaves as a fixed code from ``ERROR_CODES`` with no caller input, SQL or excepti
 import base64
 import binascii
 import re
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Annotated, Any, Protocol
 from uuid import UUID
@@ -39,6 +39,7 @@ from cdos.findings.generator import FindingScope
 from cdos.findings.models import FindingView
 from cdos.graph.service import GraphService
 from cdos.health.reader import SealedHealth
+from cdos.intel.views import IndicatorView, MatchView
 from cdos.inventory.models import OwnerHistoryEntry, SourceFilter, SourcePage, SourceRecord
 from cdos.jobs.models import JobRecord
 from cdos.knowledge.attack import AttackKnowledge
@@ -138,6 +139,14 @@ class HealthReader(Protocol):
     def latest(self, tenant_id: UUID) -> dict[UUID, SealedHealth]: ...
 
 
+class IntelReader(Protocol):
+    """ENG-041 tenant-scoped reads; the tenant comes from the principal and RLS enforces it."""
+
+    def indicators(self, tenant_id: UUID) -> Sequence[IndicatorView]: ...
+
+    def matches(self, tenant_id: UUID, match_id: UUID | None) -> Sequence[MatchView]: ...
+
+
 @dataclass(frozen=True)
 class WorkspaceServices:
     """Server-configured read services. A missing service answers ``service_unavailable``."""
@@ -160,6 +169,7 @@ class WorkspaceServices:
     # ENG-036b: case reads/writes and the evidence service that seals case exports.
     cases: CaseService | None = None
     case_evidence: EvidenceService | None = None
+    intel: IntelReader | None = None
 
 
 # -- fixed errors ---------------------------------------------------------------------------
