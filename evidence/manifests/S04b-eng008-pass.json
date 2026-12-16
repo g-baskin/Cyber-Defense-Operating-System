@@ -1,0 +1,27 @@
+{
+  "test_id": "S04b",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-04"
+  ],
+  "threat_ids": [
+    "TM-09",
+    "TM-10"
+  ],
+  "engineering_task_ids": [
+    "ENG-008"
+  ],
+  "expected_outcome": "Runtime role cannot read audit rows; audit role cannot read evidence; sealed evidence cannot be updated or deleted.",
+  "actual_outcome": "Privilege matrix shows cdos_runtime SELECT/INSERT on evidence_record and nothing on audit_event, cdos_audit_append INSERT on audit_event only; runtime SELECT on audit_event and audit-role SELECT on evidence_record raise; runtime UPDATE/DELETE on evidence_record raise and the superuser is blocked by the immutability trigger.",
+  "commit": "f3c19a81586ac944e62f34b4281fbecd2471608a",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned digest on 127.0.0.1:5546, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:30:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "A superuser can disable triggers (session_replication_role); the tamper test uses this and integrity verification detects it. No external integrity checkpoint.",
+    "Local run on a non-pinned interpreter/uv; independent security review of the evidence boundary and AuditService precheck remains required."
+  ],
+  "exception_id": null
+}

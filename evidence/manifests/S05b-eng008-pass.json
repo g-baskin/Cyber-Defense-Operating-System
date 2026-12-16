@@ -1,0 +1,26 @@
+{
+  "test_id": "S05b",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-05"
+  ],
+  "threat_ids": [
+    "TM-14"
+  ],
+  "engineering_task_ids": [
+    "ENG-008"
+  ],
+  "expected_outcome": "Attempted deletion of held synthetic evidence is denied and audited.",
+  "actual_outcome": "request_deletion on a held record is denied with audited reason legal_hold_active; an unheld record is denied deletion_not_supported; export with delete_after_export over a held record is denied legal_hold_active; the row remains.",
+  "commit": "f3c19a81586ac944e62f34b4281fbecd2471608a",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned digest on 127.0.0.1:5546, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:30:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "P1 never deletes: authorized expiry/deletion simulation and hold placement/release lifecycle are ENG-024. The hold flag is sealed with the record; changing it requires a new linked version.",
+    "Local run on a non-pinned interpreter/uv; independent security review of the evidence boundary and AuditService precheck remains required."
+  ],
+  "exception_id": null
+}

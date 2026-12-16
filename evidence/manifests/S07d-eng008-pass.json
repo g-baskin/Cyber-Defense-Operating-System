@@ -1,0 +1,26 @@
+{
+  "test_id": "S07d",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-07"
+  ],
+  "threat_ids": [
+    "TM-10"
+  ],
+  "engineering_task_ids": [
+    "ENG-008"
+  ],
+  "expected_outcome": "Evidence ownership and reference verification; integrity claims only from recomputed digests.",
+  "actual_outcome": "Seal binds tenant, producing job (must exist in-tenant), profile/mapping/schema versions, source reference and UTC window into a record digest; reads and exports recompute content and record digests and deny on mismatch (integrity_mismatch) after an out-of-band superuser change.",
+  "commit": "f3c19a81586ac944e62f34b4281fbecd2471608a",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned digest on 127.0.0.1:5546, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:30:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Digests detect change; they are not an independently protected checkpoint. Source reference is an opaque locator, not verified against a live source.",
+    "Local run on a non-pinned interpreter/uv; independent security review of the evidence boundary and AuditService precheck remains required."
+  ],
+  "exception_id": null
+}
