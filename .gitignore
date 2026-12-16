@@ -19,3 +19,7 @@ build/
 # Runtime data
 .cdos/
 artifacts/private/
+
+# Web workspace (ENG-023B)
+node_modules/
+web/dist/

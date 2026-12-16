@@ -60,3 +60,45 @@ guarantee. License and notice review remains required before external binary dis
   It makes no external model or vendor connection and does not implement a live connector or source
   write. Durable jobs, evidence/export integration, local container execution and independent
   acceptance remain outstanding. The [roadmap](../ROADMAP.md) records the latest scoped CI checkpoint.
+
+## Frontend web workspace
+
+**Captured 2026-12-15 | ENG-023B scaffold (G0-04) | Exact lock: `web/package-lock.json`.**
+
+Toolchain: Node.js 22.17.0 with its bundled npm 11.6.2 (local and CI; CI installs it through
+`actions/setup-node` v7.2.0 pinned to commit `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`).
+`package.json` pins exact versions; `web/.npmrc` sets `save-exact=true`. The lock (version 3)
+holds 212 packages with `sha512` integrity; SHA-256 of the committed lock
+`8a015f87dad2921704611d627d0580251481e2bb4e45f8bc3722c833634b5a1e`. The browser bundle contains
+only React, React DOM and their dependency `scheduler` 0.28.0. No UI kit, analytics, external font
+or CDN; the built app loads only same-origin assets.
+
+| Package | Version | License | Role | Lock integrity |
+| --- | --- | --- | --- | --- |
+| react | 19.3.1 | MIT | runtime | `sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==` |
+| react-dom | 19.3.1 | MIT | runtime | `sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==` |
+| vite | 8.4.4 | MIT | build | `sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==` |
+| @vitejs/plugin-react | 6.3.1 | MIT | build | `sha512-kYc/mQZ8hnpFXNJXdrbm6kUbLya+V+Q5o3V2j06tR+4lVSyY9Pgx0eBw+eYTVseNUiMY2hr/3PM/EHVOYNKuHw==` |
+| typescript | 6.0.3 | Apache-2.0 | build | `sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==` |
+| @types/react | 19.3.4 | MIT | types | `sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==` |
+| @types/react-dom | 19.3.0 | MIT | types | `sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==` |
+| vitest | 5.1.2 | MIT | test | `sha512-VIa2wXV208WraXUbzH+dQUrGcFpPuaiRA8HlhXS8R6/sy9cynw6OMqGj8fmAlH1hot7huTCtWUE14+FdXU3eLw==` |
+| @testing-library/react | 16.3.3 | MIT | test | `sha512-Uo193NgQbPMz6lrrhtRQQFcMC6Re/ELLFbbuVL30WDlZxlpZf9/lMHTAVxPRLw1q1iu9OJmR1c2BLiENRstdBg==` |
+| @testing-library/dom | 10.4.2 | MIT | test (peer of the above) | `sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==` |
+| jsdom | 29.1.1 | MIT | test | `sha512-ECi4Fi2f7BdJtUKTflYRTiaMxIB0O6zfR1fX0GXpUrf6flp8QIYn1UT20YQqdSOfk2dfkCwS8LAFoJDEppNK5Q==` |
+| eslint | 10.17.0 | MIT | lint | `sha512-R1P81bAAOJ6qFbOHejCVcrTNSYJkXGLeCbl5Uv6nCUmJwZ5VhCMp/69aFerVxFLe2hfD14vudMFsI9JeLmoMgQ==` |
+| @eslint/js | 10.0.1 | MIT | lint (recommended rules) | `sha512-zeR9k5pd4gxjZ0abRoIaxdc7I3nDktoXZk2qOv9gCNWx3mVwEn32VRhyLaRsDiJjTs0xq/T8mfPtyuXu7GWBcA==` |
+| typescript-eslint | 8.76.0 | MIT | lint | `sha512-PWauS8t9tmFysH7JwtWPnRc7Pw2B+b8v6YvqCJJFu4q6Sl5j42yIU3eCopRdEuH+H6O19G9esYBn0A1Xlcbq0g==` |
+
+Version choices: jsdom 29.1.1 rather than 31.x because 30+ requires Node 22.22.2 or later;
+TypeScript 6.0.3 rather than 7.x because typescript-eslint 8.76.0 supports `<6.1.0`. No router
+package: navigation uses the URL hash.
+
+Transitive license counts from the lock: MIT 160, Apache-2.0 17, MPL-2.0 12, BSD-2-Clause 7,
+ISC 7, BSD-3-Clause 3, BlueOak-1.0.0 3, MIT-0 2, CC0-1.0 1. All MPL-2.0 entries are
+`lightningcss` and its platform binaries, a build-time CSS tool that is not shipped in `web/dist`.
+`fsevents` (macOS-only, optional) is the only package with an install script.
+
+`npm audit --omit=dev` and the full `npm audit` reported **0 vulnerabilities** on 2026-12-15; a
+time-bound tool result, not a guarantee. No frontend SBOM is generated yet, and a license/notice
+review of the built bundle remains required before external distribution.

@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import model_validator
@@ -14,6 +15,8 @@ class Settings(BaseSettings):
     source_write_enabled: bool = False
     live_connectors_enabled: bool = False
     external_network_enabled: bool = False
+    # Built web workspace; served only when its index.html exists.
+    web_dist_dir: Path = Path("web/dist")
 
     @model_validator(mode="after")
     def enforce_mode_boundaries(self) -> "Settings":
