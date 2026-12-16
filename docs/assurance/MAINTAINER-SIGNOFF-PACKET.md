@@ -10,8 +10,8 @@ agent cannot satisfy the independent review in [G0 record section 7](../G0-READI
   #51 evidence reconciliation (WP1), #52 V19 capability audit (WP2), #53 S03b leak scan (WP3),
   #54 CI secret/SAST/container scans and Python license register (WP4), #55 S04d timing (WP5),
   #56 Debian 13 base image, #57 V03 catalog-first onboarding (WP6), #58 V17 AI framework
-  catalogs (WP7), plus branches `feature/v14-browser-run` (WP8) and
-  `feature/v15-artifact-launch` (WP9).
+  catalogs (WP7), #59 V14 keyboard browser run (WP8), #60 V15 artifact launch (WP9) and
+  #61 these gate records (WP10).
 - Versions overlap across PRs (0.4.1 and 0.5.0); they must be renumbered as PRs merge.
 - All 20 P1 risks remain open. See the [risk review update](RISK-REVIEW.md#update-2026-12-16).
 

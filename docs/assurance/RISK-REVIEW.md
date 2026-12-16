@@ -53,7 +53,7 @@
 ## Update 2026-12-16
 
 Work packages WP1 to WP9 produced new local evidence. It sits in open pull requests and branches
-that are not merged, so the generated matrix on `main` does not show it yet. **No risk changes
+that are not merged (#51 to #60), so the generated matrix on `main` does not show it yet. **No risk changes
 status; all 20 remain open.** Decisions needed are in the
 [maintainer sign-off packet](MAINTAINER-SIGNOFF-PACKET.md).
 
@@ -67,8 +67,8 @@ status; all 20 remain open.** Decisions needed are in the
 | S04d timing (TM-18) | Out-of-window source time stays unknown | #55 | Independent review |
 | V03 catalog-first onboarding (TM-05) | Audited, persisted decisions with forced RLS | #57 | Independent review |
 | V17 AI framework catalogs | NIST AI RMF 1.0 and AI 600-1 identifiers pinned by digest | #58 | Other G0-07 frameworks; review |
-| V14 (TM-13) | Real-browser keyboard run over PostgreSQL: 21 of 21 checks | `feature/v14-browser-run` | Screen reader run; reserved views |
-| V15 (TM-20) | Launch from a saved image archive with ID check, offline runtime | `feature/v15-artifact-launch` | Signed approved artifact (S08d) |
+| V14 (TM-13) | Real-browser keyboard run over PostgreSQL: 21 of 21 checks | #59 | Screen reader run; reserved views |
+| V15 (TM-20) | Launch from a saved image archive with ID check, offline runtime | #60 | Signed approved artifact (S08d) |
 
 ## Open items before the P1 release gate
 
