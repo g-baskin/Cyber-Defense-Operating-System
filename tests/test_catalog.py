@@ -122,12 +122,15 @@ def test_checked_in_json_schemas_match_models_and_validate_shipped_files() -> No
         Draft202012Validator.check_schema(checked_in)
 
     manifest_schema = json.loads((root / "catalog-manifest-v1.schema.json").read_text())
-    profile_schema = json.loads((root / "profile-version-v1.schema.json").read_text())
+    record_schemas = {
+        kind: json.loads((root / f"{kind}-version-v1.schema.json").read_text())
+        for kind in ("profile", "mapping")
+    }
     manifest = json.loads((APPROVED_CATALOG_DIR / "catalog-manifest.json").read_text())
     Draft202012Validator(manifest_schema).validate(manifest)
     for entry in manifest["entries"]:
         record = json.loads((APPROVED_CATALOG_DIR / entry["path"]).read_text())
-        Draft202012Validator(profile_schema).validate(record)
+        Draft202012Validator(record_schemas[entry["kind"]]).validate(record)
 
 
 # --- V01 record completeness -----------------------------------------------------------------

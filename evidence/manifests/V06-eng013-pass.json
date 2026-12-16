@@ -1,0 +1,27 @@
+{
+  "test_id": "V06",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-006"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-013"
+  ],
+  "expected_outcome": "Projection validated against the pinned OCSF 1.10.0 network_activity class; positive records validate; invalid records quarantined with reason; unmapped fields and semantic loss retained; mapping version and digest on every output.",
+  "actual_outcome": "All valid and out-of-window F01 records validate fully; invalid ones are quarantined with oracle reasons; schema-pin, target and transform mismatches are rejected. Full run: 347 passed, 18 skipped (PostgreSQL integration not configured).",
+  "commit": "2e161c65ef8d1f2e48b21d9c176898b61530e366",
+  "artifact_digests": {
+    "src/cdos/catalog/approved/catalog-manifest.json": "778eecfe377832308459d06140cce2551de6863256525934fd436dcab478d10d"
+  },
+  "fixture_revision": "F01 tenant-a-v1/tenant-b-v1; catalog candidates r1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Candidates only; approval exercised in memory in tests.",
+    "Independent review remains outstanding.",
+    "Local run on Python 3.13.9; hosted CI is authoritative."
+  ],
+  "exception_id": null
+}

@@ -1,0 +1,330 @@
+{
+  "revision": 1,
+  "supersedes": null,
+  "synthetic": true,
+  "sources": [
+    {
+      "url": "https://github.com/g-baskin/Cyber-Defense-Operating-System/blob/main/docs/evidence/ENG-009-SYNTHETIC-HARNESS.md",
+      "title": "CDOS ENG-009 synthetic F01 harness record contract",
+      "publisher": "CDOS contributors",
+      "document_version": "r1",
+      "retrieved_on": "2026-12-16",
+      "access": "public",
+      "rights": "cdos_original",
+      "license_spdx": null,
+      "snapshot_sha256": null
+    }
+  ],
+  "limitations": [
+    "Synthetic candidate only; not reviewed or approved for assessment use.",
+    "Describes the CDOS-authored ENG-009 F01 harness record format; it is not a vendor product."
+  ],
+  "review": {
+    "status": "candidate",
+    "author": "cdos:eng-013-builder",
+    "reviewer": null,
+    "reviewed_on": null,
+    "decision_note": null
+  },
+  "content_digest": "69a07df1e9f41a57b9cff599e5c4c54112c5562b7b8568498906985c27024a5c",
+  "record_format": "cdos.catalog.profile/v1",
+  "profile_id": "cdos-harness.network-traffic",
+  "vendor": "CDOS synthetic",
+  "product": "CDOS synthetic network harness",
+  "product_versions": [
+    "1"
+  ],
+  "editions": [
+    "standard"
+  ],
+  "event_family": "network_traffic",
+  "native_event_type": "session_record",
+  "native_format": "json",
+  "cadence": "event_driven",
+  "documented_conditions": [
+    "Fictional record format authored for CDOS tests; it describes no real vendor or device."
+  ],
+  "fields": [
+    {
+      "path": "record_id",
+      "kind": "native_event",
+      "semantic_role": "other",
+      "data_type": "string",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Harness record reference, unique within one fixture."
+    },
+    {
+      "path": "event_time",
+      "kind": "native_event",
+      "semantic_role": "event_time",
+      "data_type": "timestamp",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": {
+        "origin": "source_device",
+        "timezone": "offset_in_value",
+        "precision": "millisecond"
+      },
+      "editions": [],
+      "meaning": "Time the synthetic observer generated the record; the value must carry its own UTC offset."
+    },
+    {
+      "path": "receipt_time",
+      "kind": "transport_process",
+      "semantic_role": "receipt_time",
+      "data_type": "timestamp",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": {
+        "origin": "receiver",
+        "timezone": "offset_in_value",
+        "precision": "millisecond"
+      },
+      "editions": [],
+      "meaning": "Time the synthetic collector accepted the record; processing stage, not occurrence time."
+    },
+    {
+      "path": "observer.observer_id",
+      "kind": "native_event",
+      "semantic_role": "observer_identity",
+      "data_type": "string",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Identifier of the reporting sensor or firewall; never a session participant."
+    },
+    {
+      "path": "observer.collector_id",
+      "kind": "collection_storage",
+      "semantic_role": "collector_identity",
+      "data_type": "string",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Identifier of the collector that relayed the record; not a network endpoint."
+    },
+    {
+      "path": "storage.index",
+      "kind": "collection_storage",
+      "semantic_role": "other",
+      "data_type": "string",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Synthetic storage index; storage metadata, not event content."
+    },
+    {
+      "path": "storage.source_host",
+      "kind": "collection_storage",
+      "semantic_role": "other",
+      "data_type": "string",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Host recorded by storage as the sender; not a session participant."
+    },
+    {
+      "path": "src.ip",
+      "kind": "native_event",
+      "semantic_role": "source_address",
+      "data_type": "ip_address",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Original (pre-translation) initiator address."
+    },
+    {
+      "path": "src.port",
+      "kind": "native_event",
+      "semantic_role": "source_port",
+      "data_type": "port",
+      "conditionality": "conditional",
+      "condition": "Present only for port-based transport protocols.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Initiator transport port."
+    },
+    {
+      "path": "dst.ip",
+      "kind": "native_event",
+      "semantic_role": "destination_address",
+      "data_type": "ip_address",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Original (pre-translation) responder address."
+    },
+    {
+      "path": "dst.port",
+      "kind": "native_event",
+      "semantic_role": "destination_port",
+      "data_type": "port",
+      "conditionality": "conditional",
+      "condition": "Present only for port-based transport protocols.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Responder transport port."
+    },
+    {
+      "path": "nat.src_ip",
+      "kind": "native_event",
+      "semantic_role": "translated_source_address",
+      "data_type": "ip_address",
+      "conditionality": "conditional",
+      "condition": "Present only when address translation applied; an explicitly null nat object means no translation was recorded.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Initiator address after source translation."
+    },
+    {
+      "path": "nat.src_port",
+      "kind": "native_event",
+      "semantic_role": "other",
+      "data_type": "port",
+      "conditionality": "conditional",
+      "condition": "Present only when address translation applied; an explicitly null nat object means no translation was recorded.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Initiator port after source translation."
+    },
+    {
+      "path": "nat.dst_ip",
+      "kind": "native_event",
+      "semantic_role": "translated_destination_address",
+      "data_type": "ip_address",
+      "conditionality": "conditional",
+      "condition": "Present only when address translation applied; an explicitly null nat object means no translation was recorded.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Responder address after destination translation."
+    },
+    {
+      "path": "nat.dst_port",
+      "kind": "native_event",
+      "semantic_role": "other",
+      "data_type": "port",
+      "conditionality": "conditional",
+      "condition": "Present only when address translation applied; an explicitly null nat object means no translation was recorded.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Responder port after destination translation."
+    },
+    {
+      "path": "protocol",
+      "kind": "native_event",
+      "semantic_role": "network_protocol",
+      "data_type": "enum",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [
+        "icmp",
+        "tcp",
+        "udp"
+      ],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Transport protocol of the session."
+    },
+    {
+      "path": "action",
+      "kind": "native_event",
+      "semantic_role": "policy_action",
+      "data_type": "enum",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [
+        "allowed",
+        "denied"
+      ],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Policy decision recorded for the session."
+    },
+    {
+      "path": "bytes_out",
+      "kind": "native_event",
+      "semantic_role": "bytes_to_destination",
+      "data_type": "integer",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": "bytes",
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Octets sent from initiator to responder."
+    },
+    {
+      "path": "bytes_in",
+      "kind": "native_event",
+      "semantic_role": "bytes_to_source",
+      "data_type": "integer",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": "bytes",
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Octets sent from responder to initiator."
+    }
+  ]
+}

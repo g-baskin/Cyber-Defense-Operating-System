@@ -1,0 +1,196 @@
+{
+  "revision": 1,
+  "supersedes": null,
+  "synthetic": true,
+  "sources": [
+    {
+      "url": "https://github.com/g-baskin/Cyber-Defense-Operating-System/blob/main/docs/evidence/ENG-013-OCSF-NETWORK-MAPPING.md",
+      "title": "CDOS ENG-013 harness to OCSF network_activity mapping",
+      "publisher": "CDOS contributors",
+      "document_version": "r1",
+      "retrieved_on": "2026-12-16",
+      "access": "public",
+      "rights": "cdos_original",
+      "license_spdx": null,
+      "snapshot_sha256": null
+    },
+    {
+      "url": "https://github.com/ocsf/ocsf-schema/releases/tag/1.10",
+      "title": "OCSF schema release 1.10 (network_activity class)",
+      "publisher": "OCSF project",
+      "document_version": "1.10.0",
+      "retrieved_on": "2026-12-16",
+      "access": "public",
+      "rights": "open_license",
+      "license_spdx": "Apache-2.0",
+      "snapshot_sha256": null
+    }
+  ],
+  "limitations": [
+    "Synthetic candidate only; not reviewed or approved for assessment use.",
+    "Harness records carry no session stage, so activity_id is the declared constant 0 (Unknown).",
+    "Observer, collector, storage and nat values are retained as separate roles and are not projected.",
+    "severity_id 1, device.type_id 0 and direction_id 0 are declared mapping constants, not native values."
+  ],
+  "review": {
+    "status": "candidate",
+    "author": "cdos:eng-013-builder",
+    "reviewer": null,
+    "reviewed_on": null,
+    "decision_note": null
+  },
+  "content_digest": "1a4985b549cfb4745140ae14f6a0ac22794f8c1f970552ed0718f73407eb3902",
+  "record_format": "cdos.catalog.mapping/v1",
+  "mapping_id": "cdos-harness.network-traffic.ocsf-network-activity",
+  "profile_id": "cdos-harness.network-traffic",
+  "profile_revision": 1,
+  "target_schema": {
+    "name": "ocsf",
+    "version": "1.10.0",
+    "artifact_commit": "2d209039d9c476ab76e83fb58b6f99374d40a994",
+    "class_ref": "network_activity"
+  },
+  "field_mappings": [
+    {
+      "native_path": "action",
+      "target_attribute": "action_id",
+      "transform": "enum_translation",
+      "semantic_loss": null,
+      "enum_map": [
+        {
+          "native": "allowed",
+          "target": 1
+        },
+        {
+          "native": "denied",
+          "target": 2
+        }
+      ]
+    },
+    {
+      "native_path": "bytes_in",
+      "target_attribute": "traffic.bytes_in",
+      "transform": "type_conversion",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "bytes_out",
+      "target_attribute": "traffic.bytes_out",
+      "transform": "type_conversion",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "dst.ip",
+      "target_attribute": "dst_endpoint.ip",
+      "transform": "ip_validation",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "dst.port",
+      "target_attribute": "dst_endpoint.port",
+      "transform": "type_conversion",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "event_time",
+      "target_attribute": "time",
+      "transform": "time_normalization",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "observer.observer_id",
+      "target_attribute": "device.uid",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "protocol",
+      "target_attribute": "connection_info.protocol_num",
+      "transform": "enum_translation",
+      "semantic_loss": null,
+      "enum_map": [
+        {
+          "native": "icmp",
+          "target": 1
+        },
+        {
+          "native": "tcp",
+          "target": 6
+        },
+        {
+          "native": "udp",
+          "target": 17
+        }
+      ]
+    },
+    {
+      "native_path": "receipt_time",
+      "target_attribute": "metadata.received_time",
+      "transform": "time_normalization",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "record_id",
+      "target_attribute": "metadata.original_event_uid",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "src.ip",
+      "target_attribute": "src_endpoint.ip",
+      "transform": "ip_validation",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "src.port",
+      "target_attribute": "src_endpoint.port",
+      "transform": "type_conversion",
+      "semantic_loss": null,
+      "enum_map": []
+    }
+  ],
+  "unmapped_native_paths": [
+    "nat.dst_ip",
+    "nat.dst_port",
+    "nat.src_ip",
+    "nat.src_port",
+    "observer.collector_id",
+    "storage.index",
+    "storage.source_host"
+  ],
+  "constants": [
+    {
+      "target_attribute": "activity_id",
+      "value": 0
+    },
+    {
+      "target_attribute": "connection_info.direction_id",
+      "value": 0
+    },
+    {
+      "target_attribute": "device.type_id",
+      "value": 0
+    },
+    {
+      "target_attribute": "metadata.product.name",
+      "value": "CDOS synthetic network harness"
+    },
+    {
+      "target_attribute": "metadata.product.vendor_name",
+      "value": "CDOS synthetic"
+    },
+    {
+      "target_attribute": "severity_id",
+      "value": 1
+    }
+  ]
+}
