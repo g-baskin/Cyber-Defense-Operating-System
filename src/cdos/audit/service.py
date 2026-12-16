@@ -18,7 +18,6 @@ from cdos.evidence.models import EVIDENCE_AUDIT_REASONS
 from cdos.findings.reasons import FINDING_AUDIT_REASONS
 from cdos.jobs.models import JOB_AUDIT_REASONS
 from cdos.memory.reasons import MEMORY_AUDIT_REASONS
-from cdos.retention.reasons import RETENTION_AUDIT_REASONS
 from cdos.policy.engine import (
     Operation,
     PolicyDecision,
@@ -26,6 +25,7 @@ from cdos.policy.engine import (
     PrincipalValidator,
     authorize,
 )
+from cdos.retention.reasons import RETENTION_AUDIT_REASONS
 
 _LOGGER = logging.getLogger(__name__)
 _T = TypeVar("_T")

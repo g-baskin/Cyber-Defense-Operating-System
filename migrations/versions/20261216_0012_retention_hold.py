@@ -84,9 +84,7 @@ def upgrade() -> None:
         _uuid("proposed_membership_id"),
         _at("proposed_at"),
         sa.Column("policy_digest", sa.String(64), nullable=False),
-        sa.PrimaryKeyConstraint(
-            "tenant_id", "record_class", "version", name="pk_retention_policy"
-        ),
+        sa.PrimaryKeyConstraint("tenant_id", "record_class", "version", name="pk_retention_policy"),
         sa.CheckConstraint(f"record_class IN ({_RECORD_CLASSES})", name="ck_retention_class"),
         sa.CheckConstraint("version BETWEEN 1 AND 1000", name="ck_retention_version"),
         sa.CheckConstraint("retention_days BETWEEN 1 AND 3650", name="ck_retention_days"),
@@ -211,12 +209,13 @@ def upgrade() -> None:
             name="ck_disposition_tombstone_times",
         ),
         sa.CheckConstraint(
-            f"content_digest {_SHA256} AND record_digest {_SHA256} "
-            f"AND tombstone_digest {_SHA256}",
+            f"content_digest {_SHA256} AND record_digest {_SHA256} AND tombstone_digest {_SHA256}",
             name="ck_disposition_tombstone_digests",
         ),
     )
-    op.create_index("ix_disposition_tombstone_run", "disposition_tombstone", ["tenant_id", "run_id"])
+    op.create_index(
+        "ix_disposition_tombstone_run", "disposition_tombstone", ["tenant_id", "run_id"]
+    )
 
     op.execute(
         """
@@ -276,7 +275,7 @@ def upgrade() -> None:
     # Single definition of "held", used by the deletion guard and by the service: the sealed
     # ENG-008 flag, or any unreleased item or query-scoped hold of the same tenant.
     op.execute(
-        f"""
+        """
         CREATE FUNCTION cdos_evidence_held(
           p_tenant_id uuid, p_evidence_id uuid, p_kind text, p_job_id uuid,
           p_sealed_at timestamptz, p_legal_hold boolean
