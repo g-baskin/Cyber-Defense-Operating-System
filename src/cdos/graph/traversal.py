@@ -104,14 +104,24 @@ def neighbors(reader: GraphReader, tenant_id: UUID, query: NeighborQuery) -> Sub
 
 
 def paths(reader: GraphReader, tenant_id: UUID, query: PathQuery) -> PathResult:
-    """Simple paths up to ``max_depth`` hops, shortest first, at most ``max_paths``."""
+    """Simple paths up to ``max_depth`` hops, shortest first, at most ``max_paths``.
+
+    ``max_nodes`` is a cumulative budget of distinct nodes visited across the whole search
+    (start included). ``truncated`` is set whenever a cap stops expansion while work remains:
+    the path cap with unexplored frontier paths, the node budget, the fetched-edge bound or the
+    frontier bound. A truncated result is partial and never proves that no other path exists.
+    """
     if not reader.nodes(tenant_id, [query.start]) or not reader.nodes(tenant_id, [query.end]):
         raise GraphNotFound()
     found: list[tuple[UUID, ...]] = []
     partial: list[tuple[UUID, ...]] = [(query.start,)]
+    visited: set[UUID] = {query.start}
     truncated = False
     for _ in range(query.max_depth):
-        if not partial or len(found) >= query.max_paths:
+        if not partial:
+            break
+        if len(found) >= query.max_paths:
+            truncated = True  # frontier paths remain unexplored
             break
         tips = sorted({path[-1] for path in partial})
         fetched = reader.edges_touching(
@@ -129,11 +139,16 @@ def paths(reader: GraphReader, tenant_id: UUID, query: PathQuery) -> PathResult:
             by_node.setdefault(edge.to_node_id, []).append(edge)
         extended: list[tuple[UUID, ...]] = []
         for path in partial:
-            visited = set(path[0::2])
+            on_path = set(path[0::2])
             for edge in by_node.get(path[-1], []):
                 other = _other(edge, path[-1])
-                if other in visited:
+                if other in on_path:
                     continue
+                if other not in visited:
+                    if len(visited) >= query.max_nodes:
+                        truncated = True  # node budget exhausted
+                        continue
+                    visited.add(other)
                 candidate = (*path, edge.edge_id, other)
                 if other == query.end:
                     if len(found) < query.max_paths:

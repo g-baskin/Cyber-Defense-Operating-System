@@ -329,3 +329,44 @@ def test_builder_derives_typed_edges_with_provenance() -> None:
     )
     with pytest.raises(ValueError):
         build_graph(TB, sources=[owned])
+
+
+def test_path_cap_with_remaining_frontier_reports_truncation() -> None:
+    """source -observes-> asset, plus source <-owns- owner -owns-> asset (Codex P2 example)."""
+    src, asset, owner = (
+        node(TA, NodeType.SOURCE, "s-cap"),
+        node(TA, NodeType.ASSET, "a-cap"),
+        node(TA, NodeType.OWNER, "o-cap"),
+    )
+    store = InMemoryGraphStore(
+        [
+            GraphBatch(
+                tenant_id=TA,
+                nodes=(src, asset, owner),
+                edges=(
+                    connect(EdgeType.OBSERVES, src, asset, EVIDENCE),
+                    connect(EdgeType.OWNS, owner, src, EVIDENCE),
+                    connect(EdgeType.OWNS, owner, asset, EVIDENCE),
+                ),
+            )
+        ]
+    )
+    query = PathQuery(start=src.node_id, end=asset.node_id, max_paths=1, max_depth=3)
+    capped = paths(store, TA, query)
+    assert len(capped.paths) == 1 and len(capped.paths[0]) == 3  # the 1-hop path
+    assert capped.truncated  # the owns->owns path was left unexplored
+    both = paths(store, TA, query.model_copy(update={"max_paths": 2}))
+    assert [len(p) for p in both.paths] == [3, 5] and not both.truncated
+
+
+def test_path_node_budget_is_cumulative_and_reports_truncation() -> None:
+    store, n = chain_store()
+    query = PathQuery(start=n["identity"].node_id, end=n["asset"].node_id, max_nodes=1)
+    starved = paths(store, TA, query)
+    assert starved.paths == () and starved.truncated  # budget stopped expansion
+    tight = paths(store, TA, query.model_copy(update={"max_nodes": 3}))
+    assert tight.paths == () and tight.truncated  # asset would be the 4th distinct node
+    exact = paths(store, TA, query.model_copy(update={"max_nodes": 4}))
+    assert len(exact.paths) == 1 and not exact.truncated
+    lone = neighbors(store, TA, NeighborQuery(start=n["identity"].node_id, max_nodes=1))
+    assert len(lone.nodes) == 1 and lone.truncated
