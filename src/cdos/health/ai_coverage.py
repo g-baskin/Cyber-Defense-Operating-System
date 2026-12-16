@@ -23,6 +23,9 @@ from cdos.health.evaluator import HealthInputError
 from cdos.health.models import Ratio
 
 AI_COVERAGE_EVALUATOR: Final = "eng031-ai-coverage-1"
+TOOL_GAPS: Final = frozenset(
+    {InventoryGap.TOOL_NOT_IN_AGENT_SCOPE, InventoryGap.TOOL_VERSION_NOT_APPROVED}
+)
 
 
 class _Frozen(BaseModel):
@@ -107,6 +110,27 @@ def compute_ai_coverage(view: AIInventoryView, results: Sequence[AIRecordResult]
         raise HealthInputError("AI record result belongs to another tenant")
     accepted = [r.observation for r in results if r.status is AIRecordStatus.ACCEPTED]
     obs = [o for o in accepted if o is not None]
+    # Tool and approval credit only for tools reconciled to the acting agent's approved scope
+    # and version; out-of-scope or unapproved-version use is surfaced as unreconciled instead.
+    credited = [
+        r.observation
+        for r in results
+        if r.status is AIRecordStatus.ACCEPTED
+        and r.observation is not None
+        and not TOOL_GAPS & set(r.inventory_gaps)
+    ]
+    stray_tools = {
+        (
+            o.tool_id
+            if InventoryGap.TOOL_NOT_IN_AGENT_SCOPE in r.inventory_gaps
+            else f"{o.tool_id}@{o.tool_version or 'unknown'}"
+        )
+        for r in results
+        if r.status is AIRecordStatus.ACCEPTED
+        and (o := r.observation) is not None
+        and o.tool_id
+        and TOOL_GAPS & set(r.inventory_gaps)
+    }
     unknown_agents = {
         r.observation.agent_id
         for r in results
@@ -148,9 +172,9 @@ def compute_ai_coverage(view: AIInventoryView, results: Sequence[AIRecordResult]
             AIDimension.TOOL,
             view,
             view.tools,
-            (o.tool_id for o in obs if o.tool_id and o.tool_decision),
+            (o.tool_id for o in credited if o.tool_id and o.tool_decision),
             view.unresolved_tools,
-            gap(InventoryGap.TOOL_NOT_IN_AGENT_SCOPE, "tool_id"),
+            stray_tools,
         ),
         _dimension(
             AIDimension.MEMORY,
@@ -164,7 +188,7 @@ def compute_ai_coverage(view: AIInventoryView, results: Sequence[AIRecordResult]
             AIDimension.APPROVAL,
             view,
             view.gated_tools,
-            (o.tool_id for o in obs if o.tool_id and o.approval_ref),
+            (o.tool_id for o in credited if o.tool_id and o.approval_ref),
             view.unresolved_tools,
             (),
             defects=missing_approvals,

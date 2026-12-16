@@ -51,6 +51,7 @@ class InventoryGap(StrEnum):
 
     MODEL_NOT_INVENTORIED = "model_not_inventoried"
     TOOL_NOT_IN_AGENT_SCOPE = "tool_not_in_agent_scope"
+    TOOL_VERSION_NOT_APPROVED = "tool_version_not_approved"
     MEMORY_STORE_NOT_INVENTORIED = "memory_store_not_inventoried"
 
 
@@ -61,6 +62,7 @@ class AIObservation(_Frozen):
     agent_version: str
     model: str | None = None
     tool_id: str | None = None
+    tool_version: str | None = None
     tool_decision: str | None = None
     approval_required: bool
     approval_ref: str | None = None
@@ -111,6 +113,7 @@ def _observe(record: Mapping[str, Any]) -> AIObservation:
         agent_version=_text(record, "agent.version") or "",
         model=model_key(model_id, model_version) if model_id and model_version else None,
         tool_id=_text(record, "tool.id"),
+        tool_version=_text(record, "tool.version"),
         tool_decision=_text(record, "tool.decision"),
         approval_required=_get(record, "approval.required") is True,
         approval_ref=_text(record, "approval.id"),
@@ -171,8 +174,13 @@ def assess_ai_record(
     gaps: list[InventoryGap] = []
     if seen.model is not None and seen.model not in view.models:
         gaps.append(InventoryGap.MODEL_NOT_INVENTORIED)
-    if seen.tool_id is not None and seen.tool_id not in view.tools:
-        gaps.append(InventoryGap.TOOL_NOT_IN_AGENT_SCOPE)
+    if seen.tool_id is not None and expected_version is not None:
+        # Reconcile against the acting agent's own approved scope, never the tenant-wide union.
+        approved_tool_version = view.agent_tools.get(seen.agent_id, {}).get(seen.tool_id)
+        if approved_tool_version is None:
+            gaps.append(InventoryGap.TOOL_NOT_IN_AGENT_SCOPE)
+        elif seen.tool_version != approved_tool_version:
+            gaps.append(InventoryGap.TOOL_VERSION_NOT_APPROVED)
     if seen.memory_store is not None and seen.memory_store not in view.memory_stores:
         gaps.append(InventoryGap.MEMORY_STORE_NOT_INVENTORIED)
     return AIRecordResult(

@@ -77,6 +77,8 @@ class AIInventoryView(_Frozen):
     agents: dict[str, str]
     """Agent definition ID -> approved version whose tenant scope includes this tenant."""
     unresolved_agents: tuple[str, ...]
+    agent_tools: dict[str, dict[str, str]]
+    """Agent definition ID -> its own approved tool scope (tool ID -> approved version)."""
     tools: dict[str, str]
     """Tool definition ID -> approved version in a resolved agent's scope."""
     unresolved_tools: tuple[str, ...]
@@ -141,6 +143,7 @@ def build_inventory_view(
                 unknown_stores.append(str(asset.asset_id))
     agents: dict[str, str] = {}
     tools: dict[str, str] = {}
+    agent_tools: dict[str, dict[str, str]] = {}
     gated: set[str] = set()
     unresolved_tools: set[str] = set()
     for agent_id in sorted(referenced):
@@ -148,12 +151,15 @@ def build_inventory_view(
         if agent is None:
             continue
         agents[agent_id] = agent.version
+        scope: dict[str, str] = {}
+        agent_tools[agent_id] = scope
         for ref in sorted(agent.tool_refs, key=lambda r: (r.definition_id, r.version)):
             tool: ToolDefinition | None = registry.approved_tool(ref)
             if tool is None:
                 unresolved_tools.add(ref.definition_id)
                 continue
             tools[ref.definition_id] = ref.version
+            scope[ref.definition_id] = ref.version
             action = SIDE_EFFECT_ACTION[tool.side_effect]
             needs = agent_requires_approval(agent.approval_required_for, tool.side_effect)
             if effective_outcome(autonomy, action, needs) is AutonomyOutcome.REQUIRE_APPROVAL:
@@ -164,6 +170,7 @@ def build_inventory_view(
         complete=inventory.complete,
         agents=agents,
         unresolved_agents=tuple(sorted(referenced - set(agents))),
+        agent_tools=agent_tools,
         tools=tools,
         unresolved_tools=tuple(sorted(unresolved_tools)),
         gated_tools=tuple(sorted(gated)),

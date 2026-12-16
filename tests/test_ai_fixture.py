@@ -283,3 +283,55 @@ def test_f14_manifest_digests_and_scanner() -> None:
     )
     findings, scanned = scan_tree(F14_ROOT, ignored_tokens=catalog_tokens())
     assert scanned == len(listed) and findings == []
+
+
+def _coverage_of(view: AIInventoryView, results: tuple[AIRecordResult, ...], name: str) -> Any:
+    coverage = compute_ai_coverage(view, results)
+    return next(d for d in coverage.dimensions if d.dimension.value == name)
+
+
+def test_unapproved_tool_version_is_a_gap_and_never_credited() -> None:
+    """ai-b-0002 reporting tool version 9.0.0 (approved: 1.0.0); fixture file unchanged."""
+    view = views()[TENANT_B]
+    changed = records("b")
+    changed[1] = {**changed[1], "tool": {**changed[1]["tool"], "version": "9.0.0"}}
+    results = assess_ai_records(
+        changed, view=view, catalog=ai_catalog(), mapping_revision=AI_MAPPING_REVISION
+    )
+    result = results[1]
+    assert result.record_id == "ai-b-0002" and result.status is AIRecordStatus.ACCEPTED
+    assert [g.value for g in result.inventory_gaps] == ["tool_version_not_approved"]
+    assert result.observation is not None and result.observation.tool_version == "9.0.0"
+    tool = _coverage_of(view, results, "tool")
+    assert tool.observed_ids == () and tool.observed.numerator == 0
+    assert tool.unreconciled_ids == ("network-field-inventory@9.0.0",)
+    assert tool.all_expected_observed is False
+
+
+def test_tool_is_checked_against_the_acting_agents_own_scope() -> None:
+    """Agent A naming a tool approved only for a second agent of the same tenant."""
+    base = views()[TENANT_A]
+    view = base.model_copy(
+        update={
+            "agents": {**base.agents, "ticket-triage-agent": "1.0.0"},
+            "agent_tools": {
+                **base.agent_tools,
+                "ticket-triage-agent": {"ticket-notifier": "1.0.0"},
+            },
+            "tools": {**base.tools, "ticket-notifier": "1.0.0"},
+        }
+    )
+    record = {
+        **records("a")[1],
+        "record_id": "ai-a-0099",
+        "tool": {"id": "ticket-notifier", "version": "1.0.0", "decision": "allowed_contract_only"},
+    }
+    results = assess_ai_records(
+        [record], view=view, catalog=ai_catalog(), mapping_revision=AI_MAPPING_REVISION
+    )
+    assert [g.value for g in results[0].inventory_gaps] == ["tool_not_in_agent_scope"]
+    tool = _coverage_of(view, results, "tool")
+    approval = _coverage_of(view, results, "approval")
+    assert "ticket-notifier" not in tool.observed_ids
+    assert tool.unreconciled_ids == ("ticket-notifier",)
+    assert approval.observed_ids == ()
