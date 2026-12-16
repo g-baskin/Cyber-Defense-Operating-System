@@ -28,7 +28,7 @@ Traceability: ENG-032 backend portion; AI-001, AI-002, AI-005, AI-006; V17, V18 
 
 ## Verification
 
-- After rebasing onto main with ENG-036 (#37): `uv run --frozen ruff check .` and `uv run --frozen mypy src` pass (146 files).
+- After the final rebase onto main with ENG-024 (#36) and ENG-023d (#39): `uv run --frozen ruff check .` and `uv run --frozen mypy src` pass (153 files); `test_ai_assurance_api`, `test_workspace_api`, `test_policy`, `test_audit` and `test_repository_artifacts`: **86 passed, 0 skipped.** The counts below are from the earlier run on the ENG-036 base.
 - **Local tests covered only the new and affected test files. Hosted CI runs the full suite on the PR and is authoritative.**
   - Unit: `tests/test_ai_assurance_api.py` (26 cases), `tests/test_workspace_api.py`, `tests/test_ai_fixture.py`, `tests/test_policy.py`, `tests/test_audit.py`, `tests/test_repository_artifacts.py`, `tests/test_compliance_oscal.py`, `tests/test_cases.py`: **141 passed, 0 skipped.**
   - Integration on PostgreSQL 16.16 (pinned digest, own container on a random loopback port, since removed): `tests/integration/test_ai_control_decisions_db.py` (4 cases), `test_workspace_api_db.py`, `test_protected_audit.py`: **19 passed, 0 skipped.**
