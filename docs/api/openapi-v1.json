@@ -601,9 +601,8 @@
             "$ref": "#/components/schemas/FindingStatus"
           },
           "subject": {
-            "additionalProperties": true,
             "title": "Subject",
-            "type": "object"
+            "type": "string"
           },
           "window_end": {
             "format": "date-time",

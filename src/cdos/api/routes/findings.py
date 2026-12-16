@@ -46,7 +46,7 @@ class FindingSummary(BaseModel):
     window_start: AwareDatetime
     window_end: AwareDatetime
     reference_time: AwareDatetime
-    subject: dict[str, Any]
+    subject: str
     rationale: str
     facts: dict[str, Any]
     limitations: list[str]
@@ -67,7 +67,7 @@ class FindingSummary(BaseModel):
             window_start=view.finding.window_start,
             window_end=view.finding.window_end,
             reference_time=view.finding.reference_time,
-            subject=f["subject"],
+            subject=view.finding.subject,
             rationale=view.finding.rationale,
             facts=f["facts"],
             limitations=list(view.finding.limitations),
