@@ -659,6 +659,11 @@ class CaseService:
                 .order_by(case_verdict.c.created_at, case_verdict.c.verdict_id)
             )
         )
+        # Order verdicts by their proposal's timeline sequence (deterministic under a fixed clock).
+        proposed_at = {
+            e.ref_id: e.sequence for e in timeline if e.kind is TimelineKind.VERDICT_PROPOSED
+        }
+        verdicts = tuple(sorted(verdicts, key=lambda v: proposed_at.get(v.verdict_id, 0)))
         reviews = tuple(
             VerdictReview.model_validate(dict(r._mapping))
             for r in conn.execute(
