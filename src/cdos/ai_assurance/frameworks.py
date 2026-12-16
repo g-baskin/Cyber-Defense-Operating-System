@@ -37,6 +37,11 @@ REGISTER_FILE: Final = "ai-framework-register-1.0.0.json"
 # Integrity pin for the packaged register (recompute and review when the register changes).
 REGISTER_SHA256: Final = "c7ab4f0b78d6354a279f44310f233615192465f43fa4a7aa97d9d3cb979dac6c"
 MAPPING_FILE: Final = "cdos-ai-evidence-frameworks-1.0.0.json"
+# V17/G0-07: identifiers extracted from the digest-pinned official NIST PDFs
+# (scripts/ai_framework_import.py); recompute and review when the catalog changes.
+IDENTIFIERS_FILE: Final = "ai-framework-identifiers-1.0.0.json"
+IDENTIFIERS_SHA256: Final = "c6de184db88e945b25c22c1b74370aee0fa69115b297a7510c0dbf156283808a"
+CATALOG_SOURCE_HOSTS: Final = frozenset({"nvlpubs.nist.gov"})
 _MAX_BYTES: Final = 256 * 1024
 # Official publisher hosts only; anything else is rejected.
 OFFICIAL_HOSTS: Final = frozenset(
@@ -66,6 +71,7 @@ class AIFrameworkErrorCode(StrEnum):
     LINK_ONLY_FRAMEWORK = "link_only_framework"
     DRAFT_FRAMEWORK = "draft_framework"
     IDENTIFIER_INVALID = "identifier_invalid"
+    IDENTIFIER_NOT_IN_CATALOG = "identifier_not_in_catalog"
     RECORD_INVALID = "record_invalid"
     SELF_REVIEW_DENIED = "self_review_denied"
     TRANSITION_DENIED = "transition_denied"
@@ -168,6 +174,98 @@ def load_framework_register() -> FrameworkRegister:
     return parse_register(raw)
 
 
+# -- pinned identifier catalogs ------------------------------------------------------------
+
+
+class Normalization(_Frozen):
+    source_text: str = Field(min_length=1, max_length=40)
+    identifier: Identifier
+    reason: str = Field(min_length=5, max_length=80)
+
+
+class IdentifierCatalog(_Frozen):
+    framework_id: FrameworkId
+    edition: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,19}$")
+    document_id: str = Field(min_length=2, max_length=60)
+    published: str = Field(pattern=r"^\d{4}-\d{2}$")
+    doi: str = Field(max_length=120)
+    source_url: str = Field(max_length=300)
+    source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_bytes: int = Field(gt=0)
+    identifier_kind: Literal["subcategory", "suggested_action"]
+    retrieved_on: date
+    rights_note: str = Field(min_length=10, max_length=400)
+    extraction: str = Field(min_length=5, max_length=120)
+    normalizations: tuple[Normalization, ...] = Field(default=(), max_length=20)
+    identifier_count: int = Field(gt=0)
+    identifiers: tuple[Identifier, ...] = Field(min_length=1, max_length=1000)
+
+    @model_validator(mode="after")
+    def _checks(self) -> Self:
+        url = urlsplit(self.source_url)
+        if url.scheme != "https" or url.hostname not in CATALOG_SOURCE_HOSTS or url.username:
+            raise ValueError("source_url must be https on an official NIST host")
+        if urlsplit(self.doi).hostname != "doi.org":
+            raise ValueError("doi must be a doi.org link")
+        if len(set(self.identifiers)) != len(self.identifiers):
+            raise ValueError("duplicate identifier")
+        if self.identifier_count != len(self.identifiers):
+            raise ValueError("identifier_count does not match")
+        return self
+
+
+class IdentifierCatalogSet(_Frozen):
+    schema_: Literal["cdos.ai-framework-identifiers/1"] = Field(alias="schema")
+    catalog_version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
+    catalogs: tuple[IdentifierCatalog, ...] = Field(min_length=1, max_length=20)
+
+    model_config = ConfigDict(frozen=True, extra="forbid", populate_by_name=True)
+
+    def for_framework(self, framework_id: str) -> IdentifierCatalog | None:
+        return next((c for c in self.catalogs if c.framework_id == framework_id), None)
+
+
+def parse_identifier_catalogs(
+    raw: bytes, register: FrameworkRegister | None = None
+) -> IdentifierCatalogSet:
+    """Validate the catalog set against the register: same edition, final, pattern-conformant."""
+    if len(raw) > _MAX_BYTES:
+        raise AIFrameworkError(AIFrameworkErrorCode.REGISTER_INVALID, "catalog too large")
+    try:
+        catalogs = IdentifierCatalogSet.model_validate_json(raw)
+    except ValidationError as exc:
+        raise AIFrameworkError(
+            AIFrameworkErrorCode.REGISTER_INVALID, f"{exc.error_count()} validation error(s)"
+        ) from None
+    reg = register or load_framework_register()
+    seen: set[str] = set()
+    for catalog in catalogs.catalogs:
+        entry = reg.get(catalog.framework_id)
+        if catalog.framework_id in seen or entry.edition != catalog.edition:
+            raise AIFrameworkError(
+                AIFrameworkErrorCode.EDITION_NOT_PINNED, f"{catalog.framework_id} {catalog.edition}"
+            )
+        seen.add(catalog.framework_id)
+        if entry.status is not FrameworkStatus.FINAL or entry.handling != "metadata_only":
+            raise AIFrameworkError(AIFrameworkErrorCode.REGISTER_INVALID, catalog.framework_id)
+        if catalog.retrieved_on < entry.released_on:
+            raise AIFrameworkError(
+                AIFrameworkErrorCode.REGISTER_INVALID, "retrieved before release"
+            )
+        bad = [i for i in catalog.identifiers if not entry.accepts(i)]
+        if bad:
+            raise AIFrameworkError(AIFrameworkErrorCode.IDENTIFIER_INVALID, bad[0])
+    return catalogs
+
+
+@cache
+def load_identifier_catalogs() -> IdentifierCatalogSet:
+    raw = files("cdos.ai_assurance").joinpath("data", IDENTIFIERS_FILE).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != IDENTIFIERS_SHA256:
+        raise AIFrameworkError(AIFrameworkErrorCode.DIGEST_MISMATCH, IDENTIFIERS_FILE)
+    return parse_identifier_catalogs(raw)
+
+
 # -- candidate mapping ---------------------------------------------------------------------
 
 
@@ -250,7 +348,11 @@ def seal_mapping(mapping: AIFrameworkMappingSet) -> AIFrameworkMappingSet:
     return mapping.model_copy(update={"content_digest": compute_mapping_digest(mapping)})
 
 
-def validate_ref(ref: FrameworkRef, register: FrameworkRegister) -> None:
+def validate_ref(
+    ref: FrameworkRef,
+    register: FrameworkRegister,
+    catalogs: IdentifierCatalogSet | None = None,
+) -> None:
     entry = register.get(ref.framework_id)
     if entry.handling == "link_only":
         raise AIFrameworkError(AIFrameworkErrorCode.LINK_ONLY_FRAMEWORK, ref.framework_id)
@@ -258,20 +360,32 @@ def validate_ref(ref: FrameworkRef, register: FrameworkRegister) -> None:
         raise AIFrameworkError(AIFrameworkErrorCode.DRAFT_FRAMEWORK, ref.framework_id)
     if not entry.accepts(ref.identifier):
         raise AIFrameworkError(AIFrameworkErrorCode.IDENTIFIER_INVALID, ref.key)
+    catalog = catalogs.for_framework(ref.framework_id) if catalogs is not None else None
+    # A pattern match is not enough where a pinned catalog exists: the ID must be published.
+    if catalog is not None and ref.identifier not in catalog.identifiers:
+        raise AIFrameworkError(AIFrameworkErrorCode.IDENTIFIER_NOT_IN_CATALOG, ref.key)
 
 
 def validate_ai_mapping(
-    mapping: AIFrameworkMappingSet, register: FrameworkRegister | None = None
+    mapping: AIFrameworkMappingSet,
+    register: FrameworkRegister | None = None,
+    catalogs: IdentifierCatalogSet | None = None,
 ) -> None:
     """Pinned editions, mappable (non-draft, non-link-only) frameworks, valid IDs, digest."""
     reg = register or load_framework_register()
+    # The packaged catalogs apply to the packaged register only; tests may pass their own.
+    cats = (
+        catalogs
+        if catalogs is not None
+        else (load_identifier_catalogs() if register is None else None)
+    )
     for framework_id, edition in mapping.frameworks.items():
         if reg.get(framework_id).edition != edition:
             raise AIFrameworkError(
                 AIFrameworkErrorCode.EDITION_NOT_PINNED, f"{framework_id} {edition}"
             )
     for ref in mapping.refs():
-        validate_ref(ref, reg)
+        validate_ref(ref, reg, cats)
     if compute_mapping_digest(mapping) != mapping.content_digest:
         raise AIFrameworkError(
             AIFrameworkErrorCode.DIGEST_MISMATCH, f"{mapping.mapping_id} r{mapping.revision}"
