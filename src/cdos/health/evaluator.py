@@ -9,8 +9,6 @@ Errors, denials and partial results stay ``unknown``; only a complete result sup
 
 from __future__ import annotations
 
-import hashlib
-import json
 from collections import Counter
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
@@ -44,8 +42,10 @@ from cdos.health.models import (
     TestEvidence,
     TimeQuality,
 )
+from cdos.health.quality import classify_events, conditional_defects, event_digest
 from cdos.inventory.models import Eligibility, EligibilityReason, Resolution, SourceRecord
-from cdos.normalize.engine import FieldOutcome, NormalizedEvent, QuarantineReason
+from cdos.inventory.owners import OwnerReference
+from cdos.normalize.engine import FieldOutcome, FieldResult, NormalizedEvent, QuarantineReason
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 _PRESENT = frozenset({FieldOutcome.MAPPED, FieldOutcome.NOT_PROJECTED, FieldOutcome.UNMAPPED_VALUE})
@@ -141,6 +141,7 @@ def assess_source_health(
                 cadence or CadenceDeclaration(),
                 late_threshold,
                 declared_emitted,
+                profile.event_family.value if profile is not None else None,
             )
         else:
             unobserved_reason = (
@@ -172,6 +173,7 @@ def assess_source_health(
             schema_version=mapping.target_schema.version if mapping is not None else None,
         ),
         limitations=limitations,
+        owner=OwnerReference.from_source(source),
     )
 
 
@@ -309,10 +311,12 @@ def _completeness(
     fields: Sequence[NativeField], events: Sequence[NormalizedEvent]
 ) -> tuple[tuple[FieldCompleteness, ...], Ratio]:
     per_field: dict[str, Counter[FieldOutcome]] = {field.path: Counter() for field in fields}
+    results: dict[str, list[FieldResult]] = {field.path: [] for field in fields}
     for event in events:
         for outcome in event.field_outcomes:
             per_field.setdefault(outcome.native_path, Counter())[outcome.outcome] += 1
-    results: list[FieldCompleteness] = []
+            results.setdefault(outcome.native_path, []).append(outcome)
+    completeness: list[FieldCompleteness] = []
     required_present = required_assessed = 0
     for field in fields:
         counts = per_field[field.path]
@@ -327,7 +331,8 @@ def _completeness(
             required_present += present
             required_assessed += assessed
         defects = missing + empty + invalid + (0 if field.nullable else null)
-        results.append(
+        applicable_missing = conditional_defects(results[field.path], field)
+        completeness.append(
             FieldCompleteness(
                 path=field.path,
                 conditionality=field.conditionality.value,
@@ -340,15 +345,10 @@ def _completeness(
                 invalid=invalid,
                 unmapped_value=counts[FieldOutcome.UNMAPPED_VALUE],
                 present_ratio=Ratio.of(present, assessed),
-                defect=required and defects > 0,
+                defect=(required and defects > 0) or applicable_missing > 0,
             )
         )
-    return tuple(results), Ratio.of(required_present, required_assessed)
-
-
-def _event_digest(event: NormalizedEvent) -> str:
-    encoded = json.dumps(event.ocsf_event, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+    return tuple(completeness), Ratio.of(required_present, required_assessed)
 
 
 def _metrics(
@@ -360,6 +360,7 @@ def _metrics(
     cadence: CadenceDeclaration,
     late_threshold: timedelta,
     declared_emitted: int | None,
+    event_family: str | None,
 ) -> ObservedMetrics:
     complete = result.state is QueryState.COMPLETE
     timestamp_paths = {f.path for f in fields if f.timestamp is not None}
@@ -400,7 +401,10 @@ def _metrics(
         first_seen = last_seen = None
 
     accepted = [event for event in events if event.status == "accepted"]
-    duplicates = len(accepted) - len({_event_digest(e) for e in accepted}) if events else None
+    duplicates = len(accepted) - len({event_digest(e) for e in accepted}) if events else None
+    quality = classify_events(
+        fields, events, event_family=event_family, late_threshold=late_threshold
+    )
     count = result.matched_count
     stale, stale_reason = _stale(
         profile_cadence, cadence, complete, last_seen, window, result.supports_no_matches
@@ -441,6 +445,9 @@ def _metrics(
             dropped=dropped,
             dropped_reason=dropped_reason,  # type: ignore[arg-type]
         ),
+        field_classes=quality.fields,
+        event_time_classes=quality.event_time_counts,
+        time_flags=quality.time_flag_counts,
     )
 
 

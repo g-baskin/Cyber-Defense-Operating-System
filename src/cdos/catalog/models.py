@@ -11,7 +11,7 @@ import hashlib
 import json
 from datetime import date
 from enum import StrEnum
-from typing import Annotated, Final, Literal, Self
+from typing import Annotated, Any, Final, Literal, Self
 
 from pydantic import (
     AfterValidator,
@@ -20,10 +20,18 @@ from pydantic import (
     Field,
     StrictBool,
     StrictInt,
+    SerializerFunctionWrapHandler,
     StrictStr,
+    model_serializer,
     model_validator,
 )
 
+from cdos.catalog.conditions import (
+    ApplicabilityRule,
+    ConditionError,
+    ConditionErrorCode,
+    check_rule,
+)
 from cdos.catalog.errors import CatalogError, CatalogErrorCode
 
 PROFILE_RECORD_FORMAT: Final = "cdos.catalog.profile/v1"
@@ -161,6 +169,18 @@ class NativeField(_Frozen):
     editions: SortedUnique = ()
     """Editions this field applies to; empty means every edition listed on the profile."""
     meaning: NoteText
+    applicability_rule: ApplicabilityRule | None = None
+    """ENG-021 machine-evaluable condition for a conditional field. None means the prose
+    condition cannot be decided from record content, so a missing value stays ``unknown``."""
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_rule(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        # Revisions written before ENG-021 have no rule key; omitting None keeps their
+        # canonical bytes and content digests unchanged so they stay replayable.
+        data: dict[str, Any] = handler(self)
+        if self.applicability_rule is None:
+            data.pop("applicability_rule", None)
+        return data
 
     @model_validator(mode="after")
     def check_semantics(self) -> Self:
@@ -168,6 +188,11 @@ class NativeField(_Frozen):
             raise ValueError("conditional fields must document their condition")
         if self.conditionality is not Conditionality.CONDITIONAL and self.condition is not None:
             raise ValueError("only conditional fields carry a condition")
+        if (
+            self.conditionality is not Conditionality.CONDITIONAL
+            and self.applicability_rule is not None
+        ):
+            raise ConditionError(ConditionErrorCode.RULE_ON_NON_CONDITIONAL, self.path)
         if (self.data_type is DataType.ENUM) != bool(self.enum_values):
             raise ValueError("enum_values are required for, and only for, enum fields")
         if (self.data_type is DataType.TIMESTAMP) != (self.timestamp is not None):
@@ -303,6 +328,10 @@ class ProfileVersion(_VersionedRecord):
         unknown = {e for field in self.fields for e in field.editions} - set(self.editions)
         if unknown:
             raise ValueError("field editions must be declared on the profile")
+        by_path = {field.path: field for field in self.fields}
+        for field in self.fields:
+            if field.applicability_rule is not None:
+                check_rule(field.path, field.applicability_rule, by_path)
         return self
 
     def fields_for(self, product_version: str, edition: str) -> tuple[NativeField, ...]:

@@ -16,8 +16,9 @@ from datetime import UTC, datetime, timedelta, timezone
 from enum import StrEnum
 from typing import Any, Final, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, SerializerFunctionWrapHandler, model_serializer
 
+from cdos.catalog.conditions import Applicability, ValueState, resolve
 from cdos.catalog.errors import CatalogError, CatalogErrorCode
 from cdos.catalog.models import (
     Conditionality,
@@ -93,6 +94,16 @@ class FieldResult(_Frozen):
     outcome: FieldOutcome
     target_attribute: str | None
     semantic_loss: str | None
+    applicability: Applicability | None = None
+    """ENG-021: set only for a conditional field whose profile revision declares a rule."""
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_applicability(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        # Results for revisions without rules serialize exactly as before ENG-021.
+        data: dict[str, Any] = handler(self)
+        if self.applicability is None:
+            data.pop("applicability", None)
+        return data
 
 
 class UnmappedNative(_Frozen):
@@ -460,6 +471,8 @@ def _map_fields(
     unmapped: list[UnmappedNative] = []
     roles: dict[SemanticRole, object] = {}
     times: dict[SemanticRole, TimeValue] = {}
+    states: dict[str, tuple[ValueState, object]] = {}
+    valid_values: dict[str, object] = {}
     event: dict[str, Any] = {}
 
     for field in fields:
@@ -504,6 +517,7 @@ def _map_fields(
                 )
             else:
                 roles[field.semantic_role] = typed
+                valid_values[field.path] = typed
                 target_value = typed
                 if item is not None and item.transform is Transform.ENUM_TRANSLATION:
                     table = {entry.native: entry.target for entry in item.enum_map}
@@ -511,6 +525,7 @@ def _map_fields(
                 outcome = _project(event, item, target_value, declared_unmapped, unmapped)
         if quarantine is not None:
             issues.append(QuarantineIssue(reason=quarantine, native_path=field.path))
+        states[field.path] = _value_state(outcome, valid_values.get(field.path))
         mapped = outcome is FieldOutcome.MAPPED
         outcomes.append(
             FieldResult(
@@ -523,6 +538,7 @@ def _map_fields(
             )
         )
 
+    outcomes = _with_applicability(fields, outcomes, states)
     for result in outcomes:
         if result.outcome is FieldOutcome.NOT_PROJECTED:
             declared = result.native_path in declared_unmapped
@@ -575,6 +591,47 @@ def _map_fields(
         roles=_roles(roles),
         subjects=_subjects(fields, roles),
     )
+
+
+_STATE_BY_OUTCOME: Final = {
+    FieldOutcome.MISSING_REQUIRED: ValueState.ABSENT,
+    FieldOutcome.MISSING_CONDITIONAL: ValueState.ABSENT,
+    FieldOutcome.ABSENT_OPTIONAL: ValueState.ABSENT,
+    FieldOutcome.EXPLICIT_NULL: ValueState.NULL,
+    FieldOutcome.EMPTY: ValueState.EMPTY,
+    FieldOutcome.REDACTED: ValueState.REDACTED,
+    FieldOutcome.INVALID_TYPE: ValueState.INVALID,
+    FieldOutcome.INVALID_VALUE: ValueState.INVALID,
+}
+
+
+def _value_state(outcome: FieldOutcome, typed: object) -> tuple[ValueState, object]:
+    """Condition input for one field: its state and, only when valid, the typed native value.
+
+    Timestamps are valid but carry no comparable value; rules cannot compare them.
+    """
+    state = _STATE_BY_OUTCOME.get(outcome)
+    if state is not None:
+        return state, None
+    return ValueState.VALID, typed
+
+
+def _with_applicability(
+    fields: tuple[NativeField, ...],
+    outcomes: list[FieldResult],
+    states: dict[str, tuple[ValueState, object]],
+) -> list[FieldResult]:
+    def lookup(path: str) -> tuple[ValueState, object]:
+        return states.get(path, (ValueState.UNDOCUMENTED, None))
+
+    updated: list[FieldResult] = []
+    for field, result in zip(fields, outcomes, strict=True):
+        rule = field.applicability_rule
+        if rule is None or field.conditionality is not Conditionality.CONDITIONAL:
+            updated.append(result)
+        else:
+            updated.append(result.model_copy(update={"applicability": resolve(rule, lookup)}))
+    return updated
 
 
 def _project(

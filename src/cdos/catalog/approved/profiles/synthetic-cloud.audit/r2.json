@@ -1,0 +1,372 @@
+{
+  "revision": 2,
+  "supersedes": 1,
+  "synthetic": true,
+  "sources": [
+    {
+      "url": "https://github.com/g-baskin/Cyber-Defense-Operating-System/blob/main/docs/evidence/ENG-017-AUTH-CLOUD-FAMILIES.md",
+      "title": "CDOS ENG-017 synthetic cloud control-plane audit profile",
+      "publisher": "CDOS contributors",
+      "document_version": "r1",
+      "retrieved_on": "2026-12-16",
+      "access": "public",
+      "rights": "cdos_original",
+      "license_spdx": null,
+      "snapshot_sha256": null
+    }
+  ],
+  "limitations": [
+    "Synthetic candidate only; not reviewed or approved for assessment use.",
+    "Native conditions are documented prose; CDOS reports an absent conditional field and does not evaluate the condition.",
+    "ENG-021 r2 adds machine-evaluable applicability rules; prose conditions that record content cannot decide stay rule-less and classify as unknown when missing."
+  ],
+  "review": {
+    "status": "candidate",
+    "author": "cdos:eng-021-builder",
+    "reviewer": null,
+    "reviewed_on": null,
+    "decision_note": null
+  },
+  "content_digest": "3ba13778ac0e4196ae88088ad37a86b4ca9b6c376a9ba978f7d9ed67c75df196",
+  "record_format": "cdos.catalog.profile/v1",
+  "profile_id": "synthetic-cloud.audit",
+  "vendor": "CDOS synthetic",
+  "product": "Synthetic Cloud Control Plane",
+  "product_versions": [
+    "2026.1"
+  ],
+  "editions": [
+    "standard"
+  ],
+  "event_family": "cloud_audit",
+  "native_event_type": "control_plane_call",
+  "native_format": "json",
+  "cadence": "event_driven",
+  "documented_conditions": [
+    "One record is emitted per control-plane request that reached the audit stage.",
+    "Assumed role and session context exist only when the principal acted through an assumed role.",
+    "Fictional product invented for CDOS testing; it describes no real vendor, product or service."
+  ],
+  "fields": [
+    {
+      "path": "event_time",
+      "kind": "native_event",
+      "semantic_role": "event_time",
+      "data_type": "timestamp",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": {
+        "origin": "source_device",
+        "timezone": "utc",
+        "precision": "millisecond"
+      },
+      "editions": [],
+      "meaning": "Time the control plane handled the request."
+    },
+    {
+      "path": "received_time",
+      "kind": "transport_process",
+      "semantic_role": "receipt_time",
+      "data_type": "timestamp",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": {
+        "origin": "receiver",
+        "timezone": "utc",
+        "precision": "millisecond"
+      },
+      "editions": [],
+      "meaning": "Time the synthetic audit pipeline received the record."
+    },
+    {
+      "path": "ingested_time",
+      "kind": "transport_process",
+      "semantic_role": "ingestion_time",
+      "data_type": "timestamp",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": {
+        "origin": "storage",
+        "timezone": "utc",
+        "precision": "millisecond"
+      },
+      "editions": [],
+      "meaning": "Time the record was written to synthetic storage; a processing stage, not occurrence time."
+    },
+    {
+      "path": "principal.id",
+      "kind": "native_event",
+      "semantic_role": "actor_user",
+      "data_type": "string",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Principal that made the request."
+    },
+    {
+      "path": "principal.type",
+      "kind": "native_event",
+      "semantic_role": "principal_type",
+      "data_type": "enum",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [
+        "federated",
+        "service",
+        "unknown",
+        "user"
+      ],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Kind of principal; unknown means the control plane did not classify it."
+    },
+    {
+      "path": "principal.assumed_role",
+      "kind": "native_event",
+      "semantic_role": "actor_role",
+      "data_type": "string",
+      "conditionality": "conditional",
+      "condition": "Present only when the principal acted through an assumed role.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Role the principal assumed for this request.",
+      "applicability_rule": {
+        "mode": "sufficient",
+        "when": {
+          "op": "exists",
+          "field": "principal.session_id"
+        }
+      }
+    },
+    {
+      "path": "principal.session_id",
+      "kind": "native_event",
+      "semantic_role": "actor_session",
+      "data_type": "string",
+      "conditionality": "conditional",
+      "condition": "Present only when the principal acted through an assumed role.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Role session under which the request was made.",
+      "applicability_rule": {
+        "mode": "sufficient",
+        "when": {
+          "op": "exists",
+          "field": "principal.assumed_role"
+        }
+      }
+    },
+    {
+      "path": "caller.ip",
+      "kind": "native_event",
+      "semantic_role": "source_address",
+      "data_type": "ip_address",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Address the request came from."
+    },
+    {
+      "path": "service",
+      "kind": "native_event",
+      "semantic_role": "service_name",
+      "data_type": "string",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Control-plane service that handled the request."
+    },
+    {
+      "path": "operation",
+      "kind": "native_event",
+      "semantic_role": "operation",
+      "data_type": "string",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Operation name requested."
+    },
+    {
+      "path": "operation_kind",
+      "kind": "native_event",
+      "semantic_role": "activity",
+      "data_type": "enum",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [
+        "create",
+        "delete",
+        "describe",
+        "list",
+        "unknown",
+        "update"
+      ],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Kind of operation."
+    },
+    {
+      "path": "resource.id",
+      "kind": "native_event",
+      "semantic_role": "resource_identifier",
+      "data_type": "string",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": true,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Resource the operation addressed; null when the operation has no single resource."
+    },
+    {
+      "path": "region",
+      "kind": "native_event",
+      "semantic_role": "cloud_region",
+      "data_type": "string",
+      "conditionality": "conditional",
+      "condition": "Absent for operations on global, region-less services.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Region that handled the request."
+    },
+    {
+      "path": "request_id",
+      "kind": "native_event",
+      "semantic_role": "request_identifier",
+      "data_type": "string",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Identifier the control plane assigned to the request."
+    },
+    {
+      "path": "outcome",
+      "kind": "native_event",
+      "semantic_role": "outcome",
+      "data_type": "enum",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [
+        "denied",
+        "error",
+        "succeeded",
+        "unknown"
+      ],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Request outcome; unknown means the record was written before the outcome was known."
+    },
+    {
+      "path": "response.status",
+      "kind": "native_event",
+      "semantic_role": "response_status",
+      "data_type": "integer",
+      "conditionality": "conditional",
+      "condition": "Present only when the control plane returned a response to the caller.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Status code returned to the caller."
+    },
+    {
+      "path": "response.error_code",
+      "kind": "native_event",
+      "semantic_role": "outcome_reason",
+      "data_type": "string",
+      "conditionality": "conditional",
+      "condition": "Present only when outcome is denied or error.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Synthetic error code for a denied or failed request.",
+      "applicability_rule": {
+        "mode": "exact",
+        "when": {
+          "op": "in",
+          "field": "outcome",
+          "values": [
+            "denied",
+            "error"
+          ]
+        }
+      }
+    },
+    {
+      "path": "pipeline.collector",
+      "kind": "collection_storage",
+      "semantic_role": "collector_identity",
+      "data_type": "string",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Tag added by a synthetic collection pipeline; storage metadata, not a participant."
+    },
+    {
+      "path": "record_id",
+      "kind": "native_event",
+      "semantic_role": "other",
+      "data_type": "string",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Identifier the source assigned to the record; unique only within one source."
+    }
+  ]
+}

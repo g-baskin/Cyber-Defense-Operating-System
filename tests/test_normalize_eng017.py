@@ -70,8 +70,14 @@ F04_CASES = {
 
 
 def promoted() -> Catalog:
-    """Approve both candidates in memory with a reviewer who is not the author."""
-    _, catalog = load_approved_catalog()
+    """Approve both r1 candidates in memory with a reviewer who is not the author.
+
+    ENG-021 ships r2 candidates; this replay starts from the r1 baseline so the ENG-017 oracle
+    keeps exercising exactly the r1 revisions.
+    """
+    _, shipped = load_approved_catalog()
+    ids = {record_id for pair in PAIRS for record_id in pair}
+    catalog = Catalog([r for r in shipped.records() if r.record_id not in ids or r.revision == 1])
     for profile_id, mapping_id in PAIRS:
         profile = promote(catalog.get("profile", profile_id, 1), REVIEWER, DAY)  # type: ignore[type-var]
         catalog = catalog.with_record(profile)
