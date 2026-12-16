@@ -79,7 +79,9 @@ _CONDITIONAL: Final = {
     Applicability.APPLICABLE: FieldClass.MISSING_CONDITIONAL_APPLICABLE,
     Applicability.NOT_APPLICABLE: FieldClass.MISSING_CONDITIONAL_NOT_APPLICABLE,
 }
-_AMBIGUOUS: Final = frozenset({QuarantineReason.AMBIGUOUS_TIMEZONE, QuarantineReason.TIMEZONE_CONFLICT})
+_AMBIGUOUS: Final = frozenset(
+    {QuarantineReason.AMBIGUOUS_TIMEZONE, QuarantineReason.TIMEZONE_CONFLICT}
+)
 
 
 class RecordQuality(_Frozen):
