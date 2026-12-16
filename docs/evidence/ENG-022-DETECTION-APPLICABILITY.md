@@ -52,6 +52,8 @@ Local run on the pre-rebase branch (macOS, Python 3.13.9; this deviates from the
 - `mypy src`: pass, 119 files.
 - `pytest`: **1087 passed, 111 skipped, 1 warning** in 2m18s. The skips are the PostgreSQL integration tests, because no database URLs were configured.
 
+After rebasing on `origin/main` 9a066ab (which brought in catalog, model and normalizer changes from the AI telemetry and findings packages): `ruff check .` passes, `mypy src` passes (134 files), and the affected tests pass (148 across applicability, use cases, ENG-021 quality, health, repository artifacts and findings). The full suite was not re-run after the rebase.
+
 ## Limitations
 
 - This is data suitability only. It makes no statement that any detection is configured, works or has been validated. Configured and tested stay `not_assessed`.
