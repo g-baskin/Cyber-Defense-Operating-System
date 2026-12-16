@@ -15,12 +15,9 @@ class ExtensionPoint:
     purpose: str
 
 
+# /api/v1/health/sources and /api/v1/findings are implemented (ENG-023d); coverage stays reserved.
 RESERVED_ENDPOINTS: tuple[ExtensionPoint, ...] = (
     ExtensionPoint(
-        "/api/v1/health/sources", "ENG-014", "Per-source telemetry health and expected/observed"
+        "/api/v1/coverage", "ENG-038", "ATT&CK coverage and detection applicability matrix"
     ),
-    ExtensionPoint(
-        "/api/v1/coverage", "ENG-014/ENG-022", "Field health and detection applicability matrix"
-    ),
-    ExtensionPoint("/api/v1/findings", "ENG-015", "Evidence-backed findings and reports"),
 )

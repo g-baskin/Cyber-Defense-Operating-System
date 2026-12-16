@@ -4,14 +4,36 @@ from collections.abc import Callable, Sequence
 
 from fastapi import APIRouter
 
-from cdos.api.routes import agents, attack, catalog, compliance, detection, evidence, jobs, sources
+from cdos.api.routes import (
+    agents,
+    attack,
+    catalog,
+    compliance,
+    detection,
+    evidence,
+    findings,
+    health,
+    jobs,
+    sources,
+)
 from cdos.api.routes.common import RouteContext, WorkspaceServices
 from cdos.api.routes.extensions import RESERVED_ENDPOINTS, ExtensionPoint
 from cdos.audit.service import AuditService
 from cdos.domain.identity import PrincipalContext
 from cdos.policy.engine import PrincipalValidator
 
-_BUILDERS = (sources, catalog, evidence, jobs, attack, detection, compliance, agents)
+_BUILDERS = (
+    sources,
+    catalog,
+    evidence,
+    jobs,
+    attack,
+    detection,
+    compliance,
+    agents,
+    health,
+    findings,
+)
 
 
 def packaged_knowledge(**services: object) -> WorkspaceServices:
