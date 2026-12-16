@@ -52,8 +52,8 @@ The profile requires a `record_id`, which the adapter does not provide. The brid
 ## Executed checks
 
 - **Lint and types:** `uv run --frozen ruff check .` passes, and `uv run --frozen mypy src` passes (187 files, after rebasing onto ENG-041/042). The demo script passes `mypy --strict` with `MYPYPATH=src`.
-- **Unit tests** (after the final rebase): `test_collection_batch` (10 cases, including the two review fixes), `test_jobs`, `test_fixture_adapter`, `test_evidence`, `test_retention`, `test_audit`, `test_repository_artifacts`: **179 passed.** `test_api` and `test_workspace_api`: **53 passed** (route counts unchanged; this package adds no routes).
-- **New integration tests** (PostgreSQL 16.16 at the pinned digest, own container on a random loopback port, since removed): `tests/integration/test_collection_batch_eng016b.py`: **8 passed, 0 skipped** (rerun after the final rebase, on the 0015 → 0016 chain).
+- **Unit tests** (after the final rebase): `test_collection_batch` (11 cases, including the review fixes), `test_jobs`, `test_fixture_adapter`, `test_evidence`, `test_retention`, `test_audit`, `test_repository_artifacts`: **179 passed.** `test_api` and `test_workspace_api`: **53 passed** (route counts unchanged; this package adds no routes).
+- **New integration tests** (PostgreSQL 16.16 at the pinned digest, own container on a random loopback port, since removed): `tests/integration/test_collection_batch_eng016b.py`: **8 passed, 0 skipped** (rerun after the CodeRabbit fixes, on the 0015 → 0016 chain). `test_fixture_query_job`, `test_adversarial_eng016` and `test_durable_jobs` were also rerun: **38 passed.**
 - **Affected existing integration suites:** `test_adversarial_eng016`, `test_fixture_query_job`, `test_durable_jobs`, `test_evidence_records`, `test_retention_db`, `test_health_evidence`: **70 passed, 0 skipped** (run before the final rebase; not rerun locally).
 - **Migration:** chained to `20261216_0015` (ENG-041). Upgrade 0015 → 0016, downgrade to 0015 and upgrade again, with a single head.
 - **Full suite:** not run locally. **Hosted CI runs the full suite on the pull request and is authoritative.**
@@ -77,6 +77,14 @@ Machine-readable records: `evidence/manifests/*-eng016b-pass.json` (V04, V05, V0
 - **P2, truncation boundary:** adding the partial markers could push a batch that fitted back over 16,384 bytes, and the job then failed with `result_rejected`. The batch now gives back trailing rows until the marked batch fits. Tested with a width sweep that reaches the give-back case.
 - **P2, duplicates:** positional record IDs made repeated source rows distinct after normalization, hiding duplicates. Bridge v2 derives `record_id` from the row content. Tested: two identical rows give two accepted events with one event digest.
 - **P1, roadmap:** not applied. `ROADMAP.md` was out of scope for this package by maintainer instruction; reconciling it is left to the maintainer.
+
+## Review fixes (CodeRabbit on #49)
+
+- **Truncated batches bypassed row verification:** the worker supplied the batch, and for a truncated batch only the row count was checked. Now the worker hands over the full result, and the job service binds it to the summary and derives the batch itself. Tested: a truncated batch with a substituted row is denied (`collection_batch_invalid`), and nothing is stored.
+- **Time bounds not compared:** retrieval time and both source-time bounds must now equal the job summary (both absent is accepted). Tested with a shifted `retrieved_at` and a shifted `latest_event_at`.
+- **Admission sizing:** admission now measures the final partial envelope. Tested with the 70-row example (65×230, 1×82, 4×230): the largest fitting prefix is kept, and one more row would exceed the cap.
+- **CHECK:** a non-null `batch_evidence_id` now also requires `batch_digest IS NOT NULL`. Tested: clearing the digest is a check violation, even with triggers disabled.
+- **Doc correction:** a job with a reference to disposed or missing evidence raises `EvidenceDenied` on load. "No batch" means only a job without a reference.
 
 ## Behaviour changes in the demo
 
