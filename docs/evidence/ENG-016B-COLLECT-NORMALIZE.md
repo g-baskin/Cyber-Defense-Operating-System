@@ -30,7 +30,7 @@ The hand-off has three steps:
 
 The adapter sample (flat, dotted OCSF-like fields) and the F01 natives (nested vendor-shaped records) stay separate datasets. **No fixture file or digest changed.**
 
-The bridge `cdos.bridge.fixture-network.harness-native` version 1 maps the adapter fields to the harness native paths:
+The bridge `cdos.bridge.fixture-network.harness-native` version 2 maps the adapter fields to the harness native paths:
 
 | Adapter field | Native path |
 | --- | --- |
@@ -45,18 +45,17 @@ The bridge `cdos.bridge.fixture-network.harness-native` version 1 maps the adapt
 | `traffic.bytes_in` | `bytes_in` |
 | `observer.name` | `observer.observer_id` |
 
-The profile requires a `record_id`, which the adapter does not provide. The bridge assigns it as `batch-row-NNNN` from the row position, and labels it as a collection-assigned identifier, not a source value. `receipt_time` has no adapter field, so it stays absent (receipt delay unknown). Unbridged fields are kept under `collection` and reported as unmapped. The F01 natives remain the ENG-009/013 normalization fixture.
+The profile requires a `record_id`, which the adapter does not provide. The bridge assigns it from the row content as `row-<first 24 hex of SHA-256 over the canonical row>`, and labels it as a collection-assigned identifier, not a source value. Identical source rows therefore get the same ID and remain detectable as duplicates. (Version 1 used the row position, which made every row distinct; changed after review.) `receipt_time` has no adapter field, so it stays absent (receipt delay unknown). Unbridged fields are kept under `collection` and reported as unmapped. The F01 natives remain the ENG-009/013 normalization fixture.
 
 **Authorization:** the runtime worker gains no new policy grant. Sealing happens inside its existing ASSESS path on the job. Reads go through the ordinary audited evidence read, which needs analyst clearance or higher for internal content.
 
 ## Executed checks
 
-- **Lint and types:** `uv run --frozen ruff check .` passes, and `uv run --frozen mypy src` passes (164 files). The demo script passes `mypy --strict` with `MYPYPATH=src`.
-- **Unit tests:** `tests/test_collection_batch.py`: **8 passed.**
-- **Affected existing unit tests:** `test_jobs`, `test_fixture_adapter`, `test_evidence`, `test_retention`, `test_audit`: **166 passed.**
-- **New integration tests** (PostgreSQL 16.16 at the pinned digest, own container on a random loopback port, since removed): `tests/integration/test_collection_batch_eng016b.py`: **8 passed, 0 skipped.**
-- **Affected existing integration suites:** `test_adversarial_eng016`, `test_fixture_query_job`, `test_durable_jobs`, `test_evidence_records`, `test_retention_db`, `test_health_evidence`: **70 passed, 0 skipped.**
-- **Migration:** upgrade 0014 → 0016, downgrade to 0014 and upgrade again, with a single head.
+- **Lint and types:** `uv run --frozen ruff check .` passes, and `uv run --frozen mypy src` passes (187 files, after rebasing onto ENG-041/042). The demo script passes `mypy --strict` with `MYPYPATH=src`.
+- **Unit tests** (after the final rebase): `test_collection_batch` (10 cases, including the two review fixes), `test_jobs`, `test_fixture_adapter`, `test_evidence`, `test_retention`, `test_audit`, `test_repository_artifacts`: **179 passed.** `test_api` and `test_workspace_api`: **53 passed** (route counts unchanged; this package adds no routes).
+- **New integration tests** (PostgreSQL 16.16 at the pinned digest, own container on a random loopback port, since removed): `tests/integration/test_collection_batch_eng016b.py`: **8 passed, 0 skipped** (rerun after the final rebase, on the 0015 → 0016 chain).
+- **Affected existing integration suites:** `test_adversarial_eng016`, `test_fixture_query_job`, `test_durable_jobs`, `test_evidence_records`, `test_retention_db`, `test_health_evidence`: **70 passed, 0 skipped** (run before the final rebase; not rerun locally).
+- **Migration:** chained to `20261216_0015` (ENG-041). Upgrade 0015 → 0016, downgrade to 0015 and upgrade again, with a single head.
 - **Full suite:** not run locally. **Hosted CI runs the full suite on the pull request and is authoritative.**
 - **Demo:** one run on a fresh migrated database; output in [DEMO.md](../DEMO.md).
 
@@ -73,6 +72,12 @@ The profile requires a `record_id`, which the adapter does not provide. The brid
 
 Machine-readable records: `evidence/manifests/*-eng016b-pass.json` (V04, V05, V07, V10, S01, S07).
 
+## Review fixes (Codex on #49)
+
+- **P2, truncation boundary:** adding the partial markers could push a batch that fitted back over 16,384 bytes, and the job then failed with `result_rejected`. The batch now gives back trailing rows until the marked batch fits. Tested with a width sweep that reaches the give-back case.
+- **P2, duplicates:** positional record IDs made repeated source rows distinct after normalization, hiding duplicates. Bridge v2 derives `record_id` from the row content. Tested: two identical rows give two accepted events with one event digest.
+- **P1, roadmap:** not applied. `ROADMAP.md` was out of scope for this package by maintainer instruction; reconciling it is left to the maintainer.
+
 ## Behaviour changes in the demo
 
 The health input is now the collected rows, not the F01 sample, so the demo results moved:
@@ -84,7 +89,7 @@ The health input is now the collected rows, not the F01 sample, so the demo resu
 
 - **Tenant A:** the result and the batch are both partial, so adequacy cannot be decided.
 - **Fewer findings:** the adapter sample lacks the F01 defect records (malformed timestamps, missing participants). So `time_quality_defect` no longer appears, and `field_required_missing` drops from two to one for tenant A and from two to none for tenant B. The throttled source still yields `source_observation_unknown`, and no finding claims verified zero.
-- **Summary digest:** the new digest is `c899f0e0…df876`.
+- **Summary digest:** the new digest is `e9af95c6…beacf` (bridge v2).
 
 ## Limitations
 

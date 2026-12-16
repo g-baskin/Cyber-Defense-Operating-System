@@ -23,9 +23,10 @@ Usage (database URLs come from the environment, never from arguments or files in
 
 Known, documented limits (see docs/DEMO.md): normalization reads the adapter's rows through
 the explicit ENG-016b bridge (``cdos.collection.bridge``), whose ``record_id`` is a
-collection-assigned row position. The F01 native records remain the ENG-009/013 normalization
-fixture and are not used here. The harness network-traffic profile and mapping are candidates
-promoted in memory for the demo; that is not a reviewed catalog approval.
+collection-assigned, content-derived row identifier. The F01 native records remain the
+ENG-009/013 normalization fixture and are not used here. The harness network-traffic profile
+and mapping are candidates promoted in memory for the demo; that is not a reviewed catalog
+approval.
 
 Trace: ENG-016; V02, V04-V08, V10, V11, V15 (subset); S01, S02, S04, S07, S09, S12.
 """
@@ -908,7 +909,7 @@ def write_outputs(run: DemoRun, summary: Mapping[str, Any], output: Path) -> Pat
         "limitations": [
             "Synthetic fixtures only; no live source, customer data, model or source write.",
             "Normalization reads the sealed job batch through the ENG-016b bridge; record_id "
-            "is a collection-assigned row position, not a source value.",
+            "is a collection-assigned, content-derived row ID, not a source value.",
             "Harness profile and mapping promoted in memory; not a reviewed catalog approval.",
             "Outbound socket guard covers Python sockets; libpq is limited to a loopback URL.",
         ],

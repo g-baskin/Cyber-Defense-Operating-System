@@ -9,10 +9,10 @@
     "ENG-016b"
   ],
   "expected_outcome": "Normalization consumes the sealed batch rows through an explicit, versioned bridge; one event per stored row.",
-  "actual_outcome": "Both tenants: events == batch rows (A 11, 10 accepted; B 12, 12 accepted); bridge maps each field explicitly, record_id is a collection-assigned row position. Tests: tests/integration/test_collection_batch_eng016b.py::test_two_tenant_chain_collects_seals_normalizes_and_cites, tests/test_collection_batch.py::test_bridge_maps_each_field_explicitly_without_inventing_values",
+  "actual_outcome": "Both tenants: events == batch rows (A 11, 10 accepted; B 12, 12 accepted); bridge maps each field explicitly, record_id is collection-assigned and content-derived (identical rows stay duplicates). Tests: tests/integration/test_collection_batch_eng016b.py::test_two_tenant_chain_collects_seals_normalizes_and_cites, tests/test_collection_batch.py::test_bridge_maps_each_field_explicitly_without_inventing_values",
   "commit": "d869e92317948eda622e3d40d54873ea9f7fbaaf",
   "artifact_digests": {},
-  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1 (digests unchanged); bridge cdos.bridge.fixture-network.harness-native/1; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1 (digests unchanged); bridge cdos.bridge.fixture-network.harness-native/2; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
   "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
   "executed_at": "2026-12-16T00:00:00Z",
   "reviewer_role": "automated-local",

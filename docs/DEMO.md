@@ -8,7 +8,7 @@ A one-command, synthetic, two-tenant run of the network vertical slice on a loca
 
 1. **Onboards** declared fixture sources through the audited inventory service (ENG-011). It marks them eligible and assigns owners where planned.
 2. **Collects** through the fixture adapter as durable `fixture_query` jobs (ENG-012/ENG-007). A worker leases each job, rechecks the submitter's authority, and re-authorizes the query against the current inventory and grants. It records a row-free summary and, for a complete or partial sample, hands the returned rows to the job service. The job service seals them as a `collection_batch` evidence item in the same transaction that finishes the job (ENG-016b). Tenant A's second source is bound to a throttled fixture. It fails, produces no batch, gets retried once, and its next retry is refused with `retry_limit_reached`.
-3. **Normalizes** each sealed batch (ENG-016b, ENG-013). The tenant's analyst loads the batch by job, evidence ID and digest through the audited evidence read. The rows are mapped to the harness native contract by the explicit bridge `cdos.bridge.fixture-network.harness-native` v1 and normalized to OCSF network activity with the harness mapping.
+3. **Normalizes** each sealed batch (ENG-016b, ENG-013). The tenant's analyst loads the batch by job, evidence ID and digest through the audited evidence read. The rows are mapped to the harness native contract by the explicit bridge `cdos.bridge.fixture-network.harness-native` v2 and normalized to OCSF network activity with the harness mapping.
 4. **Assesses** health and data quality on seven axes (ENG-014/021), with the batch as the result and a reference that cites the batch and normalized-output digests. Each assessment is sealed as `assessment_output` evidence (ENG-008).
 5. **Generates findings**, then seals a confidential report as evidence and exports it for the tenant's evidence reviewer (ENG-015).
 6. **Probes isolation**: each tenant's reviewer asks to export the other tenant's report, and must be denied.
@@ -71,7 +71,7 @@ tenant B
   findings: none
   report: confidential sealed; export 1 report(s), same tenant True
 cross-tenant export probes: all four denied
-summary digest c899f0e0e0a368d6551786fde8f90fd213cbd28400762fcb4c2a309b4d2df876
+summary digest e9af95c60be2b5d937f99243f4cb3e7947fb497d541085f3d15c0b8e42abeacf
 ```
 
 What this shows:
@@ -85,7 +85,7 @@ Severity is a triage label by finding kind. A missing finding is not evidence th
 
 ## Known gaps and limits
 
-- **The bridge assigns record IDs.** The adapter rows and the F01 natives are still separate synthetic datasets (no fixture digest changed). The bridge maps adapter fields to native paths explicitly, assigns `record_id` from the row position (`batch-row-NNNN`, not a source value) and leaves `receipt_time` absent. Batches are capped at 100 rows and 16 KB; a capped batch is marked partial. See [ENG-016b evidence](evidence/ENG-016B-COLLECT-NORMALIZE.md).
+- **The bridge assigns record IDs.** The adapter rows and the F01 natives are still separate synthetic datasets (no fixture digest changed). The bridge maps adapter fields to native paths explicitly, assigns `record_id` from the row content (`row-<24 hex of SHA-256>`, not a source value, so identical rows stay detectable as duplicates) and leaves `receipt_time` absent. Batches are capped at 100 rows and 16 KB; a capped batch is marked partial. See [ENG-016b evidence](evidence/ENG-016B-COLLECT-NORMALIZE.md).
 - **The catalog approval is in memory only.** The harness network-traffic profile and mapping are shipped candidates, promoted in memory by `demo:in-memory-promotion`. That is not a reviewed catalog approval. The mapping shows as r3 because promotion creates a new revision.
 - **The network guard has a gap.** The script refuses Python-level sockets and name resolution to non-loopback addresses. PostgreSQL connections go through libpq, which the guard cannot see. Those connections are limited by the strict loopback-URL check and the refusal of libpq destination variables, covered by `tests/test_demo_url_guard.py`. Container and host network enforcement is not verified.
 - **Identity is development-only.** Principals are development identities with credentials generated in memory per run. There is no OIDC/SAML.

@@ -14,7 +14,7 @@
   "actual_outcome": "Replay over a truncated schema: both (batch_digest, normalized_digest) pairs equal; evidence IDs disjoint; the demo summary digest also replays (test_adversarial_eng016 replay test). Tests: tests/integration/test_collection_batch_eng016b.py::test_chain_replays_deterministically",
   "commit": "d869e92317948eda622e3d40d54873ea9f7fbaaf",
   "artifact_digests": {},
-  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1 (digests unchanged); bridge cdos.bridge.fixture-network.harness-native/1; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1 (digests unchanged); bridge cdos.bridge.fixture-network.harness-native/2; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
   "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
   "executed_at": "2026-12-16T00:00:00Z",
   "reviewer_role": "automated-local",
