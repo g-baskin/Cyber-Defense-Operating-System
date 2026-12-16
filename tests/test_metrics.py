@@ -612,7 +612,7 @@ AREAS = {
     "attack-telemetry": ("assessment", Operation.READ, "/api/v1/coverage"),
     "source-health": ("evidence", Operation.LIST, "/api/v1/health/sources"),
     "remediation": ("finding", Operation.LIST, None),
-    "cases": ("case", Operation.LIST, None),
+    "cases": ("case", Operation.READ, None),  # /api/v1/cases needs the database service
 }
 # Hand-authored expected policy outcome per principal and area (True = allowed).
 EXPECTED = {
@@ -638,7 +638,7 @@ EXPECTED = {
         "attack-telemetry": True,
         "source-health": False,
         "remediation": False,
-        "cases": False,
+        "cases": True,
     },
     "a.catalog": dict.fromkeys(AREAS, False),
     "a.approver": dict.fromkeys(AREAS, False),

@@ -9817,7 +9817,7 @@
             "description": "Service Unavailable"
           }
         },
-        "summary": "cases metrics (same policy as case/list)",
+        "summary": "cases metrics (same policy as case/read)",
         "tags": [
           "metrics"
         ]

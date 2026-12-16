@@ -48,13 +48,13 @@ Each area is authorized and audited exactly as the data it summarizes:
 | ATT&CK telemetry | `assessment` / read | `/api/v1/coverage` |
 | Source health | `evidence` / list, plus the caller's evidence clearance | `/api/v1/health/sources` |
 | Remediation | `finding` / list | `/api/v1/findings` |
-| Cases | `case` / list | ENG-036 case reads |
+| Cases | `case` / read | `GET /api/v1/cases` (ENG-036b list) |
 
 - **Summary route.** It performs the four area reads in order and stops at the first denial, so only a principal allowed every area gets a summary.
 - **Clearance.** Records above the caller's clearance are withheld and counted, never used.
 - **Finding digests.** They cover finding content and the status path but not actors or notes, so finding redaction does not change results.
 - **Tenant scope.** The tenant comes only from the principal. Another tenant's inputs, or a reader returning them, answer the same `not_found` as none.
-- **OpenAPI.** `docs/api/openapi-v1.json` is regenerated. The workspace route count is 33: main's 28 plus 5, printed from the generated OpenAPI.
+- **OpenAPI.** `docs/api/openapi-v1.json` is regenerated. The workspace route count is 48: main's 43 plus 5, printed from the generated OpenAPI.
 
 There is no migration, persistence, web or dependency change.
 
@@ -88,7 +88,7 @@ There is no migration, persistence, web or dependency change.
   - Metric models reject a hidden unknown or a percentage over an unknown denominator.
   - Mixed-tenant inputs are rejected, the wording guard passes, and the window is bounded and UTC.
 - **API.**
-  - For six principals each area's 200 or 403 equals the policy decision for the underlying resource and operation. Coverage and health-source responses also match the real underlying routes.
+  - For six principals each area's 200 or 403 equals the policy decision for the underlying resource and operation. Coverage and health-source responses also match the real underlying routes; the finding and case lists need database-backed services, so those areas are compared with the policy decision only.
   - The summary audits all four reads in order, and a runtime worker's summary stops at the evidence denial.
   - Analyst and admin clearance differ as expected.
   - Cross-tenant requests get the same 404 as an empty store or a leaky store.
@@ -99,6 +99,7 @@ Local runs (macOS, Python 3.13.9; this deviates from the pinned 3.13.18):
 - `ruff check .`: pass.
 - `ruff format --check` on the changed files: pass.
 - `mypy src`: pass, 172 files.
+- After rebasing onto #42, #46 and #47: `ruff check .` pass, `mypy src` pass (183 files), OpenAPI check pass; the case area now uses `case`/read to match the merged case list; `pytest tests/test_metrics.py tests/test_workspace_api.py tests/test_repository_artifacts.py`: 74 passed.
 - The OpenAPI check passes.
 - `pytest tests/test_metrics.py tests/test_workspace_api.py tests/test_findings_health_api.py tests/test_repository_artifacts.py tests/test_release_assurance.py`: 110 passed.
 - **Full suite verified by CI:** the full suite is not run locally. Hosted CI on the PR runs it and is authoritative.
@@ -108,6 +109,6 @@ Local runs (macOS, Python 3.13.9; this deviates from the pinned 3.13.18):
 - Backend only. The Management screen is a follow-up.
 - UI-002 has no validation-plan test or acceptance plan, so these results support S01 and S12 only. "Coverage by risk" from UI-002 is not implemented.
 - Inputs are server-configured in memory with a fixed window. There is no persistence, scheduled recomputation or query-selected window.
-- Main has no case list API yet. Case metrics use the `case`/list policy decision, which matches the ENG-036 grants.
+- Case metrics use the same `case`/read decision as `GET /api/v1/cases`, so a runtime worker (case read) gets case metrics, as it gets the case list.
 - Trends are series of per-window values with no direction or forecast. Counts describe recorded synthetic evidence, not risk or control effectiveness.
 - No independent review has been done. Hosted CI is the authoritative run.

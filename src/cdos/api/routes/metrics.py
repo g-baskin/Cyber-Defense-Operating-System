@@ -4,9 +4,10 @@ Authorization is identical to the underlying reads: each area is an audited read
 resource type and operation as the data it summarizes (ATT&CK view: ``assessment``/read, as
 ``/api/v1/coverage``; source health: ``evidence``/list, as ``/api/v1/health/sources``, with the
 same evidence-clearance withholding; remediation: ``finding``/list, as ``/api/v1/findings``;
-cases: ``case``/list). A role denied the data is denied the metric. The summary
-performs the four area reads in order and stops at the first denial. The tenant comes only from
-the verified principal; another tenant's inputs answer the same ``not_found`` as none.
+cases: ``case``/read, as ``GET /api/v1/cases``). A role denied the data is denied the metric.
+The summary performs the four area reads in order and stops at the first denial. The tenant
+comes only from the verified principal; another tenant's inputs answer the same ``not_found``
+as none.
 """
 
 from collections.abc import Callable
@@ -25,7 +26,7 @@ AREA_POLICY: Final[dict[Area, tuple[str, Operation]]] = {
     Area.ATTACK_TELEMETRY: ("assessment", Operation.READ),
     Area.SOURCE_HEALTH: ("evidence", Operation.LIST),
     Area.REMEDIATION: ("finding", Operation.LIST),
-    Area.CASES: ("case", Operation.LIST),
+    Area.CASES: ("case", Operation.READ),
 }
 AREA_PATHS: Final = {
     Area.ATTACK_TELEMETRY: "/attack-telemetry",

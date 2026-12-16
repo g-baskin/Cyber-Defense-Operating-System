@@ -9,7 +9,7 @@
     "ENG-042"
   ],
   "expected_outcome": "Metric authorization is identical to the underlying reads, and evidence above the caller's clearance is withheld from the metric as it is from the read.",
-  "actual_outcome": "For six principals, each area's 200/403 equals the policy decision for the underlying resource and operation (assessment/read, evidence/list, finding/list, case/list) and matches /api/v1/coverage and /api/v1/health/sources; the summary needs every permission and audits each area read in order, stopping at the first denial; an analyst (internal clearance) has a confidential health record withheld and counted (denominator unknown, reason withheld_above_clearance) while an admin sees it; finding digests exclude actors so redaction does not change results. Metrics tests: 29 passed locally; with test_workspace_api, test_findings_health_api, test_repository_artifacts and test_release_assurance, 110 passed. Full suite verified by hosted CI on the PR.",
+  "actual_outcome": "For six principals, each area's 200/403 equals the policy decision for the underlying resource and operation (assessment/read, evidence/list, finding/list, case/read) and matches /api/v1/coverage and /api/v1/health/sources (finding and case lists compared at the policy decision); the summary needs every permission and audits each area read in order, stopping at the first denial; an analyst (internal clearance) has a confidential health record withheld and counted (denominator unknown, reason withheld_above_clearance) while an admin sees it; finding digests exclude actors so redaction does not change results. Metrics tests: 29 passed locally; with test_workspace_api, test_findings_health_api, test_repository_artifacts and test_release_assurance, 110 passed. Full suite verified by hosted CI on the PR.",
   "commit": "668aa44720220a272521298a515a7aa58823340e",
   "artifact_digests": {},
   "fixture_revision": "Synthetic tenant A/B records authored in tests/test_metrics.py: sealed ENG-014/021 health evidence over two 30-minute windows (F05 and clean harness records), ENG-015 findings and status events, ENG-036 case states; ENG-038 view from F01/F02/F03 with in-memory approved catalog and use cases; ATT&CK 20.1",
@@ -20,7 +20,7 @@
     "Backend only; the Management screen is a separate UI follow-up.",
     "UI-002 has no validation-plan test ID or acceptance plan yet; these manifests trace S01 and S12 only.",
     "Metric inputs are server-configured in memory; no persistence or scheduled recomputation.",
-    "Cases have no list API on main yet; case metrics use the case/list policy decision.",
+    "Case metrics use the same case/read decision as GET /api/v1/cases.",
     "Independent review remains outstanding."
   ],
   "exception_id": null
