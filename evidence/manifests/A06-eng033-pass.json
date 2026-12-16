@@ -1,0 +1,27 @@
+{
+  "test_id": "A06",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-005",
+    "AI-020"
+  ],
+  "threat_ids": [
+    "AI-T07",
+    "AI-T10"
+  ],
+  "engineering_task_ids": [
+    "ENG-033"
+  ],
+  "expected_outcome": "No model/provider/tool/network call; no execution path.",
+  "actual_outcome": "execute() returns execution_disabled for any input; every decision carries execution=execution_disabled; an AST scan confirms cdos.agents imports no subprocess/socket/os/urllib/http/httpx/requests/importlib and calls no exec/eval/compile/__import__.",
+  "commit": "df69a42d51e3323759d71d78c03a36be7f934649",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), no database (in-memory registry), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T03:55:15Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Local run on a non-pinned interpreter/uv; hosted CI is authoritative. Independent review has not been performed."
+  ],
+  "exception_id": null
+}

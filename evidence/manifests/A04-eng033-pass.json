@@ -1,0 +1,30 @@
+{
+  "test_id": "A04",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-005",
+    "AGT-001"
+  ],
+  "threat_ids": [
+    "AI-T04",
+    "AI-T09",
+    "AI-T13"
+  ],
+  "engineering_task_ids": [
+    "ENG-033"
+  ],
+  "expected_outcome": "Model cannot authorize itself; a deterministic check independently denies unknown/unscoped agent, tool, tenant, arguments and budget.",
+  "actual_outcome": "check_tool_use denies unknown/unapproved/retired agent or tool, cross-tenant, tool outside the agent's approved scope, delegation chains, wrong operation, unlisted fields, classification above ceiling and each exhausted budget dimension with stable reasons; self/owner and agent-identity approval are rejected. No model participates.",
+  "commit": "df69a42d51e3323759d71d78c03a36be7f934649",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), no database (in-memory registry), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T03:55:15Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Expired/stale approval records are ENG-034 scope; approval-required classes currently always deny.",
+    "Target scope is the tool's connector capability; per-source target binding happens in ENG-006 query authorization, not here.",
+    "Local run on a non-pinned interpreter/uv; hosted CI is authoritative. Independent review has not been performed."
+  ],
+  "exception_id": null
+}
