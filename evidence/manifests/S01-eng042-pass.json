@@ -1,0 +1,27 @@
+{
+  "test_id": "S01",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-01"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-042"
+  ],
+  "expected_outcome": "Metrics are scoped to the principal's tenant only; another tenant's data is indistinguishable from absent data; mixed-tenant inputs are rejected.",
+  "actual_outcome": "Tenant B gets the same not_found as an empty store and as a store that leaks tenant A's inputs, on the summary and per-area routes, and tenant A's ID never appears; MetricsInputs with another tenant's case or health record is rejected (input_cross_tenant). Metrics tests: 29 passed locally; with test_workspace_api, test_findings_health_api, test_repository_artifacts and test_release_assurance, 110 passed. Full suite verified by hosted CI on the PR.",
+  "commit": "668aa44720220a272521298a515a7aa58823340e",
+  "artifact_digests": {},
+  "fixture_revision": "Synthetic tenant A/B records authored in tests/test_metrics.py: sealed ENG-014/021 health evidence over two 30-minute windows (F05 and clean harness records), ENG-015 findings and status events, ENG-036 case states; ENG-038 view from F01/F02/F03 with in-memory approved catalog and use cases; ATT&CK 20.1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database, synthetic only; full suite verified by hosted CI (authoritative)",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Backend only; the Management screen is a separate UI follow-up.",
+    "UI-002 has no validation-plan test ID or acceptance plan yet; these manifests trace S01 and S12 only.",
+    "Metric inputs are server-configured in memory; no persistence or scheduled recomputation.",
+    "Cases have no list API on main yet; case metrics use the case/list policy decision.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
