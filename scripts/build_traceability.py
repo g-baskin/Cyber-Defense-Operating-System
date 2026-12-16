@@ -191,15 +191,16 @@ def parse_plan(text: str) -> Json:
     return tests
 
 
-def load_manifests(directory: Path) -> list[Manifest]:
+def load_manifests(root: Path) -> list[Manifest]:
+    """Load manifests; recorded paths are relative to the repository root."""
     manifests = []
-    for path in sorted(directory.glob("*.json")):
+    for path in sorted((root / MANIFESTS).glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         test_id = str(data.get("test_id", ""))
         base = re.match(r"^([VSA]\d{2})", test_id)
         manifests.append(
             Manifest(
-                file=f"{directory.as_posix()}/{path.name}",
+                file=f"{MANIFESTS.as_posix()}/{path.name}",
                 test_id=test_id,
                 base=base.group(1) if base else "",
                 status=str(data.get("status", "")),
@@ -240,7 +241,7 @@ def _digest(path: Path) -> str:
 def build(root: Path) -> Json:
     tasks, requirements = parse_backlog((root / BACKLOG).read_text(encoding="utf-8"))
     plan = parse_plan((root / PLAN).read_text(encoding="utf-8"))
-    manifests = load_manifests(root / MANIFESTS) if (root / MANIFESTS).is_dir() else []
+    manifests = load_manifests(root) if (root / MANIFESTS).is_dir() else []
     for manifest in manifests:
         if manifest.status not in {"pass", "fail", "blocked", "not_run", "not_applicable"}:
             raise TraceabilityError(f"{manifest.file}: invalid status {manifest.status!r}")
