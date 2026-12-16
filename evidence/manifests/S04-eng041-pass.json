@@ -9,8 +9,8 @@
     "ENG-041"
   ],
   "expected_outcome": "Intel imports, match recording and reads are policy-checked and audited; stored indicators and matches are append-only.",
-  "actual_outcome": "Audit rows for intel_indicator and intel_match are written for import, match recording and API reads (PostgreSQL integration); UPDATE and DELETE on intel tables are rejected by append-only triggers; the database rejects empty sources and verdict wording in match summaries.",
-  "commit": "af3f861fd61f6212cc14af2d7daec222763f127b",
+  "actual_outcome": "Audit rows for intel_indicator and intel_match are written for import, match recording and API reads (PostgreSQL integration); UPDATE and DELETE on intel tables are rejected by append-only triggers; the database rejects empty sources and verdict wording in match summaries. Re-importing the same indicator IDs with different content is rejected (indicator_conflict) with nothing changed; matches pin the stored indicator digest through the composite FK.",
+  "commit": "d132356e09a4e2708b1262d5b4a7b2889c28c946",
   "artifact_digests": {},
   "fixture_revision": "cdos-synthetic-indicators 1.0.0 r1",
   "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest in an own container on a random port (removed by exact ID), synthetic only; full suite verified by hosted CI on the PR",
