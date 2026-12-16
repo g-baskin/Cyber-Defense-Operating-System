@@ -93,4 +93,43 @@ export const SPECS = {
     definition_id: "s", kind: "s", version: "s", revision: "n", review_status: "s",
     owner_id: "s", description: "s", content_digest: "s", risk_tier: "s?", role: "s?",
   },
+  frameworkSource: {
+    framework_id: "s", document_id: "s", title: "s", publisher: "s", edition: "s", status: "s",
+    released_on: "s", handling: "s", mappable: "b", official_url: "s",
+  },
+  frameworkRegister: { register_version: "s", retrieved_on: "s", items: "a", statement: "s?" },
+  asset: {
+    asset_id: "s", display_name: "s", kind: "s", lifecycle: "s", inventory_state: "s",
+    risk_tier: "s", owner_ref: "s?", data_classes: "s[]", agent_definition_ids: "s[]",
+    tool_definition_ids: "s[]", unknowns: "s[]", relations: "a",
+  },
+  inventory: {
+    tenant_id: "s", population_complete: "b", assets: "a", agents: "o", models: "o",
+    memory_stores: "o", agent_tools: "o", gated_tools: "s[]", unknown_models: "s[]",
+    unknown_memory_stores: "s[]", unresolved_agents: "s[]", unresolved_tools: "s[]",
+  },
+  ratio: { numerator: "n", denominator: "n?", percent: "s?" },
+  dimension: {
+    dimension: "s", declared: "n", expected: "n?", observed: "o", population_known: "b",
+    population_reason: "s", all_expected_observed: "b", defects: "n", observed_ids: "s[]",
+    not_observed_ids: "s[]", unknown_ids: "s[]", unreconciled_ids: "s[]",
+  },
+  coverage: {
+    tenant_id: "s", evaluator: "s", records_assessed: "n", accepted: "n", rejected: "n",
+    quarantined: "n", dimensions: "a", scope_note: "s?",
+  },
+  requirementEvidence: {
+    framework_id: "s", framework_status: "s", identifier: "s", requirement: "s",
+    evidence_state: "s", evidence_ids: "s[]", expected_evidence_types: "s[]",
+    mapping_entry_ids: "s[]", not_assessed_reason: "s?",
+  },
+  frameworkEvidence: {
+    tenant_id: "s", use_case_id: "s", mapping_id: "s", mapping_version: "s",
+    mapping_revision: "n", mapping_review_status: "s", mapping_eligible: "b",
+    mapping_digest: "s", register_version: "s", evaluated_at: "s", use_case_fully_linked: "b",
+    missing_links: "s[]", requirements: "a", disclaimer: "s", statement: "s?",
+  },
+  caseSummary: { case_id: "s", title: "s", severity: "s", status: "s", created_at: "s" },
+  caseDetail: { case_id: "s", redacted: "b", document: "o" },
+  timeline: { sequence: "n", kind: "s", actor_kind: "s", actor: "s?", value: "s?", ref: "s?" },
 } satisfies Record<string, Spec>;

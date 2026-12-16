@@ -215,3 +215,152 @@ export const FILTERS = {
   framework: ["nist-csf-2.0", "nist-sp800-53-r5"],
   control_kind: ["function", "category", "subcategory", "family", "control", "enhancement"],
 } as const;
+
+/* ENG-032 /api/v1/ai: read-only AI assurance. Every framework view is conformance "not_assessed". */
+
+export interface FrameworkSourceView {
+  framework_id: string;
+  document_id: string;
+  title: string;
+  publisher: string;
+  edition: string;
+  status: string;
+  released_on: string;
+  handling: string;
+  mappable: boolean;
+  official_url: string;
+  conformance: "not_assessed";
+}
+
+export interface FrameworkRegisterView {
+  register_version: string;
+  retrieved_on: string;
+  items: FrameworkSourceView[];
+  statement: string | null;
+  conformance: "not_assessed";
+}
+
+export interface AssetView {
+  asset_id: string;
+  display_name: string;
+  kind: string;
+  lifecycle: string;
+  inventory_state: string;
+  risk_tier: string;
+  owner_ref: string | null;
+  data_classes: string[];
+  agent_definition_ids: string[];
+  tool_definition_ids: string[];
+  unknowns: string[];
+  relations: Record<string, string>[];
+}
+
+export interface InventoryView {
+  tenant_id: string;
+  population_complete: boolean;
+  assets: AssetView[];
+  agents: Record<string, string>;
+  models: Record<string, string>;
+  memory_stores: Record<string, string>;
+  agent_tools: Record<string, Record<string, string>>;
+  gated_tools: string[];
+  unknown_models: string[];
+  unknown_memory_stores: string[];
+  unresolved_agents: string[];
+  unresolved_tools: string[];
+}
+
+export interface Ratio {
+  numerator: number;
+  denominator: number | null;
+  percent: string | null;
+}
+
+export interface DimensionCoverage {
+  dimension: string;
+  declared: number;
+  expected: number | null;
+  observed: Ratio;
+  population_known: boolean;
+  population_reason: string;
+  all_expected_observed: boolean;
+  defects: number;
+  observed_ids: string[];
+  not_observed_ids: string[];
+  unknown_ids: string[];
+  unreconciled_ids: string[];
+}
+
+export interface CoverageView {
+  tenant_id: string;
+  evaluator: string;
+  records_assessed: number;
+  accepted: number;
+  rejected: number;
+  quarantined: number;
+  dimensions: DimensionCoverage[];
+  scope_note: string | null;
+}
+
+export interface RequirementEvidenceView {
+  framework_id: string;
+  framework_status: string;
+  identifier: string;
+  requirement: string;
+  evidence_state: string;
+  evidence_ids: string[];
+  expected_evidence_types: string[];
+  mapping_entry_ids: string[];
+  not_assessed_reason: string | null;
+  conformance: "not_assessed";
+}
+
+export interface FrameworkEvidenceView {
+  tenant_id: string;
+  use_case_id: string;
+  mapping_id: string;
+  mapping_version: string;
+  mapping_revision: number;
+  mapping_review_status: string;
+  mapping_eligible: boolean;
+  mapping_digest: string;
+  register_version: string;
+  evaluated_at: string;
+  use_case_fully_linked: boolean;
+  missing_links: string[];
+  requirements: RequirementEvidenceView[];
+  disclaimer: string;
+  statement: string | null;
+  conformance: "not_assessed";
+}
+
+/* ENG-036b /api/v1/cases (read endpoints only; contract provisional until that PR merges). */
+
+export interface CaseSummaryView {
+  case_id: string;
+  title: string;
+  severity: string;
+  status: string;
+  created_at: string;
+}
+
+/** Untrusted, possibly redacted case document; fields are read defensively. */
+export interface CaseDetailView {
+  case_id: string;
+  redacted: boolean;
+  document: Record<string, unknown>;
+}
+
+export interface TimelineItemView {
+  sequence: number;
+  kind: string;
+  actor_kind: string;
+  actor: string | null;
+  value: string | null;
+  ref: string | null;
+}
+
+export const CASE_FILTERS = {
+  severity: ["low", "medium", "high", "critical"],
+  status: ["open", "investigating", "closed"],
+} as const;
