@@ -14,7 +14,7 @@
     "ENG-031"
   ],
   "expected_outcome": "Synthetic AI gateway profile and OCSF 1.10.0 api_activity mapping with ai_operation profile validate against the pinned subset; prompt/response/secret content rejected without retention; unknown agent and missing approval reference quarantined; coverage per identity/model/tool/memory/approval with inventory denominators and explicit unknowns.",
-  "actual_outcome": "16 records: tenant A 4 accepted / 3 quarantined / 3 rejected, tenant B 3 / 2 / 1; accepted events conform to api_activity; canary strings absent from results; coverage matches expected/coverage-v1.json; partial inventory yields unknown denominators.",
+  "actual_outcome": "16 records: tenant A 4 accepted / 3 quarantined / 3 rejected, tenant B 3 / 2 / 1; accepted events conform to api_activity; canary strings absent from results; coverage matches expected/coverage-v1.json; partial inventory yields unknown denominators. Tool reconciliation uses the acting agent's own approved scope and version; out-of-scope and unapproved-version tool use is a surfaced gap with no coverage credit.",
   "commit": "4aa2255984524883788e3d975810d1ad0242f078",
   "artifact_digests": {
     "fixtures/f14/manifest.json": "97eeff1dbe8635b83475f2acce7f1539ef957b63a71bfdd701cd2bf8a424927d"

@@ -428,6 +428,15 @@ class MappingVersion(_VersionedRecord):
     revisions written before this field existed keep their digests.
     """
 
+    @model_serializer(mode="wrap")
+    def _omit_empty_profiles(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        """Omit an empty profile list so revisions written before ENG-031 dump byte-identically
+        and keep their content digests."""
+        data: dict[str, Any] = handler(self)
+        if not self.ocsf_profiles:
+            data.pop("ocsf_profiles", None)
+        return data
+
     @property
     def record_id(self) -> str:
         return self.mapping_id
@@ -452,8 +461,6 @@ CatalogRecord = ProfileVersion | MappingVersion
 def canonical_bytes(record: _VersionedRecord) -> bytes:
     """Deterministic JSON of every field except ``content_digest``."""
     payload = record.model_dump(mode="json", exclude={"content_digest"})
-    if isinstance(record, MappingVersion) and not record.ocsf_profiles:
-        payload.pop("ocsf_profiles")
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
 
