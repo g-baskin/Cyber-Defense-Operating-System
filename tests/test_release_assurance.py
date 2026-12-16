@@ -445,5 +445,12 @@ def test_assurance_ci_job_is_read_only_and_pinned() -> None:
             assert len(ref) == 40 and all(c in "0123456789abcdef" for c in ref), line
     assert "secrets." not in workflow
     assert "pull_request_target" not in workflow
+    # Whole workflow: read-only default token and every action pinned to a full commit SHA.
+    assert "\npermissions:\n  contents: read\n" in workflow
+    for line in workflow.splitlines():
+        if "uses:" in line:
+            ref = line.split("@", 1)[1].split()[0]
+            assert len(ref) == 40 and all(c in "0123456789abcdef" for c in ref), line
+        assert ": write" not in line, line
     for check in ("build_sbom.py --check", "build_traceability.py --check", "release_manifest.py"):
         assert check in job

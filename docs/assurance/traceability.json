@@ -4,7 +4,6 @@
     "failing_tests": [],
     "g1_g3_tasks_without_manifest": [
       "ENG-002",
-      "ENG-024",
       "ENG-025",
       "ENG-026",
       "ENG-032",
@@ -107,6 +106,10 @@
     {
       "path": "evidence/manifests/S01-eng023a-pass.json",
       "sha256": "4dfa291d6ee087e0685c9e4fd1507f3350394cd3d8b04e13adc826026da7792d"
+    },
+    {
+      "path": "evidence/manifests/S01-eng023c-pass.json",
+      "sha256": "8fe0d956ed9137a61eb88399fd158fd4a68cb95a645fb191cc5f4abeb5004182"
     },
     {
       "path": "evidence/manifests/S01-eng036-pass.json",
@@ -227,6 +230,10 @@
     {
       "path": "evidence/manifests/S05-eng016-pass.json",
       "sha256": "84ef400e8bc2baff6494a8080a72ff263b351d3b9320d771b1405dfea1f080ea"
+    },
+    {
+      "path": "evidence/manifests/S05-eng024-pass.json",
+      "sha256": "cf2e1b68b0c589614510678d9b2dd66bd8033ad2994be3e646a565c26329a8d9"
     },
     {
       "path": "evidence/manifests/S05b-eng008-pass.json",
@@ -351,6 +358,14 @@
     {
       "path": "evidence/manifests/S12-eng023a-pass.json",
       "sha256": "ab96a7be5e8ba9612d34f4657b154127432a38cd0d5d410c598eb705d5a96623"
+    },
+    {
+      "path": "evidence/manifests/S12-eng023c-pass.json",
+      "sha256": "e93aeb0e15b90eda07ac79dc4d845f2538f4b0d6a5ac28753569d0323dfd460c"
+    },
+    {
+      "path": "evidence/manifests/S12-eng024-pass.json",
+      "sha256": "73c75c1602fc439b31f9ced3369d05f5ec6837ac128cffa28e250e3002f2973c"
     },
     {
       "path": "evidence/manifests/S12-eng036-pass.json",
@@ -523,6 +538,10 @@
     {
       "path": "evidence/manifests/V14-eng023a-blocked.json",
       "sha256": "6b759a1bc4390dd7ff48ce5863c2800c95e9e50a4015d50fe8b1058c39385b12"
+    },
+    {
+      "path": "evidence/manifests/V14-eng023c-blocked.json",
+      "sha256": "4c2a7302d975eb177fd9401ae4494a2f397c59e67c41cf5d65050361ab5eb72c"
     },
     {
       "path": "evidence/manifests/V15-eng009-blocked.json",
@@ -1010,11 +1029,11 @@
   ],
   "status_rules": "pass_evidence = at least one pass manifest for the stated scope; not independent verification, acceptance or certification",
   "summary": {
-    "manifests": 133,
+    "manifests": 138,
     "manifests_by_status": {
-      "blocked": 23,
+      "blocked": 24,
       "not_run": 1,
-      "pass": 109
+      "pass": 113
     },
     "requirements": 33,
     "requirements_by_status": {
@@ -1353,8 +1372,8 @@
       "gate": "G3",
       "id": "ENG-023",
       "manifest_counts": {
-        "blocked": 1,
-        "pass": 2
+        "blocked": 2,
+        "pass": 4
       },
       "tests": [
         "S01",
@@ -1365,7 +1384,9 @@
     {
       "gate": "G3",
       "id": "ENG-024",
-      "manifest_counts": {},
+      "manifest_counts": {
+        "pass": 2
+      },
       "tests": [
         "S05",
         "S12"
@@ -1776,6 +1797,11 @@
           "test_id": "S01"
         },
         {
+          "file": "evidence/manifests/S01-eng023c-pass.json",
+          "status": "pass",
+          "test_id": "S01"
+        },
+        {
           "file": "evidence/manifests/S01-eng036-pass.json",
           "status": "pass",
           "test_id": "S01"
@@ -2006,6 +2032,11 @@
         },
         {
           "file": "evidence/manifests/S05-eng016-pass.json",
+          "status": "pass",
+          "test_id": "S05"
+        },
+        {
+          "file": "evidence/manifests/S05-eng024-pass.json",
           "status": "pass",
           "test_id": "S05"
         },
@@ -2296,6 +2327,16 @@
         },
         {
           "file": "evidence/manifests/S12-eng023a-pass.json",
+          "status": "pass",
+          "test_id": "S12"
+        },
+        {
+          "file": "evidence/manifests/S12-eng023c-pass.json",
+          "status": "pass",
+          "test_id": "S12"
+        },
+        {
+          "file": "evidence/manifests/S12-eng024-pass.json",
           "status": "pass",
           "test_id": "S12"
         },
@@ -2720,6 +2761,11 @@
       "manifests": [
         {
           "file": "evidence/manifests/V14-eng023a-blocked.json",
+          "status": "blocked",
+          "test_id": "V14"
+        },
+        {
+          "file": "evidence/manifests/V14-eng023c-blocked.json",
           "status": "blocked",
           "test_id": "V14"
         }
