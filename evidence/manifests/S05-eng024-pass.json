@@ -1,0 +1,28 @@
+{
+  "test_id": "S05",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-05"
+  ],
+  "threat_ids": [
+    "TM-14"
+  ],
+  "engineering_task_ids": [
+    "ENG-024"
+  ],
+  "expected_outcome": "Held synthetic record cannot be deleted and the attempt is audited; authorized expiry under an approved, separately approved policy deletes with a tombstone; export lists allowed references and digests; cross-tenant or unauthorized scope denied.",
+  "actual_outcome": "Item, query-scoped and sealed-flag holds blocked disposition (audited legal_hold_active); a hold placed mid-disposition won via row locks; superuser DELETE without a tombstone refused by the guard; eligible records disposed with verifiable tombstones; audit records not reachable; self-approval denied; cross-tenant and non-custodian requests denied and audited; audit failure rolled back the run. A longer policy approved mid-disposition was applied under the class policy lock and kept the record.",
+  "commit": "9ec67401be02cf3aa50993c4a430f92e76e1ca4f",
+  "artifact_digests": {},
+  "fixture_revision": "Constructed synthetic sealed evidence (eng024); development identities for tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only; full suite verified by CI on the pull request",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Full suite verified by CI on the pull request; locally only the ENG-024 unit and integration files ran (31 passed).",
+    "Synthetic records only; retention periods are test values, not legal periods.",
+    "Not a regulatory recordkeeping system; no WORM storage; row deletion only, no secure media erasure or backup purge."
+  ],
+  "exception_id": null
+}

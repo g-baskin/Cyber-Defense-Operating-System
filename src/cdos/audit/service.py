@@ -25,6 +25,7 @@ from cdos.policy.engine import (
     PrincipalValidator,
     authorize,
 )
+from cdos.retention.reasons import RETENTION_AUDIT_REASONS
 
 _LOGGER = logging.getLogger(__name__)
 _T = TypeVar("_T")
@@ -80,6 +81,7 @@ _POLICY_REASONS = frozenset(
     | MEMORY_AUDIT_REASONS
     | FINDING_AUDIT_REASONS
     | CASE_AUDIT_REASONS
+    | RETENTION_AUDIT_REASONS
 )
 
 
@@ -130,6 +132,10 @@ class AuditRecord(BaseModel):
         "context_fact",
         "finding",
         "case",
+        "retention_policy",
+        "legal_hold",
+        "disposition_run",
+        "evidence_export",
         "unrecognized",
         "redacted",
     ]
