@@ -14,7 +14,7 @@
   - The filters run in SQL before the limit (default 1,000), and the whole filtered set is read in keyset-paged batches.
   - If more sources qualify than the limit allows, `truncated` is true. Callers must treat the lookup as partial, not as proof that a source is absent.
 - The discovery report is rebuilt from the stored records, so sources demoted by a later same-name candidate show as ambiguous.
-- Migration `20261216_0004` adds `source_owner`, `source_instance` and `source_owner_history`. It has composite tenant foreign keys and CHECK invariants, and enables and forces RLS with the tenant policy. Runtime grants: SELECT/INSERT on owners and history (append-only) and SELECT/INSERT/UPDATE on instances. No table grants DELETE or TRUNCATE. `down_revision` is temporarily `20261215_0002` and must be rebased onto `20261216_0003` at merge.
+- Migration `20261216_0004` adds `source_owner`, `source_instance` and `source_owner_history`. It has composite tenant foreign keys and CHECK invariants, and enables and forces RLS with the tenant policy. Runtime grants: SELECT/INSERT on owners and history (append-only) and SELECT/INSERT/UPDATE on instances. No table grants DELETE or TRUNCATE. It chains onto ENG-007's `20261216_0003`.
 
 ## Policy decision (deliberate P1 choice)
 
@@ -24,11 +24,11 @@ Inventory mutations are limited to `fixture_tenant_admin`. Analysts may read sou
 
 `AuditService.execute_mutation` commits the decision record before any change. It appends the success outcome while the mutation transaction is still open, so an audit failure rolls the mutation back (this is tested). **Residual:** if the database commit fails *after* the success outcome was appended, the append-only record cannot be amended. The service is only marked degraded. A transactional outbox or two-phase design is future work.
 
-## Executed checks (local, commit 4c1aeb30de6a7268303989910cd8e8ad13097b66)
+## Executed checks (local, commit e286c3fdfb5212ffd62a98e0cf7ff409ee6fdc17, rebased onto ENG-007)
 
-- `uv run pytest`: 296 passed, 0 skipped. This includes 12 PostgreSQL inventory integration tests and 6 unit tests.
+- `uv run --frozen pytest`: 378 passed, 0 skipped. This includes 12 PostgreSQL inventory integration tests and 6 unit tests.
 - `uv run ruff check .` and `uv run mypy src`: pass.
-- `alembic upgrade head`, then a downgrade to 0002 and upgrade again: pass.
+- `alembic upgrade head` (0001 to 0004), then `downgrade -1` and upgrade again: pass.
 
 Manifests: `evidence/manifests/V02-eng011-pass.json`, `V11-eng011-pass.json`, `S01b-eng011-pass.json`.
 
