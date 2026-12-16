@@ -500,7 +500,7 @@ def test_assessment_is_deterministic_and_drafts_assessment_output() -> None:
     assert draft.schema_version == "ocsf-1.10.0"
     assert draft.profile_version.startswith("p2-") and draft.mapping_version.startswith("m3-")
     versions = draft.content["versions"]
-    assert versions["evaluator"] == "eng014-health-1"
+    assert versions["evaluator"] == "eng021-health-2"
     assert versions["mapping_digest"] == MAPPING.content_digest
     assert versions["profile_digest"] == PROFILE.content_digest
 

@@ -1,0 +1,26 @@
+{
+  "test_id": "V06",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-006"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-021"
+  ],
+  "expected_outcome": "Older profile/mapping revisions remain replayable after new revisions.",
+  "actual_outcome": "r1 records byte-identical with unchanged digests; r1 normalization gives identical status, quarantine, OCSF event and outcomes; r1 missing conditionals classify unknown. Full run after rebase on origin/main 8fdab2f: 1013 passed, 104 skipped.",
+  "commit": "7fb751b3add23b792ac041de209420958d5874cb",
+  "artifact_digests": {},
+  "fixture_revision": "F02/F03 tenants A and B, F04 tenant A; synthetic-idp.authentication and synthetic-cloud.audit r2 candidates promoted in memory; r1 replayed",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database (104 PostgreSQL integration tests skipped), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Sample-only completeness; no population inference.",
+    "Rule-less prose conditions classify a missing value as unknown.",
+    "r2 profiles/mappings are candidates approved in memory for tests only.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}

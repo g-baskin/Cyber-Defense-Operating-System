@@ -15,7 +15,10 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-EVALUATOR_VERSION = "eng014-health-1"
+from cdos.health.quality import FieldClassCounts
+from cdos.inventory.owners import OwnerReference
+
+EVALUATOR_VERSION = "eng021-health-2"
 MAX_HEALTH_WINDOW = timedelta(days=31)
 DEFAULT_LATE_THRESHOLD = timedelta(minutes=5)
 
@@ -164,8 +167,9 @@ class FieldCompleteness(_Frozen):
     unmapped_value: int
     present_ratio: Ratio
     defect: bool
-    """True only for a required field with any missing/null/empty/invalid value. Conditional or
-    optional omissions are recorded but never counted as defects."""
+    """True for a required field with any missing/null/empty/invalid value, or (ENG-021) a
+    conditional field missing where its profile rule decided it applies. Optional omissions and
+    conditional omissions of unknown or no applicability are recorded, never counted."""
 
 
 class TimeQuality(_Frozen):
@@ -214,6 +218,10 @@ class ObservedMetrics(_Frozen):
     fields: tuple[FieldCompleteness, ...]
     unmapped_native: dict[str, int]
     time_quality: TimeQuality
+    field_classes: tuple[FieldClassCounts, ...] = ()
+    """ENG-021 per-field class counts (summary of the per-record matrix)."""
+    event_time_classes: dict[str, int] = Field(default_factory=dict)
+    time_flags: dict[str, int] = Field(default_factory=dict)
 
 
 class AssessmentVersions(_Frozen):
@@ -239,6 +247,8 @@ class HealthAssessment(_Frozen):
     unobserved_reason: str | None
     versions: AssessmentVersions
     limitations: tuple[str, ...]
+    owner: OwnerReference
+    """ENG-021 owner input for findings; ``unassigned`` is explicit, never omitted."""
 
     def axis(self, name: AxisName) -> Axis:
         return next(axis for axis in self.axes if axis.name is name)

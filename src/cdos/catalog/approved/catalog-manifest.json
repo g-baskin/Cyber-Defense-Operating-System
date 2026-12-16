@@ -60,6 +60,34 @@
       "revision": 1,
       "path": "mappings/synthetic-cloud.audit.ocsf-api-activity/r1.json",
       "sha256": "ac063c30152833a8d2e97942bd2301ebf1fcd60e1014c0c5c0f2d018b5e9b869"
+    },
+    {
+      "kind": "profile",
+      "record_id": "synthetic-idp.authentication",
+      "revision": 2,
+      "path": "profiles/synthetic-idp.authentication/r2.json",
+      "sha256": "47a40146ad7df4ce2c204a634d903422df16b258149f8a8ae138710046fc6c4d"
+    },
+    {
+      "kind": "mapping",
+      "record_id": "synthetic-idp.authentication.ocsf-authentication",
+      "revision": 2,
+      "path": "mappings/synthetic-idp.authentication.ocsf-authentication/r2.json",
+      "sha256": "3321f727204a9d80dd4dbae4cb80bed6674694e37095069e3811a2a0bc4cc62d"
+    },
+    {
+      "kind": "profile",
+      "record_id": "synthetic-cloud.audit",
+      "revision": 2,
+      "path": "profiles/synthetic-cloud.audit/r2.json",
+      "sha256": "7a536a1226153f04034fa9cc5be96377543cc556078286bbbdc1b4f1e1adce5c"
+    },
+    {
+      "kind": "mapping",
+      "record_id": "synthetic-cloud.audit.ocsf-api-activity",
+      "revision": 2,
+      "path": "mappings/synthetic-cloud.audit.ocsf-api-activity/r2.json",
+      "sha256": "a57aaf056cf86769a373ebe585142bc4e5efb3940082d1e824b4796bc4a160bf"
     }
   ]
 }

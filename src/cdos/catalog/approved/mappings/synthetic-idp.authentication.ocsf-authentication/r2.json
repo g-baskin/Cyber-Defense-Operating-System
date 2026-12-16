@@ -1,0 +1,215 @@
+{
+  "revision": 2,
+  "supersedes": 1,
+  "synthetic": true,
+  "sources": [
+    {
+      "url": "https://github.com/g-baskin/Cyber-Defense-Operating-System/blob/main/docs/evidence/ENG-017-AUTH-CLOUD-FAMILIES.md",
+      "title": "CDOS ENG-017 synthetic identity provider to OCSF authentication mapping",
+      "publisher": "CDOS contributors",
+      "document_version": "r1",
+      "retrieved_on": "2026-12-16",
+      "access": "public",
+      "rights": "cdos_original",
+      "license_spdx": null,
+      "snapshot_sha256": null
+    },
+    {
+      "url": "https://github.com/ocsf/ocsf-schema/releases/tag/1.10",
+      "title": "OCSF schema release 1.10 (authentication class)",
+      "publisher": "OCSF project",
+      "document_version": "1.10.0",
+      "retrieved_on": "2026-12-16",
+      "access": "public",
+      "rights": "open_license",
+      "license_spdx": "Apache-2.0",
+      "snapshot_sha256": null
+    }
+  ],
+  "limitations": [
+    "Synthetic candidate only; not reviewed or approved for assessment use.",
+    "The target account maps to user.uid and the initiating account to actor.user.uid; they are never merged or inferred from each other.",
+    "Native protocol legacy_token has no OCSF protocol identifier and is reported as an unmapped value.",
+    "mfa.factor is retained but not projected: OCSF auth_factors is an array and the ENG-013 engine projects scalars only.",
+    "severity_id 1 (Informational) is a declared constant, not a native value."
+  ],
+  "review": {
+    "status": "candidate",
+    "author": "cdos:eng-021-builder",
+    "reviewer": null,
+    "reviewed_on": null,
+    "decision_note": null
+  },
+  "content_digest": "ba64afb736ad64432cf43d5439d0861a069c8829326b80ebee712533296871f4",
+  "record_format": "cdos.catalog.mapping/v1",
+  "mapping_id": "synthetic-idp.authentication.ocsf-authentication",
+  "profile_id": "synthetic-idp.authentication",
+  "profile_revision": 2,
+  "target_schema": {
+    "name": "ocsf",
+    "version": "1.10.0",
+    "artifact_commit": "2d209039d9c476ab76e83fb58b6f99374d40a994",
+    "class_ref": "authentication"
+  },
+  "field_mappings": [
+    {
+      "native_path": "actor.user_id",
+      "target_attribute": "actor.user.uid",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "app_ref",
+      "target_attribute": "service.name",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "client.ip",
+      "target_attribute": "src_endpoint.ip",
+      "transform": "ip_validation",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "event_kind",
+      "target_attribute": "activity_id",
+      "transform": "enum_translation",
+      "semantic_loss": "step_up projects to Other (99); only the native value identifies a step-up.",
+      "enum_map": [
+        {
+          "native": "logoff",
+          "target": 2
+        },
+        {
+          "native": "logon",
+          "target": 1
+        },
+        {
+          "native": "step_up",
+          "target": 99
+        }
+      ]
+    },
+    {
+      "native_path": "event_time",
+      "target_attribute": "time",
+      "transform": "time_normalization",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "failure_reason",
+      "target_attribute": "status_detail",
+      "transform": "direct",
+      "semantic_loss": "Reason codes are provider-defined synthetic values, not an OCSF vocabulary.",
+      "enum_map": []
+    },
+    {
+      "native_path": "mfa.used",
+      "target_attribute": "is_mfa",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "protocol",
+      "target_attribute": "auth_protocol_id",
+      "transform": "enum_translation",
+      "semantic_loss": "Native value 'legacy_token' has no OCSF protocol identifier and is reported as an unmapped value.",
+      "enum_map": [
+        {
+          "native": "kerberos",
+          "target": 2
+        },
+        {
+          "native": "oauth2",
+          "target": 6
+        },
+        {
+          "native": "oidc",
+          "target": 4
+        },
+        {
+          "native": "saml",
+          "target": 5
+        }
+      ]
+    },
+    {
+      "native_path": "received_time",
+      "target_attribute": "metadata.received_time",
+      "transform": "time_normalization",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "record_id",
+      "target_attribute": "metadata.original_event_uid",
+      "transform": "direct",
+      "semantic_loss": "Record identifiers are unique only within one source.",
+      "enum_map": []
+    },
+    {
+      "native_path": "result",
+      "target_attribute": "status_id",
+      "transform": "enum_translation",
+      "semantic_loss": null,
+      "enum_map": [
+        {
+          "native": "failure",
+          "target": 2
+        },
+        {
+          "native": "success",
+          "target": 1
+        },
+        {
+          "native": "unknown",
+          "target": 0
+        }
+      ]
+    },
+    {
+      "native_path": "session_id",
+      "target_attribute": "session.uid",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "target.domain",
+      "target_attribute": "user.domain",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "target.user_id",
+      "target_attribute": "user.uid",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    }
+  ],
+  "unmapped_native_paths": [
+    "mfa.factor",
+    "pipeline.collector"
+  ],
+  "constants": [
+    {
+      "target_attribute": "metadata.product.name",
+      "value": "Synthetic Identity Provider"
+    },
+    {
+      "target_attribute": "metadata.product.vendor_name",
+      "value": "CDOS synthetic"
+    },
+    {
+      "target_attribute": "severity_id",
+      "value": 1
+    }
+  ]
+}

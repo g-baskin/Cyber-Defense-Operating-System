@@ -1,5 +1,151 @@
 {
   "$defs": {
+    "AllOf": {
+      "additionalProperties": false,
+      "properties": {
+        "of": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "and": "#/$defs/AllOf",
+                "equals": "#/$defs/FieldEquals",
+                "exists": "#/$defs/FieldExists",
+                "in": "#/$defs/FieldIn",
+                "or": "#/$defs/AnyOf"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/FieldEquals"
+              },
+              {
+                "$ref": "#/$defs/FieldIn"
+              },
+              {
+                "$ref": "#/$defs/FieldExists"
+              },
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              }
+            ]
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Of",
+          "type": "array"
+        },
+        "op": {
+          "const": "and",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "of"
+      ],
+      "title": "AllOf",
+      "type": "object"
+    },
+    "AnyOf": {
+      "additionalProperties": false,
+      "properties": {
+        "of": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "and": "#/$defs/AllOf",
+                "equals": "#/$defs/FieldEquals",
+                "exists": "#/$defs/FieldExists",
+                "in": "#/$defs/FieldIn",
+                "or": "#/$defs/AnyOf"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/FieldEquals"
+              },
+              {
+                "$ref": "#/$defs/FieldIn"
+              },
+              {
+                "$ref": "#/$defs/FieldExists"
+              },
+              {
+                "$ref": "#/$defs/AllOf"
+              },
+              {
+                "$ref": "#/$defs/AnyOf"
+              }
+            ]
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Of",
+          "type": "array"
+        },
+        "op": {
+          "const": "or",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "of"
+      ],
+      "title": "AnyOf",
+      "type": "object"
+    },
+    "ApplicabilityRule": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/RuleMode"
+        },
+        "when": {
+          "discriminator": {
+            "mapping": {
+              "and": "#/$defs/AllOf",
+              "equals": "#/$defs/FieldEquals",
+              "exists": "#/$defs/FieldExists",
+              "in": "#/$defs/FieldIn",
+              "or": "#/$defs/AnyOf"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FieldEquals"
+            },
+            {
+              "$ref": "#/$defs/FieldIn"
+            },
+            {
+              "$ref": "#/$defs/FieldExists"
+            },
+            {
+              "$ref": "#/$defs/AllOf"
+            },
+            {
+              "$ref": "#/$defs/AnyOf"
+            }
+          ],
+          "title": "When"
+        }
+      },
+      "required": [
+        "mode",
+        "when"
+      ],
+      "title": "ApplicabilityRule",
+      "type": "object"
+    },
     "Cadence": {
       "enum": [
         "event_driven",
@@ -42,6 +188,105 @@
       "title": "EventFamily",
       "type": "string"
     },
+    "FieldEquals": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.\\[\\]-]{0,199}$",
+          "title": "Field",
+          "type": "string"
+        },
+        "op": {
+          "const": "equals",
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "op",
+        "field",
+        "value"
+      ],
+      "title": "FieldEquals",
+      "type": "object"
+    },
+    "FieldExists": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.\\[\\]-]{0,199}$",
+          "title": "Field",
+          "type": "string"
+        },
+        "op": {
+          "const": "exists",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "field"
+      ],
+      "title": "FieldExists",
+      "type": "object"
+    },
+    "FieldIn": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.\\[\\]-]{0,199}$",
+          "title": "Field",
+          "type": "string"
+        },
+        "op": {
+          "const": "in",
+          "title": "Op",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              }
+            ]
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op",
+        "field",
+        "values"
+      ],
+      "title": "FieldIn",
+      "type": "object"
+    },
     "FieldKind": {
       "description": "Which layer a native field describes; only native event semantics are event content.",
       "enum": [
@@ -55,6 +300,17 @@
     "NativeField": {
       "additionalProperties": false,
       "properties": {
+        "applicability_rule": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApplicabilityRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "condition": {
           "anyOf": [
             {
@@ -241,6 +497,15 @@
         "restricted"
       ],
       "title": "RightsStatus",
+      "type": "string"
+    },
+    "RuleMode": {
+      "enum": [
+        "exact",
+        "necessary",
+        "sufficient"
+      ],
+      "title": "RuleMode",
       "type": "string"
     },
     "SemanticRole": {
