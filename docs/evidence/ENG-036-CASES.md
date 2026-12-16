@@ -22,7 +22,13 @@
 - **Export:** the canonical case document (no generated IDs or wall-clock times; verdicts by ordinal, evidence by digest) is sealed as ENG-008 evidence kind `report` at the requested classification. The canonical digest is computed after redaction.
 - **Migration** `20261216_0011_cases` (revises `20261216_0010`): seven tables with forced RLS, runtime SELECT/INSERT only, and append-only triggers. Policy and audit gain the `case` resource type: admin create, update, assess, read and export; analyst assess and read; reviewer read and export; runtime worker assess and read.
 
+- **Review fixes (PR #37):**
+  - Every cited record is checked against the caller's evidence clearance (`clearance_for`) before its content is inspected. An above-clearance citation gets the same `evidence_not_verified` response as a missing record, so nothing leaks, including complete-zero state.
+  - Case mutations take a row lock through the narrow definer function `cdos_lock_case` (the runtime role has no UPDATE) before reading state and allocating timeline sequences.
+
 ## Executed checks
+
+- After the review fixes, rebased on #32: ruff pass, mypy pass (143 files), cases unit and integration tests **26 passed** (19 unit, 7 integration, including concurrent mutations and above-clearance citations).
 
 - `uv run --frozen ruff check .`: pass. `uv run --frozen mypy src`: pass (131 files).
 - `uv run --frozen pytest -q` with PostgreSQL integration enabled: **1233 passed, 0 skipped** (one StarletteDeprecationWarning from the ENG-023a API tests). New: `tests/test_cases.py` (19), `tests/integration/test_cases_db.py` (5).
