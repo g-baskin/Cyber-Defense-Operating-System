@@ -14,6 +14,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validato
 
 from cdos.approvals.reasons import APPROVAL_AUDIT_REASONS
 from cdos.evidence.models import EVIDENCE_AUDIT_REASONS
+from cdos.findings.reasons import FINDING_AUDIT_REASONS
 from cdos.jobs.models import JOB_AUDIT_REASONS
 from cdos.memory.reasons import MEMORY_AUDIT_REASONS
 from cdos.policy.engine import (
@@ -46,6 +47,7 @@ _RESOURCE_TYPES = frozenset(
         "ai_inventory",
         "workspace_knowledge",
         "agent_definition",
+        "finding",
     }
 )
 _POLICY_REASONS = frozenset(
@@ -73,6 +75,7 @@ _POLICY_REASONS = frozenset(
     | EVIDENCE_AUDIT_REASONS
     | APPROVAL_AUDIT_REASONS
     | MEMORY_AUDIT_REASONS
+    | FINDING_AUDIT_REASONS
 )
 
 
@@ -120,6 +123,7 @@ class AuditRecord(BaseModel):
         "approval",
         "ai_inventory",
         "context_fact",
+        "finding",
         "unrecognized",
         "redacted",
     ]

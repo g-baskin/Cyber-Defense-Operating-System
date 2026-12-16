@@ -120,6 +120,8 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             # agent registry definitions (never execution).
             "workspace_knowledge",
             "agent_definition",
+            # ENG-015: findings (record, status change, list).
+            "finding",
         }
     ),
     Role.ANALYST: frozenset(
@@ -132,9 +134,12 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "ai_inventory",
             "workspace_knowledge",
             "agent_definition",
+            "finding",
         }
     ),
-    Role.EVIDENCE_REVIEWER: frozenset({"principal", "evidence", "report", "workspace_knowledge"}),
+    Role.EVIDENCE_REVIEWER: frozenset(
+        {"principal", "evidence", "report", "workspace_knowledge", "finding"}
+    ),
     Role.RUNTIME_WORKER: frozenset({"principal", "source", "assessment", "job"}),
     Role.CATALOG_REVIEWER: frozenset(
         {"principal", "catalog_profile", "workspace_knowledge", "agent_definition"}
