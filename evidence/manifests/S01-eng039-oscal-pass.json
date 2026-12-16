@@ -1,0 +1,25 @@
+{
+  "test_id": "S01",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-01"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-039"
+  ],
+  "expected_outcome": "Cross-tenant assessment export and evidence links are denied without an existence oracle.",
+  "actual_outcome": "Another tenant's assessment ID answers the same 404 not_found body as an absent ID (unit and PostgreSQL integration); a link to another tenant's evidence is rejected with the same evidence_unavailable code as a missing ID under real RLS, without echoing the ID; analysts are denied (403).",
+  "commit": "6bd063d95b056f86f48f5eaa8f603368650bb84f",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1:5554, synthetic only; post-rebase full suite 1233 passed, 0 skipped; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Independent review pending; not a certification.",
+    "Forced OSCAL not-satisfied state plus CDOS evidence-status property needs maintainer review.",
+    "No assessment store: assessments are server-configured in memory."
+  ],
+  "exception_id": null
+}
