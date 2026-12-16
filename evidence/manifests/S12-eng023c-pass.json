@@ -1,0 +1,25 @@
+{
+  "test_id": "S12",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-12"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-023"
+  ],
+  "expected_outcome": "Untrusted server text and redacted evidence render as inert text with redactions shown as withheld.",
+  "actual_outcome": "Hostile markup in agent descriptions, evidence content, error messages and principal labels renders as text (no img/script elements created); evidence shows classification, redaction treatment per path and masked values; ESLint forbids dangerouslySetInnerHTML/innerHTML and web storage; token held in memory only.",
+  "commit": "09b183869d7b854d1456f25f26b86d21483dc0d7",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Node 22.17.0, npm 11.6.2, Python 3.13.9 (deviation from pinned 3.13.18), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "S12b UI rendering only; export/report serialization not in scope.",
+    "jsdom, not a real browser.",
+    "Independent review pending."
+  ],
+  "exception_id": null
+}

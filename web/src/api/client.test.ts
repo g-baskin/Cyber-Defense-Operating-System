@@ -143,3 +143,63 @@ describe("token handling", () => {
     }
   });
 });
+
+describe("workspace endpoints", () => {
+  it("builds paths and drops empty filters", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(200, { items: [], limit: 50 }));
+    const client = new ApiClient({ tokens: new TokenStore(), fetchImpl });
+    const page = await client.sources({ eligibility: "unknown", owner_status: "", cursor: undefined });
+    expect(page).toEqual({ items: [], limit: 50, next_cursor: null });
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe("/api/v1/sources?eligibility=unknown");
+  });
+
+  it.each(["../evidence", "a/b", "..", "", "x".repeat(129), "id?x=1"])(
+    "rejects identifier %j before any request",
+    async (id) => {
+      const fetchImpl = vi.fn();
+      const client = new ApiClient({ tokens: new TokenStore(), fetchImpl });
+      await expect(client.source(id)).rejects.toMatchObject({ code: "invalid_request" });
+      expect(fetchImpl).not.toHaveBeenCalled();
+    },
+  );
+
+  it("rejects a page whose item has the wrong shape", async () => {
+    const client = new ApiClient({
+      tokens: new TokenStore(),
+      fetchImpl: vi.fn().mockResolvedValue(jsonResponse(200, { items: [{ source_id: 1 }], limit: 50 })),
+    });
+    expect((await caught(client.sources())).code).toBe("invalid_response");
+  });
+
+  it("defaults execution and certification flags to false when omitted", async () => {
+    const definition = {
+      definition_id: "d", kind: "agent", version: "1", revision: 1, review_status: "draft",
+      owner_id: "o", description: "x", content_digest: "0", risk_tier: null, role: null,
+    };
+    const client = new ApiClient({
+      tokens: new TokenStore(),
+      fetchImpl: vi.fn().mockResolvedValue(jsonResponse(200, { items: [definition], limit: 50 })),
+    });
+    expect((await client.agents()).items[0]?.execution_enabled).toBe(false);
+  });
+
+  it("notifies the app after a 401 so it can return to sign-in", async () => {
+    const tokens = new TokenStore();
+    tokens.set(TOKEN);
+    const onUnauthenticated = vi.fn();
+    const client = new ApiClient({
+      tokens,
+      onUnauthenticated,
+      fetchImpl: vi.fn().mockResolvedValue(jsonResponse(401, errorBody("identity_expired"))),
+    });
+    await caught(client.agents());
+    expect(onUnauthenticated).toHaveBeenCalledWith(expect.objectContaining({ code: "identity_expired" }));
+  });
+
+  it("maps every ENG-023a workspace error code", () => {
+    for (const code of ["not_found", "invalid_filter", "invalid_cursor", "invalid_page_size", "service_unavailable"]) {
+      expect(toApiError(400, errorBody(code)).code).toBe(code);
+    }
+  });
+});
+
