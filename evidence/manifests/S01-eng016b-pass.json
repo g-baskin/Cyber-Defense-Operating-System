@@ -6,7 +6,7 @@
   ],
   "threat_ids": [],
   "engineering_task_ids": [
-    "ENG-016b"
+    "ENG-016"
   ],
   "expected_outcome": "Another tenant cannot load a batch even with the exact reference; reads are audited as not found.",
   "actual_outcome": "Tenant B analyst loading tenant A's batch ref (and the reverse) gets EvidenceDenied evidence_not_found, audited under the reader's tenant. Tests: tests/integration/test_collection_batch_eng016b.py::test_cross_tenant_batch_reference_reads_as_missing",
@@ -17,6 +17,7 @@
   "executed_at": "2026-12-16T00:00:00Z",
   "reviewer_role": "automated-local",
   "limitations": [
+    "ENG-016b sub-package of ENG-016 (collection-to-normalization hand-off); see docs/evidence/ENG-016B-COLLECT-NORMALIZE.md.",
     "Independent review remains outstanding.",
     "Synthetic fixtures only; no live sources or customer data.",
     "Local run covered only new and affected test files; hosted CI runs the full suite."

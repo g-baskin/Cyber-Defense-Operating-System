@@ -8,7 +8,7 @@
     "TM-10"
   ],
   "engineering_task_ids": [
-    "ENG-016b"
+    "ENG-016"
   ],
   "expected_outcome": "Two fresh runs give identical batch content digests and normalized digests; generated IDs differ.",
   "actual_outcome": "Replay over a truncated schema: both (batch_digest, normalized_digest) pairs equal; evidence IDs disjoint; the demo summary digest also replays (test_adversarial_eng016 replay test). Tests: tests/integration/test_collection_batch_eng016b.py::test_chain_replays_deterministically",
@@ -19,6 +19,7 @@
   "executed_at": "2026-12-16T00:00:00Z",
   "reviewer_role": "automated-local",
   "limitations": [
+    "ENG-016b sub-package of ENG-016 (collection-to-normalization hand-off); see docs/evidence/ENG-016B-COLLECT-NORMALIZE.md.",
     "Independent review remains outstanding.",
     "Synthetic fixtures only; no live sources or customer data.",
     "Local run covered only new and affected test files; hosted CI runs the full suite."

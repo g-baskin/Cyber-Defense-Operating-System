@@ -6,7 +6,7 @@
   ],
   "threat_ids": [],
   "engineering_task_ids": [
-    "ENG-016b"
+    "ENG-016"
   ],
   "expected_outcome": "Normalization consumes the sealed batch rows through an explicit, versioned bridge; one event per stored row.",
   "actual_outcome": "Both tenants: events == batch rows (A 11, 10 accepted; B 12, 12 accepted); bridge maps each field explicitly, record_id is collection-assigned and content-derived (identical rows stay duplicates). Tests: tests/integration/test_collection_batch_eng016b.py::test_two_tenant_chain_collects_seals_normalizes_and_cites, tests/test_collection_batch.py::test_bridge_maps_each_field_explicitly_without_inventing_values",
@@ -17,6 +17,7 @@
   "executed_at": "2026-12-16T00:00:00Z",
   "reviewer_role": "automated-local",
   "limitations": [
+    "ENG-016b sub-package of ENG-016 (collection-to-normalization hand-off); see docs/evidence/ENG-016B-COLLECT-NORMALIZE.md.",
     "Independent review remains outstanding.",
     "Synthetic fixtures only; no live sources or customer data.",
     "Local run covered only new and affected test files; hosted CI runs the full suite."
