@@ -1,0 +1,28 @@
+{
+  "test_id": "A04",
+  "status": "pass",
+  "requirement_ids": [
+    "AGT-003",
+    "AI-005"
+  ],
+  "threat_ids": [
+    "AI-T04",
+    "AI-T09"
+  ],
+  "engineering_task_ids": [
+    "ENG-035"
+  ],
+  "expected_outcome": "Workflows publish only with approved pinned skill/tool versions in the agent's tenant scope, a dominating approval gate for side-effect or approval-required steps, no policy-forbidden action, an acyclic bounded graph and a budget within P1.",
+  "actual_outcome": "validation_errors rejects cycles/loops, unknown/unreachable nodes, fan-out/count/depth/timeout/retry over P1, unknown or unapproved versions, out-of-scope and cross-tenant references, binding and predicate type mismatches, forbidden actions, missing or misplaced gates and budget overruns; dry_run records each step's check_tool_use decision without executing (tests/test_workflows.py).",
+  "commit": "ffadb42f3eb9414c9d776f1a5bb13eeedccd1161",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), synthetic only, no database; hosted CI is authoritative",
+  "executed_at": "2026-12-16T05:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Contract only: no workflow, tool or action execution path exists; dry-run plans are not audited or persisted.",
+    "Local run on a non-pinned interpreter/uv; hosted CI is authoritative. Independent review has not been performed."
+  ],
+  "exception_id": null
+}
