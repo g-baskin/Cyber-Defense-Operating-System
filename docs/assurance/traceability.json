@@ -4,13 +4,10 @@
     "failing_tests": [],
     "g1_g3_tasks_without_manifest": [
       "ENG-002",
-      "ENG-016",
-      "ENG-022",
       "ENG-024",
       "ENG-025",
       "ENG-026",
       "ENG-032",
-      "ENG-036",
       "ENG-038",
       "ENG-040",
       "ENG-041",
@@ -50,6 +47,10 @@
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/A03-eng031-pass.json",
       "sha256": "640fe24ca573929b831f7fed4ae6f6d6bdbf63862c5745f8784c8912795d3465"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/A04-eng016-pass.json",
+      "sha256": "f2ce9f179ccb874ebf3d9621087f74cd52e12f5a30a08fc0c88b46c2c6bb163e"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/A04-eng029-pass.json",
@@ -100,8 +101,16 @@
       "sha256": "a4e71e032a144d00f3c8a3b9de39df844da50832f6e8a523563bd987588a2ead"
     },
     {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S01-eng016-pass.json",
+      "sha256": "e441b37b8d09ebb6fdfa3c2074c1a416143534f65b6faab6a41e3f5f4988472b"
+    },
+    {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S01-eng023a-pass.json",
       "sha256": "4dfa291d6ee087e0685c9e4fd1507f3350394cd3d8b04e13adc826026da7792d"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S01-eng036-pass.json",
+      "sha256": "e18ff480ab33a725156a497182bcdb3d97637e3eb26274937faba78356853cbf"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S01-eng039-oscal-pass.json",
@@ -156,12 +165,28 @@
       "sha256": "f4799b0d14ffd771b90810a71cf6dd2432df3f9044ac5e171ff9bb4605d896ba"
     },
     {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S02c-eng016-pass.json",
+      "sha256": "e8378e64503a5f0d7bb7fa5153f8857921fe0b5e1421b9bb2bedc5b3d145fccc"
+    },
+    {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S03b-eng009-blocked.json",
       "sha256": "9bf310471cbc848ffda6668bc5338fd5e7279b3f7e316bcf7de6496e75805122"
     },
     {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S03b-eng016-pass.json",
+      "sha256": "9425d9a220eeae3f45421876df0c594cb7bec8210c606d40b2eb5b0a38ae49d3"
+    },
+    {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S04-eng015-pass.json",
       "sha256": "0c83793d55def2dea3240d1f807c93a5e01f820b2ad4884698f5f340d9eda7cc"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S04-eng016-pass.json",
+      "sha256": "0e09069b0dbafc3844d92ae663a8c1f86ca7122398a15acf9c024b58950fc395"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S04-eng036-pass.json",
+      "sha256": "27a1bb6560536aab704554073210ee9cce4c09a57d9997f0100eec49724ca3ad"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S04a-blocked.json",
@@ -200,12 +225,24 @@
       "sha256": "daf07074f311df8c133093f281d262c5e6e452144aa06454f9087635c745f7c8"
     },
     {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S05-eng016-pass.json",
+      "sha256": "84ef400e8bc2baff6494a8080a72ff263b351d3b9320d771b1405dfea1f080ea"
+    },
+    {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S05b-eng008-pass.json",
       "sha256": "1b33a8b4e9a0afb499b810ab1df5a2612a32d2b3707cf2115d6557708e196d9c"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S05c-eng008-pass.json",
       "sha256": "5e02adaf6d6c76d04ed45f1f87d073fbc9bf7991971f6f32eea2dcc9b1045cf6"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S06-eng016-pass.json",
+      "sha256": "ceb3d538fb7c0faf567b9e52665fcc0b0587822625228205c17429c0ff05eabb"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S06-eng036-pass.json",
+      "sha256": "ccc4f2859462607c7353fb946466acc1f62c1647f52d955dc7bc01f5f70527db"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S06a-eng006-pass.json",
@@ -218,6 +255,10 @@
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S07-eng015-pass.json",
       "sha256": "be061907d872725bd7379c27d81b34751bb50cac5e089835a281b3b575218b6c"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S07-eng016-pass.json",
+      "sha256": "44a9a5bb5786107dc2a995093166d035544db22bddce75f61623cb31117f8637"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S07-eng039-oscal-pass.json",
@@ -246,6 +287,10 @@
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S07d-eng008-pass.json",
       "sha256": "c154f3b110ff2ee49c9ae0eb3a708e36a49d179757c81791c4625d60dc769afe"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S09-eng016-pass.json",
+      "sha256": "fcc725606fd4112c5e5527fafc3d9549f03a09f79fc6b76bbd920a7c919ac09a"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S09a-eng006-blocked.json",
@@ -284,6 +329,10 @@
       "sha256": "77682d39754c5242f9b8cf1b7cf301f1e56d944a9da5830601c675f8ded7bf7a"
     },
     {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S11-eng022-pass.json",
+      "sha256": "397a158ec640128c3d9e30e022f553333b2c0905a98c2f9ae059e0e3b0b7765a"
+    },
+    {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S11-eng039-oscal-pass.json",
       "sha256": "999dd664da9095073d00b3dbe68ce626eec8736516fefd81e4e8b93a65594eb6"
     },
@@ -296,8 +345,16 @@
       "sha256": "910cfdedd0acbac25d4a76a39e7a989c8df67256b6304013519c9ec89f9045eb"
     },
     {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S12-eng016-pass.json",
+      "sha256": "8c895f1531f5317900c1910122954c25aeb49f0192a8833793f09a0108841c2d"
+    },
+    {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S12-eng023a-pass.json",
       "sha256": "ab96a7be5e8ba9612d34f4657b154127432a38cd0d5d410c598eb705d5a96623"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S12-eng036-pass.json",
+      "sha256": "f713222a39983b2348b7160995be54ede74d4054cb9000edb832ef1524aa3125"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S12a-eng008-pass.json",
@@ -320,6 +377,10 @@
       "sha256": "0f36d54cb89630d20ae353d5b82fb415d46978899361d01c7465e5e826d68877"
     },
     {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V02-eng016-pass.json",
+      "sha256": "26331b23b5202a3ddb13072629c54f10cf8281a73e48e9c400b08c032e0188a1"
+    },
+    {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V03-eng018-blocked.json",
       "sha256": "4f45e5a75a8b8d34797c8814099579fbb31aeb280741d85d4aab457a0fcb96ca"
     },
@@ -338,6 +399,10 @@
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V04-eng014-pass.json",
       "sha256": "7533e321e8bca43370ee7876dec4047d35387ce0e207e71c252a98fa1dbc01a4"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V04-eng016-pass.json",
+      "sha256": "e3aa6284d7659131aab976bca7317b3a187a9d822e58f99eee27886ffe8a4be2"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V04-eng021-pass.json",
@@ -370,6 +435,10 @@
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V07-eng014-pass.json",
       "sha256": "a7bec6bfe854eb978730dc22bbc1775e5f95b04e0a23b6f5a6288a9670e6e123"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V07-eng016-pass.json",
+      "sha256": "7ef6e9022b060ad62c10ce087816c6ade3cbdf56fdd0bbfa2837938ec3fe6db7"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V07-eng021-pass.json",
@@ -408,12 +477,24 @@
       "sha256": "eec63dfaa339575ad351b005fa802fb8ff55eaa96150ffea04dbecf4c75be796"
     },
     {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V10-eng016-pass.json",
+      "sha256": "e1a26646dad8617d0631a7da14a09e456a6d97ba5bdfd579af812a846321edff"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V10-eng036-pass.json",
+      "sha256": "e5a192aac8744009265ff37c9e245f73e87a6a5c5d717379d7caf7f18bd92c41"
+    },
+    {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V11-eng011-pass.json",
       "sha256": "f8f11d4acc3c72037207d9b4e1d2c08476a3934fdedb1907c0aae2f10566c718"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V11-eng015-pass.json",
       "sha256": "e65ff8780fc37554291296fd6b84cd22b774e36ec0e2b6d68298ae93624c0720"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V11-eng016-pass.json",
+      "sha256": "06c58b7722169d065368e77650d610db854ec5b4433bfd96c21399faf301ebbe"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V11-eng021-pass.json",
@@ -436,12 +517,20 @@
       "sha256": "1a0c7d3e23bd6ad484ea88161b1ee39ea3e9231da4ba5d61026afd1ccd5e758b"
     },
     {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V13-eng022-pass.json",
+      "sha256": "84bf6d533021e51c123e9c412d403c2c4cc47b46f17441e49ba3479ab5102305"
+    },
+    {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V14-eng023a-blocked.json",
       "sha256": "6b759a1bc4390dd7ff48ce5863c2800c95e9e50a4015d50fe8b1058c39385b12"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V15-eng009-blocked.json",
       "sha256": "3c97fcdfbeabad095042b1d543b87d3ac26fb6691129038a88fd13e6188afc9e"
+    },
+    {
+      "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V15-eng016-blocked.json",
+      "sha256": "f8fb0105ff45b9a42751e390e7fcfaf30ded7590b4c2dab5dc42c3490d37d1f9"
     },
     {
       "path": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V16-eng030-pass.json",
@@ -633,7 +722,7 @@
     },
     {
       "id": "REG-03",
-      "status": "blocked",
+      "status": "partial_pass_evidence",
       "tasks": [
         "ENG-002",
         "ENG-004",
@@ -921,25 +1010,25 @@
   ],
   "status_rules": "pass_evidence = at least one pass manifest for the stated scope; not independent verification, acceptance or certification",
   "summary": {
-    "manifests": 110,
+    "manifests": 133,
     "manifests_by_status": {
-      "blocked": 22,
+      "blocked": 23,
       "not_run": 1,
-      "pass": 87
+      "pass": 109
     },
     "requirements": 33,
     "requirements_by_status": {
-      "blocked": 5,
+      "blocked": 4,
       "no_evidence": 2,
-      "partial_pass_evidence": 15,
+      "partial_pass_evidence": 16,
       "pass_evidence": 11
     },
     "tasks": 42,
     "tests": 40,
     "tests_by_status": {
-      "blocked": 5,
+      "blocked": 4,
       "no_evidence": 3,
-      "partial_pass_evidence": 16,
+      "partial_pass_evidence": 17,
       "pass_evidence": 16
     }
   },
@@ -1148,7 +1237,10 @@
     {
       "gate": "G2",
       "id": "ENG-016",
-      "manifest_counts": {},
+      "manifest_counts": {
+        "blocked": 1,
+        "pass": 15
+      },
       "tests": [
         "S01",
         "S02",
@@ -1249,7 +1341,9 @@
     {
       "gate": "G3",
       "id": "ENG-022",
-      "manifest_counts": {},
+      "manifest_counts": {
+        "pass": 2
+      },
       "tests": [
         "S11",
         "V13"
@@ -1441,7 +1535,9 @@
     {
       "gate": "G3-ext",
       "id": "ENG-036",
-      "manifest_counts": {},
+      "manifest_counts": {
+        "pass": 5
+      },
       "tests": []
     },
     {
@@ -1547,6 +1643,11 @@
       "id": "A04",
       "in_validation_plan": true,
       "manifests": [
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/A04-eng016-pass.json",
+          "status": "pass",
+          "test_id": "A04"
+        },
         {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/A04-eng029-pass.json",
           "status": "pass",
@@ -1665,7 +1766,17 @@
       "in_validation_plan": true,
       "manifests": [
         {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S01-eng016-pass.json",
+          "status": "pass",
+          "test_id": "S01"
+        },
+        {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S01-eng023a-pass.json",
+          "status": "pass",
+          "test_id": "S01"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S01-eng036-pass.json",
           "status": "pass",
           "test_id": "S01"
         },
@@ -1758,6 +1869,11 @@
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S02a-eng018-pass.json",
           "status": "pass",
           "test_id": "S02a"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S02c-eng016-pass.json",
+          "status": "pass",
+          "test_id": "S02c"
         }
       ],
       "requirements": [
@@ -1771,7 +1887,8 @@
         "S02d"
       ],
       "subcases_with_pass": [
-        "S02a"
+        "S02a",
+        "S02c"
       ]
     },
     {
@@ -1782,18 +1899,25 @@
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S03b-eng009-blocked.json",
           "status": "blocked",
           "test_id": "S03b"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S03b-eng016-pass.json",
+          "status": "pass",
+          "test_id": "S03b"
         }
       ],
       "requirements": [
         "REG-03"
       ],
-      "status": "blocked",
+      "status": "partial_pass_evidence",
       "subcases": [
         "S03a",
         "S03b",
         "S03c"
       ],
-      "subcases_with_pass": []
+      "subcases_with_pass": [
+        "S03b"
+      ]
     },
     {
       "id": "S04",
@@ -1801,6 +1925,16 @@
       "manifests": [
         {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S04-eng015-pass.json",
+          "status": "pass",
+          "test_id": "S04"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S04-eng016-pass.json",
+          "status": "pass",
+          "test_id": "S04"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S04-eng036-pass.json",
           "status": "pass",
           "test_id": "S04"
         },
@@ -1871,6 +2005,11 @@
           "test_id": "S05"
         },
         {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S05-eng016-pass.json",
+          "status": "pass",
+          "test_id": "S05"
+        },
+        {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S05b-eng008-pass.json",
           "status": "pass",
           "test_id": "S05b"
@@ -1902,6 +2041,16 @@
       "in_validation_plan": true,
       "manifests": [
         {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S06-eng016-pass.json",
+          "status": "pass",
+          "test_id": "S06"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S06-eng036-pass.json",
+          "status": "pass",
+          "test_id": "S06"
+        },
+        {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S06a-eng006-pass.json",
           "status": "pass",
           "test_id": "S06a"
@@ -1923,6 +2072,7 @@
         "S06d"
       ],
       "subcases_with_pass": [
+        "S06",
         "S06a"
       ]
     },
@@ -1932,6 +2082,11 @@
       "manifests": [
         {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S07-eng015-pass.json",
+          "status": "pass",
+          "test_id": "S07"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S07-eng016-pass.json",
           "status": "pass",
           "test_id": "S07"
         },
@@ -2009,6 +2164,11 @@
       "in_validation_plan": true,
       "manifests": [
         {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S09-eng016-pass.json",
+          "status": "pass",
+          "test_id": "S09"
+        },
+        {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S09a-eng006-blocked.json",
           "status": "blocked",
           "test_id": "S09a"
@@ -2040,6 +2200,7 @@
         "S09d"
       ],
       "subcases_with_pass": [
+        "S09",
         "S09a",
         "S09b"
       ]
@@ -2091,6 +2252,11 @@
           "test_id": "S11a"
         },
         {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S11-eng022-pass.json",
+          "status": "pass",
+          "test_id": "S11"
+        },
+        {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S11-eng039-oscal-pass.json",
           "status": "pass",
           "test_id": "S11"
@@ -2124,7 +2290,17 @@
           "test_id": "S12"
         },
         {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S12-eng016-pass.json",
+          "status": "pass",
+          "test_id": "S12"
+        },
+        {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S12-eng023a-pass.json",
+          "status": "pass",
+          "test_id": "S12"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/S12-eng036-pass.json",
           "status": "pass",
           "test_id": "S12"
         },
@@ -2195,6 +2371,11 @@
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V02-eng011-pass.json",
           "status": "pass",
           "test_id": "V02"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V02-eng016-pass.json",
+          "status": "pass",
+          "test_id": "V02"
         }
       ],
       "requirements": [
@@ -2244,6 +2425,11 @@
         },
         {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V04-eng014-pass.json",
+          "status": "pass",
+          "test_id": "V04"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V04-eng016-pass.json",
           "status": "pass",
           "test_id": "V04"
         },
@@ -2326,6 +2512,11 @@
       "manifests": [
         {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V07-eng014-pass.json",
+          "status": "pass",
+          "test_id": "V07"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V07-eng016-pass.json",
           "status": "pass",
           "test_id": "V07"
         },
@@ -2415,6 +2606,16 @@
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V10-eng015-pass.json",
           "status": "pass",
           "test_id": "V10"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V10-eng016-pass.json",
+          "status": "pass",
+          "test_id": "V10"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V10-eng036-pass.json",
+          "status": "pass",
+          "test_id": "V10"
         }
       ],
       "requirements": [
@@ -2437,6 +2638,11 @@
         },
         {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V11-eng015-pass.json",
+          "status": "pass",
+          "test_id": "V11"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V11-eng016-pass.json",
           "status": "pass",
           "test_id": "V11"
         },
@@ -2492,6 +2698,11 @@
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V13-eng020-requirements-pass.json",
           "status": "pass",
           "test_id": "V13"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V13-eng022-pass.json",
+          "status": "pass",
+          "test_id": "V13"
         }
       ],
       "requirements": [
@@ -2526,6 +2737,11 @@
       "manifests": [
         {
           "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V15-eng009-blocked.json",
+          "status": "blocked",
+          "test_id": "V15"
+        },
+        {
+          "file": "/Users/dellcbyerllc/projects/.worktrees/Cyber-Defense-Operating-System/eng-026-release/evidence/manifests/V15-eng016-blocked.json",
           "status": "blocked",
           "test_id": "V15"
         }
