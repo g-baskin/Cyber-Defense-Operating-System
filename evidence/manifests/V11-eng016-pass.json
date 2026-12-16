@@ -1,0 +1,25 @@
+{
+  "test_id": "V11",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-011"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-016"
+  ],
+  "expected_outcome": "Cross-scope source update is denied without revealing existence.",
+  "actual_outcome": "Tenant B set_eligibility on tenant A's source failed identically to a missing ID; tenant A eligibility stayed eligible. Tests: tests/integration/test_adversarial_eng016.py::test_cross_tenant_service_reads_and_writes_match_missing",
+  "commit": "7dcb50bf505b784fd64d216eb8b1160fcdf7275c",
+  "artifact_digests": {},
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1; F01 tenant-a/b v1; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Cross-tenant owner assignment was not separately exercised here (covered by ENG-011)."
+  ],
+  "exception_id": null
+}

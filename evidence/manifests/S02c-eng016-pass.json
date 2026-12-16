@@ -1,0 +1,25 @@
+{
+  "test_id": "S02c",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-02"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-016"
+  ],
+  "expected_outcome": "Tenant isolation holds in the worker, evidence and export path.",
+  "actual_outcome": "Each reviewer's export of the other tenant's report denied (4 probes); worker re-authorization path used for every collection job. Tests: tests/integration/test_adversarial_eng016.py::test_demo_replays_deterministically_on_a_fresh_schema, tests/integration/test_adversarial_eng016.py::test_cross_tenant_service_reads_and_writes_match_missing",
+  "commit": "7dcb50bf505b784fd64d216eb8b1160fcdf7275c",
+  "artifact_digests": {},
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1; F01 tenant-a/b v1; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "S02b runtime egress denial was not tested at the network boundary."
+  ],
+  "exception_id": null
+}

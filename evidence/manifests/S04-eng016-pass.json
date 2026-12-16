@@ -1,0 +1,25 @@
+{
+  "test_id": "S04",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-04"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-016"
+  ],
+  "expected_outcome": "Audit-append failure rolls back the business write for inventory, jobs, evidence and findings; denials stay denied; denials are audited.",
+  "actual_outcome": "No source_instance, job_run, evidence_record or finding row persisted under a failing audit outcome; analyst seal still denied; identity_revoked, retry_limit_reached and integrity_mismatch denials present in audit_event. Tests: tests/integration/test_adversarial_eng016.py::test_audit_write_failure_rolls_back_each_business_write, tests/integration/test_adversarial_eng016.py::test_revoked_submitter_mid_flow_fails_the_job_closed, tests/integration/test_adversarial_eng016.py::test_job_failure_retry_cap_and_overbound_request, tests/integration/test_adversarial_eng016.py::test_privileged_tamper_of_sealed_evidence_is_detected_on_read_and_export",
+  "commit": "7dcb50bf505b784fd64d216eb8b1160fcdf7275c",
+  "artifact_digests": {},
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1; F01 tenant-a/b v1; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Audit integrity checkpoints are not independently protected (REG-04 later gate)."
+  ],
+  "exception_id": null
+}
