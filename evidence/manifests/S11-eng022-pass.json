@@ -1,0 +1,27 @@
+{
+  "test_id": "S11",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-11"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-022"
+  ],
+  "expected_outcome": "No automatic pass from a mapping or ATT&CK; configured and tested states stay separate and unresolved without evidence.",
+  "actual_outcome": "ATT&CK mapping state reported separately (revoked T1562.008 -> inactive_technique, replacement T1685.002); configured and tested are not_assessed for all 35 use cases; versions and input digests sealed; deterministic replay. Applicability tests: 17 passed locally (including hash-seed replay, exact mapping pin and undetermined-applicability cases); full suite verified by hosted CI on PR #32.",
+  "commit": "340492e2781152a7793f89261972202ce043d040",
+  "artifact_digests": {},
+  "fixture_revision": "F01/F02/F03 tenants A and B; harness network r1, authentication r2 and cloud audit r2 approved in memory; ENG-020 library 1.0.0 approved in memory; ATT&CK 20.1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database, synthetic only; full suite verified by hosted CI (authoritative)",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Data suitability only; configured and tested remain not_assessed.",
+    "Sample-only field quality; no population inference.",
+    "Clock skew not measured.",
+    "Use cases and catalog revisions approved in memory for tests only.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
