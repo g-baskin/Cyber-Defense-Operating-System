@@ -1,0 +1,35 @@
+{
+  "fixture": "F05 time quality, synthetic tenant A, CDOS-original",
+  "profile": "cdos-harness.network-traffic r1 (event_driven)",
+  "window": {"start": "2026-01-15T12:00:00Z", "end": "2026-01-15T12:30:00Z", "reference_time": "2026-01-15T12:30:00Z"},
+  "late_threshold_seconds": 300,
+  "cases": {
+    "f05-0001": "on time (receipt 1 s after event)",
+    "f05-0002": "late (receipt 600 s after event)",
+    "f05-0003": "ambiguous timezone (no offset where the profile requires one), quarantined",
+    "f05-0004": "invalid timestamp (hour 25), quarantined",
+    "f05-0001 (second copy)": "duplicate redelivery, identical normalized content",
+    "f05-0006": "receipt before event (clock skew), not late",
+    "f05-0007": "no receipt time, delay unknown"
+  },
+  "expected": {
+    "count": 7,
+    "events_accepted": 5,
+    "events_quarantined": 2,
+    "invalid_timestamp": 1,
+    "ambiguous_timezone": 1,
+    "missing_event_time": 0,
+    "late": 1,
+    "receipt_before_event": 1,
+    "receipt_delay_unknown": 1,
+    "duplicates": 1,
+    "first_seen": "2026-01-15T12:01:00Z",
+    "last_seen": "2026-01-15T12:25:00Z",
+    "stale": "not_applicable",
+    "stale_reason": "event_driven_sparse",
+    "dropped": null,
+    "dropped_reason": "no_declared_counter",
+    "adequate": "no",
+    "adequate_reason": "quarantined_events"
+  }
+}
