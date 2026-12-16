@@ -1,0 +1,21 @@
+{
+  "features": [
+    {"id": "health-checks", "name": "Health Checks", "area": "API", "say": "Reports whether the service is alive and ready to serve requests.", "files": ["src/cdos/api/app.py", "src/cdos/__main__.py"], "links": ["dev-identity", "protected-audit"]},
+    {"id": "system-capabilities", "name": "System Capabilities", "area": "API", "say": "Shows the version, mode and which risky capabilities are switched off.", "files": ["src/cdos/api/app.py", "src/cdos/__init__.py"], "links": ["safe-mode-settings"]},
+    {"id": "whoami", "name": "Who Am I", "area": "API", "say": "Returns the caller's identity, tenant, roles and session expiry after an audited policy check.", "files": ["src/cdos/api/app.py"], "links": ["dev-identity", "policy-authorization", "protected-audit"]},
+    {"id": "api-errors", "name": "Error Responses", "area": "API", "say": "Gives every failure a safe, consistent error code and request id.", "files": ["src/cdos/api/errors.py", "src/cdos/api/__init__.py"], "links": ["whoami"]},
+    {"id": "safe-mode-settings", "name": "Safe Mode Settings", "area": "API", "say": "Locks the system to evaluation mode and refuses external models, source writes, live connectors and outbound network.", "files": ["src/cdos/settings.py", ".env.example"], "links": ["system-capabilities", "dev-identity"]},
+
+    {"id": "dev-identity", "name": "Development Sign-In", "area": "Security Controls", "say": "Checks synthetic bearer sessions, tenant membership and purpose before anyone gets in.", "files": ["src/cdos/identity/"], "links": ["principal-roles", "policy-authorization"]},
+    {"id": "principal-roles", "name": "Roles and Tenants", "area": "Security Controls", "say": "Defines who a caller is, which tenant they act in and what roles they hold.", "files": ["src/cdos/domain/"], "links": ["dev-identity", "policy-authorization"]},
+    {"id": "policy-authorization", "name": "Policy Authorization", "area": "Security Controls", "say": "Decides, outside any AI model, whether an operation, tool or target is allowed for the caller's tenant.", "files": ["src/cdos/policy/"], "links": ["principal-roles", "protected-audit"]},
+    {"id": "protected-audit", "name": "Protected Audit Trail", "area": "Security Controls", "say": "Records every protected decision and outcome, and fails closed when the audit log is unavailable.", "files": ["src/cdos/audit/", "migrations/versions/20261215_0002_protected_audit.py"], "links": ["policy-authorization", "tenant-storage"]},
+
+    {"id": "tenant-storage", "name": "Tenant-Isolated Storage", "area": "Data and Assurance", "say": "Stores tenant resources in Postgres with each transaction scoped to a single tenant.", "files": ["src/cdos/persistence/", "migrations/env.py", "migrations/script.py.mako", "migrations/versions/20261215_0001_tenant_resources.py", "alembic.ini"], "links": ["database-setup", "protected-audit"]},
+    {"id": "database-setup", "name": "Database Setup", "area": "Data and Assurance", "say": "Provisions hardened database roles and checks the database is safe before the app uses it.", "files": ["scripts/provision_database.py", "scripts/database_preflight.py", "compose.yaml", "Dockerfile"], "links": ["tenant-storage"]},
+    {"id": "ai-inventory", "name": "AI Use-Case Inventory", "area": "Data and Assurance", "say": "Describes AI systems, their owners, lifecycle, risk state and operation evidence as scoped records.", "files": ["src/cdos/ai_assurance/", "fixtures/manifests/ai-operation-v1.json"], "links": ["synthetic-fixtures", "policy-authorization"]},
+    {"id": "synthetic-fixtures", "name": "Synthetic Fixtures", "area": "Data and Assurance", "say": "Provides reviewed, made-up network and AI telemetry manifests for safe testing.", "files": ["fixtures/"], "links": ["ai-inventory"]}
+  ],
+  "hubs": ["src/cdos/__main__.py", "src/cdos/api/app.py", "src/cdos/policy/engine.py", "src/cdos/audit/service.py"],
+  "ignore": ["artifacts/", "assets/", "evidence/", "docs/", ".cursor/", ".github/"]
+}
