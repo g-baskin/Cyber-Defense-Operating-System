@@ -1,0 +1,289 @@
+{
+  "snapshot_format": "cdos-doc-snapshot/v1",
+  "manifest_id": "synthetic-firewall.docs-1-1-recapture",
+  "profile_id": "synthetic-firewall.network-traffic",
+  "document_version": "1.1",
+  "captured_on": "2026-12-20",
+  "contains_vendor_text": false,
+  "synthetic": true,
+  "event_family": "network_traffic",
+  "event_family_status": "active",
+  "product_versions": [
+    "1.0",
+    "1.1"
+  ],
+  "editions": [
+    "enterprise",
+    "standard"
+  ],
+  "documented_conditions": [
+    "Records are emitted only when session logging is enabled on the matched policy rule (reworded in a later capture).",
+    "Address translation fields exist only in the enterprise edition.",
+    "Fictional product invented for CDOS testing; it describes no real vendor or device."
+  ],
+  "fields": [
+    {
+      "path": "evt_time",
+      "kind": "native_event",
+      "semantic_role": "event_time",
+      "data_type": "timestamp",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": {
+        "origin": "source_device",
+        "timezone": "utc",
+        "precision": "millisecond"
+      },
+      "editions": [],
+      "meaning": "Time the synthetic firewall generated the record for the session stage."
+    },
+    {
+      "path": "rcv_time",
+      "kind": "transport_process",
+      "semantic_role": "receipt_time",
+      "data_type": "timestamp",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": {
+        "origin": "receiver",
+        "timezone": "utc",
+        "precision": "millisecond"
+      },
+      "editions": [],
+      "meaning": "Time a synthetic log receiver accepted the record; processing stage, not occurrence time."
+    },
+    {
+      "path": "observer_id",
+      "kind": "native_event",
+      "semantic_role": "observer_identity",
+      "data_type": "string",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Identifier of the reporting firewall instance; never a session participant."
+    },
+    {
+      "path": "stage",
+      "kind": "native_event",
+      "semantic_role": "event_stage",
+      "data_type": "enum",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [
+        "end",
+        "start"
+      ],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Session lifecycle stage the record describes."
+    },
+    {
+      "path": "src_addr",
+      "kind": "native_event",
+      "semantic_role": "source_address",
+      "data_type": "ip_address",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Pre-translation address of the session initiator."
+    },
+    {
+      "path": "src_port",
+      "kind": "native_event",
+      "semantic_role": "source_port",
+      "data_type": "port",
+      "conditionality": "conditional",
+      "condition": "Present only when the protocol is tcp or udp.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Initiator transport port."
+    },
+    {
+      "path": "dst_addr",
+      "kind": "native_event",
+      "semantic_role": "destination_address",
+      "data_type": "ip_address",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Pre-translation address of the session responder."
+    },
+    {
+      "path": "dst_port",
+      "kind": "native_event",
+      "semantic_role": "destination_port",
+      "data_type": "port",
+      "conditionality": "conditional",
+      "condition": "Present only when the protocol is tcp or udp.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Responder transport port."
+    },
+    {
+      "path": "proto",
+      "kind": "native_event",
+      "semantic_role": "network_protocol",
+      "data_type": "enum",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [
+        "icmp",
+        "other",
+        "tcp",
+        "udp"
+      ],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Transport protocol of the session."
+    },
+    {
+      "path": "xlat_src_addr",
+      "kind": "native_event",
+      "semantic_role": "translated_source_address",
+      "data_type": "ip_address",
+      "conditionality": "conditional",
+      "condition": "Present only when source address translation applied to the session.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [
+        "enterprise"
+      ],
+      "meaning": "Initiator address after source translation; kept separate from the original."
+    },
+    {
+      "path": "xlat_dst_addr",
+      "kind": "native_event",
+      "semantic_role": "translated_destination_address",
+      "data_type": "ip_address",
+      "conditionality": "conditional",
+      "condition": "Present only when destination address translation applied to the session.",
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [
+        "enterprise"
+      ],
+      "meaning": "Responder address after destination translation; kept separate from the original."
+    },
+    {
+      "path": "verdict",
+      "kind": "native_event",
+      "semantic_role": "policy_action",
+      "data_type": "enum",
+      "conditionality": "required",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [
+        "allow",
+        "deny",
+        "drop"
+      ],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Policy decision applied to the session."
+    },
+    {
+      "path": "rule_ref",
+      "kind": "native_event",
+      "semantic_role": "rule_identifier",
+      "data_type": "string",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": true,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Reference of the matching policy rule, scoped to the observer."
+    },
+    {
+      "path": "session_ref",
+      "kind": "native_event",
+      "semantic_role": "session_identifier",
+      "data_type": "string",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Session reference, unique only within one observer and its restart epoch."
+    },
+    {
+      "path": "bytes_to_dst",
+      "kind": "native_event",
+      "semantic_role": "bytes_to_destination",
+      "data_type": "integer",
+      "conditionality": "conditional",
+      "condition": "Present only on end-stage records.",
+      "nullable": false,
+      "unit": "bytes",
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Octets sent from initiator to responder."
+    },
+    {
+      "path": "bytes_to_src",
+      "kind": "native_event",
+      "semantic_role": "bytes_to_source",
+      "data_type": "integer",
+      "conditionality": "conditional",
+      "condition": "Present only on end-stage records.",
+      "nullable": false,
+      "unit": "bytes",
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Octets sent from responder to initiator."
+    },
+    {
+      "path": "collector_tag",
+      "kind": "collection_storage",
+      "semantic_role": "collector_identity",
+      "data_type": "string",
+      "conditionality": "optional",
+      "condition": null,
+      "nullable": false,
+      "unit": null,
+      "enum_values": [],
+      "timestamp": null,
+      "editions": [],
+      "meaning": "Tag added by a synthetic collection pipeline; storage metadata, not a network endpoint."
+    }
+  ],
+  "deprecated_fields": []
+}

@@ -34,3 +34,12 @@ every file in this directory for other addresses, domains and secret patterns.
 The F01 records follow a harness record contract, not a reviewed product profile or OCSF
 mapping. A manifest is not proof that a live vendor connector or OCSF mapping works; profile and
 mapping review remain ENG-010/ENG-013 work.
+
+## F08 profile revision fixtures (ENG-019)
+
+`f08/` holds documentation source manifests (`manifests/`) and CDOS-authored, metadata-level
+snapshots (`snapshots/`) for the fictional Synthetic Firewall profile. Snapshots summarise field
+paths, types, roles and conditions only; they contain no vendor text (`contains_vendor_text:
+false`). `f08/manifest.json` lists the scenarios (updated/deprecated field, changed digest,
+unreviewed candidate, rejected import, rollback/replay, deprecated event family) and the
+snapshot SHA-256 values. Tests: `tests/test_doc_lifecycle.py`.

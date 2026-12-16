@@ -1,0 +1,22 @@
+{
+  "manifest_format": "cdos-source-manifest/v1",
+  "manifest_id": "synthetic-firewall.docs-1-1",
+  "profile_id": "synthetic-firewall.network-traffic",
+  "vendor": "CDOS synthetic",
+  "product": "Synthetic Firewall",
+  "official_url": "https://docs.synthetic-firewall.example/logging/session-fields",
+  "title": "Synthetic Firewall session log field reference (fictional)",
+  "publisher": "CDOS synthetic",
+  "document_version": "1.1",
+  "editions": [
+    "enterprise",
+    "standard"
+  ],
+  "retrieved_on": "2026-12-16",
+  "access": "public",
+  "rights": "cdos_original",
+  "license_spdx": null,
+  "snapshot_kind": "cdos_metadata_summary",
+  "snapshot_sha256": "bbdafd335c3fd32f6b50721fb983e578bd25de66968cfd32b0d3109c002179eb",
+  "review_interval_days": 180
+}

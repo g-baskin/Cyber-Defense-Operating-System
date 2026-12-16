@@ -1,0 +1,59 @@
+{
+  "fixture_id": "F08-profile-revision-v1",
+  "synthetic": true,
+  "contains_vendor_text": false,
+  "profile_id": "synthetic-firewall.network-traffic",
+  "test_ids": [
+    "V09",
+    "V12",
+    "S07",
+    "S10"
+  ],
+  "engineering_task_ids": [
+    "ENG-019"
+  ],
+  "scenarios": [
+    {
+      "id": "F08a",
+      "name": "updated and deprecated field",
+      "manifest": "manifests/docs-1-2.json",
+      "expected": "candidate with field_added app_name, field_deprecated session_ref, data_type_changed bytes_to_dst, conditionality_changed src_port; mapping breaks (transform_incompatible)"
+    },
+    {
+      "id": "F08b",
+      "name": "changed snapshot digest",
+      "manifest": "manifests/docs-1-1-recapture.json",
+      "expected": "stale snapshot_digest_changed; wrong-digest manifest rejected with digest_mismatch"
+    },
+    {
+      "id": "F08c",
+      "name": "unreviewed candidate",
+      "manifest": "manifests/docs-1-2.json",
+      "expected": "candidate never promoted; normalize refuses it; approved revision unchanged and flagged stale"
+    },
+    {
+      "id": "F08d",
+      "name": "rejected import",
+      "manifest": "manifests/docs-1-2-unknown-rights.json",
+      "expected": "rights_not_permitted at import; reviewer rejection appends a rejected revision"
+    },
+    {
+      "id": "F08e",
+      "name": "rollback and replay",
+      "manifest": "manifests/docs-1-1.json",
+      "expected": "rollback appends a new candidate with the earlier approved content; old mapping replays with identical output"
+    },
+    {
+      "id": "F08f",
+      "name": "event family deprecated",
+      "manifest": "manifests/docs-1-3-family-deprecated.json",
+      "expected": "event_family_deprecated change and limitation note; no automatic retirement"
+    }
+  ],
+  "snapshot_sha256": {
+    "docs-1-1": "bbdafd335c3fd32f6b50721fb983e578bd25de66968cfd32b0d3109c002179eb",
+    "docs-1-1-recapture": "48fe842a5ebcd3fec5a2edff5d7ac8e90d4da6dbb4a1257399277aa2310fa247",
+    "docs-1-2": "277a441b58328cb055bd943dc64fa0885c3fb9e2e09f06894bbb0814f9abaa6c",
+    "docs-1-3-family-deprecated": "834a4ca4c602fc3791a35d6e78a87ab5f1dbbfbfd557acd0fa8582341c9063db"
+  }
+}

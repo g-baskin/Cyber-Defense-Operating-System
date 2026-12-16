@@ -18,6 +18,8 @@ class CatalogErrorCode(StrEnum):
     UNKNOWN_REFERENCE = "unknown_reference"
     NOT_APPROVED = "not_approved"
     UNSUPPORTED_VERSION = "unsupported_version"
+    SNAPSHOT_INVALID = "snapshot_invalid"
+    NO_CHANGE = "no_change"
 
 
 class CatalogError(ValueError):
