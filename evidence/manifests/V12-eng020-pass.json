@@ -16,8 +16,8 @@
   ],
   "commit": null,
   "artifact_digests": {
-    "src/cdos/detection/data/cdos-detection-usecases-1.0.0.json": "7e766739c9630bc25e4c4235df154c894bf66b19c9cbf52fdcd00dd4066ae5d9",
-    "library_digest (cdos-detection-usecases 1.0.0)": "d40b507d9c8cfaa2379b0293f11ac832f8fce7f8de39fe2e0f463e7c2bc5fdb6",
+    "src/cdos/detection/data/cdos-detection-usecases-1.0.0.json": "0a7032ef2c6344fc273f634c19ec792584c3d576946e7388e06fdff87e24e18f",
+    "library_digest (cdos-detection-usecases 1.0.0)": "7b23fcb684b6d477af3a69600bfa3f288bb40bed4540767e826106831339411a",
     "src/cdos/knowledge/attack/data/enterprise-20.1.json": "1a211bce953fd5b5fdaa224901237dd599cd3d1d333a93a304e7069a084e332d"
   },
   "fixture_revision": "cdos-detection-usecases 1.0.0 (35 candidate use cases, revision 1)",

@@ -2462,7 +2462,7 @@
             {
               "role": "resource_identifier",
               "ocsf_attribute": "resources.uid",
-              "necessity": "helpful",
+              "necessity": "required",
               "purpose": "Identify the affected resource"
             },
             {
@@ -2491,7 +2491,8 @@
         "conditions": []
       },
       "limitations": [
-        "Object-level data reads are often logged separately from control-plane activity and may not be collected."
+        "Object-level data reads are often logged separately from control-plane activity and may not be collected.",
+        "Counting distinct storage resources needs the resource identifier, which is optional in the synthetic profile and not projected to OCSF yet."
       ],
       "review": {
         "status": "candidate",
@@ -2500,7 +2501,7 @@
         "reviewed_on": null,
         "decision_note": null
       },
-      "content_digest": "db02bc7aeb20c646c5b3519e33f28661e2aa3a9aadf7e35c235404adbde40272"
+      "content_digest": "ed6728abcc686da0081c476a533ce1a59f273c567dbb5999d5719faef8c9f62c"
     },
     {
       "use_case_id": "uc-cloud-unapproved-region",
@@ -3098,7 +3099,7 @@
             {
               "role": "bytes_to_destination",
               "ocsf_attribute": "traffic.bytes_out",
-              "necessity": "helpful",
+              "necessity": "required",
               "purpose": "Measure data sent outward"
             },
             {
@@ -3128,7 +3129,8 @@
         "conditions": []
       },
       "limitations": [
-        "The synthetic protocol vocabulary groups uncommon protocols as other, which limits precision."
+        "The synthetic protocol vocabulary groups uncommon protocols as other, which limits precision.",
+        "Outbound bytes are required because the model has no any-of group; sources reporting only inbound bytes cannot satisfy it, and byte counters are conditional in the synthetic profile."
       ],
       "review": {
         "status": "candidate",
@@ -3137,7 +3139,7 @@
         "reviewed_on": null,
         "decision_note": null
       },
-      "content_digest": "76198cf9a8473e511b31c8d5fb3123f74b368c9b83f98dea5768b96f1019f315"
+      "content_digest": "4a2365aef01182f2deeb0f1bcc2f0cbd01fe9af4b770188343649006c5ca94eb"
     },
     {
       "use_case_id": "uc-net-service-scan",

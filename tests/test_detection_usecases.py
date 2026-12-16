@@ -276,3 +276,36 @@ def test_loading_is_deterministic(library: UseCaseLibrary) -> None:
     ]
     decided = [approve(u, "reviewer:a", ON).content_digest for u in (first.use_cases[0],) * 2]
     assert decided[0] == decided[1]
+
+
+def _builder() -> object:
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "build_detection_usecases.py"
+    spec = importlib.util.spec_from_file_location("build_detection_usecases", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_builder_reproduces_packaged_library_byte_for_byte() -> None:
+    builder = _builder()
+    first = builder.build()  # type: ignore[attr-defined]
+    assert first == builder.build()  # type: ignore[attr-defined]
+    assert first == _raw()
+    assert builder.main(["--check"]) == 0  # type: ignore[attr-defined]
+
+
+def test_volume_and_resource_dependent_use_cases_require_those_fields(
+    library: UseCaseLibrary,
+) -> None:
+    expectations = {
+        "uc-net-non-application-protocol": SemanticRole.BYTES_TO_DESTINATION,
+        "uc-net-large-outbound-transfer": SemanticRole.BYTES_TO_DESTINATION,
+        "uc-cloud-storage-bulk-access": SemanticRole.RESOURCE_IDENTIFIER,
+    }
+    for use_case_id, role in expectations.items():
+        (family,) = library.get(use_case_id).data
+        assert role in family.required_roles(), use_case_id
