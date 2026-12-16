@@ -57,6 +57,7 @@ read returns zero; cross-tenant insert and cross-tenant link denied).
   `network-traffic-v1.json` stays design-only.
 - Only F01 exists; F02–F13 and query states from real connector contracts (ENG-006/012) are not covered.
 - The scanner is pattern-based and limited to `fixtures/`; it is not a general secret scanner.
-  Exact harness principal keys are explicitly exempt from the host-name check.
+  Exact harness principal keys and file names ending in .json, .md or .py are exempt from the
+  host-name check.
 - Development identity only; no enterprise IdP. The local run used Python 3.13.9; independent
   review is outstanding.
