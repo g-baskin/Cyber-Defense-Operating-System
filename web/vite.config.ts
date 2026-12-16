@@ -39,6 +39,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Process only the app stylesheet so the header layout test can read its rules (?raw).
+    css: { include: [/src\/styles\.css/] },
     include: ["src/**/*.test.{ts,tsx}"],
     restoreMocks: true,
   },

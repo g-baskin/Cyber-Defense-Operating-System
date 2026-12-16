@@ -7,6 +7,8 @@ import { parseRoute, SECTIONS } from "../routes";
 import * as fx from "../test/fixtures";
 import { Screen } from "./index";
 
+const SYNTHETIC_PRINCIPAL = { actorId: "synthetic actor", tenantId: "synthetic tenant", roles: ["analyst"] };
+
 afterEach(() => {
   cleanup();
   window.location.hash = "";
@@ -20,7 +22,7 @@ function renderAt(hash: string, routes: Parameters<typeof fx.fakeFetch>[0]) {
   const route = parseRoute(hash);
   const view = render(
     <ClientContext.Provider value={client}>
-      <Layout current={route.section} principalLabel="synthetic actor" onSignOut={() => undefined}>
+      <Layout current={route.section} principal={SYNTHETIC_PRINCIPAL} onSignOut={() => undefined}>
         <Screen route={route} />
       </Layout>
     </ClientContext.Provider>,

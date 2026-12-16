@@ -2,16 +2,19 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../api/client";
 import { SECTIONS, sectionFromHash } from "../routes";
+import styles from "../styles.css?raw";
 import { Layout } from "./Layout";
 import { SignIn } from "./SignIn";
 
 const HOSTILE = '<img src=x onerror="alert(1)"><script>alert(2)</script>';
 
+const ACTOR = { actorId: "actor", tenantId: "tenant", roles: ["analyst"] };
+
 afterEach(cleanup);
 
 describe("Layout", () => {
   it("exposes every section as a keyboard-reachable link", () => {
-    render(<Layout current={sectionFromHash("#/coverage")} principalLabel="actor" onSignOut={vi.fn()} />);
+    render(<Layout current={sectionFromHash("#/coverage")} principal={ACTOR} onSignOut={vi.fn()} />);
     const nav = screen.getByRole("navigation", { name: "Workspace" });
     const links = within(nav).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual(SECTIONS.map((s) => s.label));
@@ -27,7 +30,7 @@ describe("Layout", () => {
   });
 
   it("provides a skip link and moves focus to the section heading", () => {
-    render(<Layout current={sectionFromHash("#/agents")} principalLabel="actor" onSignOut={vi.fn()} />);
+    render(<Layout current={sectionFromHash("#/agents")} principal={ACTOR} onSignOut={vi.fn()} />);
     expect(screen.getByRole("link", { name: "Skip to content" }).getAttribute("href")).toBe("#main");
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1, name: "Agents" }));
   });
@@ -35,7 +38,7 @@ describe("Layout", () => {
   it("skip link focuses main content without changing the routed section", () => {
     window.location.hash = "#/compliance";
     render(
-      <Layout current={sectionFromHash(window.location.hash)} principalLabel="actor" onSignOut={vi.fn()} />,
+      <Layout current={sectionFromHash(window.location.hash)} principal={ACTOR} onSignOut={vi.fn()} />,
     );
     const skip = screen.getByRole("link", { name: "Skip to content" });
     skip.focus();
@@ -52,11 +55,91 @@ describe("Layout", () => {
     expect(sectionFromHash("#/<script>").id).toBe("sources");
   });
 
+  it("shows the role first and shortened IDs with the full value on hover", () => {
+    render(
+      <Layout
+        current={sectionFromHash("")}
+        principal={{
+          actorId: "442e1714-2861-5c1e-a4bf-3a79ea8cf400",
+          tenantId: "00000000-0000-4000-8000-00000000000a",
+          roles: ["analyst", "ai_reviewer"],
+        }}
+        onSignOut={vi.fn()}
+      />,
+    );
+    const principal = screen.getByTestId("principal");
+    expect(principal.querySelector(".principal-role")?.textContent).toBe("Analyst, Ai reviewer");
+    const ids = [...principal.querySelectorAll<HTMLElement>(".principal-id")];
+    expect(ids.map((el) => el.querySelector('[aria-hidden="true"]')?.textContent)).toEqual([
+      "Tenant …00000a",
+      "Actor …8cf400",
+    ]);
+    // Full IDs reach keyboard users (focusable, shown on focus) and screen readers (hidden text).
+    expect(ids.map((el) => el.querySelector(".visually-hidden")?.textContent)).toEqual([
+      "Tenant 00000000-0000-4000-8000-00000000000a",
+      "Actor 442e1714-2861-5c1e-a4bf-3a79ea8cf400",
+    ]);
+    for (const el of ids) {
+      expect(el.tabIndex).toBe(0);
+      expect(el.dataset.full).toBe(el.querySelector(".visually-hidden")?.textContent);
+    }
+  });
+
+  // jsdom has no layout engine, so the narrow-width contract is pinned on the stylesheet rules;
+  // the rendered result at 390px is checked in a real browser (see the session evidence record).
+  it("keeps header items whole when the topbar wraps at narrow widths", () => {
+    const rule = (selector: string) => {
+      const match = new RegExp(`(^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`).exec(styles);
+      expect(match, `missing rule ${selector}`).not.toBeNull();
+      return match?.[2] ?? "";
+    };
+    expect(rule(".topbar")).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule(".topbar")).toMatch(/position:\s*relative/);
+    expect(rule(".mode")).toMatch(/white-space:\s*nowrap/);
+    expect(rule(".topbar .button")).toMatch(/white-space:\s*nowrap/);
+    expect(rule(".principal-id")).toMatch(/white-space:\s*nowrap/);
+    const popup = rule(".principal-id:hover::after, .principal-id:focus-visible::after");
+    expect(popup).toMatch(/content:\s*attr\(data-full\)/);
+    expect(popup).toMatch(/content:\s*attr\(data-full\)\s*\/\s*""/);
+    expect(popup).toMatch(/max-width:\s*calc\(100% - 2\.5rem\)/);
+    expect(popup).toMatch(/overflow-wrap:\s*anywhere/);
+  });
+
+  it("lets keyboard users reach each short ID before Sign out and exposes the full ID", () => {
+    render(
+      <Layout
+        current={sectionFromHash("")}
+        principal={{
+          actorId: "442e1714-2861-5c1e-a4bf-3a79ea8cf400",
+          tenantId: "00000000-0000-4000-8000-00000000000a",
+          roles: ["analyst"],
+        }}
+        onSignOut={vi.fn()}
+      />,
+    );
+    const banner = screen.getByRole("banner");
+    const focusable = [...banner.querySelectorAll<HTMLElement>('button, [tabindex="0"]')];
+    expect(focusable.map((el) => el.dataset.full ?? el.textContent)).toEqual([
+      "Tenant 00000000-0000-4000-8000-00000000000a",
+      "Actor 442e1714-2861-5c1e-a4bf-3a79ea8cf400",
+      "Sign out",
+    ]);
+    for (const el of focusable.slice(0, 2)) {
+      el.focus();
+      expect(document.activeElement).toBe(el);
+      expect(el.querySelector(".visually-hidden")?.textContent).toBe(el.dataset.full);
+    }
+  });
+
   it("renders untrusted principal text as inert text", () => {
     const { container } = render(
-      <Layout current={sectionFromHash("")} principalLabel={HOSTILE} onSignOut={vi.fn()} />,
+      <Layout
+        current={sectionFromHash("")}
+        principal={{ actorId: HOSTILE, tenantId: HOSTILE, roles: [HOSTILE] }}
+        onSignOut={vi.fn()}
+      />,
     );
-    expect(screen.getByTestId("principal").textContent).toBe(HOSTILE);
+    expect(screen.getByTestId("principal").querySelector(".principal-role")?.textContent).toBe(HOSTILE);
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("script")).toBeNull();
   });
