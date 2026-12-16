@@ -1,11 +1,14 @@
-from collections.abc import Callable, Sequence
+import logging
+import time
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
+from ipaddress import ip_address
 from typing import Annotated, Any
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict
 from starlette.middleware.base import RequestResponseEndpoint
 
@@ -25,6 +28,7 @@ from cdos.identity.development import (
     IdentityError,
     IdentityErrorCode,
 )
+from cdos.ops.metrics import Metrics
 from cdos.policy.engine import Operation, PolicyRequest
 from cdos.settings import Settings, get_settings
 
@@ -54,6 +58,21 @@ class WhoAmIResponse(BaseModel):
     purpose: str
     request_id: str
     expires_at: AwareDatetime
+
+
+_LOGGER = logging.getLogger(__name__)
+_PROXY_HEADERS = ("forwarded", "x-forwarded-for", "x-real-ip")
+
+
+def _is_loopback_direct(request: Request) -> bool:
+    """True only for a direct loopback client; any proxy header means not direct."""
+    if any(header in request.headers for header in _PROXY_HEADERS):
+        return False
+    host = request.client.host if request.client else ""
+    try:
+        return ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 def utc_now() -> datetime:
@@ -88,6 +107,9 @@ def create_app(
     audit_service: AuditService | None = None,
     clock: Callable[[], datetime] = utc_now,
     workspace: WorkspaceServices | None = None,
+    database_probe: Callable[[], bool] | None = None,
+    metrics: Metrics | None = None,
+    queue_depth: Callable[[], Mapping[str, int]] | None = None,
 ) -> FastAPI:
     resolved = settings or get_settings()
     if resolved.mode != "evaluation" and identity_provider is not None:
@@ -98,10 +120,23 @@ def create_app(
         description="Synthetic evaluation foundation; not production ready.",
     )
 
+    registry = metrics or Metrics()
+
     @app.middleware("http")
     async def assign_request_id(request: Request, call_next: RequestResponseEndpoint) -> Response:
         request.state.request_id = str(uuid4())
-        response = await call_next(request)
+        started = time.monotonic()
+        try:
+            response = await call_next(request)
+        except Exception:
+            registry.observe(_route_template(request), request.method, 500, 0.0)
+            raise
+        registry.observe(
+            _route_template(request),
+            request.method,
+            response.status_code,
+            time.monotonic() - started,
+        )
         # API responses are JSON data only: never sniffed as HTML and never cached.
         response.headers["X-Content-Type-Options"] = "nosniff"
         if request.url.path.startswith("/api/"):
@@ -118,6 +153,19 @@ def create_app(
             )
         )
         return JSONResponse(status_code=error.status_code, content=response.model_dump(mode="json"))
+
+    @app.exception_handler(Exception)
+    async def unexpected_error_handler(request: Request, _error: Exception) -> JSONResponse:
+        # Never a stack trace, exception type, SQL or message: a fixed body and the request ID.
+        _LOGGER.error("unhandled_request_error")
+        response = ErrorResponse(
+            error=ErrorBody(
+                code="internal_error",
+                message="The request could not be completed.",
+                request_id=getattr(request.state, "request_id", "unavailable"),
+            )
+        )
+        return JSONResponse(status_code=500, content=response.model_dump(mode="json"))
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(
@@ -177,10 +225,43 @@ def create_app(
 
     @app.get("/health/ready", response_model=HealthResponse, tags=["health"])
     def readiness(response: Response) -> HealthResponse:
-        if identity_provider is None or audit_service is None or audit_service.degraded:
+        not_ready = identity_provider is None or audit_service is None or audit_service.degraded
+        if not not_ready and database_probe is not None:
+            # Bounded probe (statement timeout); the response never says why.
+            try:
+                not_ready = not database_probe()
+            except Exception:
+                not_ready = True
+        if not_ready:
             response.status_code = 503
             return HealthResponse(status="not_ready")
         return HealthResponse(status="ready")
+
+    @app.get("/metrics", include_in_schema=False)
+    def metrics_endpoint(request: Request) -> Response:
+        # Loopback-only, direct clients only; otherwise indistinguishable from a missing route.
+        if not _is_loopback_direct(request):
+            return JSONResponse(
+                status_code=404,
+                content=ErrorResponse(
+                    error=ErrorBody(
+                        code="not_found",
+                        message="Not found.",
+                        request_id=request.state.request_id,
+                    )
+                ).model_dump(mode="json"),
+            )
+        depth: Mapping[str, int] | None = None
+        if queue_depth is not None:
+            try:
+                depth = queue_depth()
+            except Exception:
+                _LOGGER.warning("queue_depth_unavailable")
+        return PlainTextResponse(
+            registry.render(depth),
+            media_type="text/plain; version=0.0.4",
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.get("/api/v1/system/capabilities", response_model=CapabilityResponse, tags=["system"])
     def capabilities() -> CapabilityResponse:
@@ -267,6 +348,12 @@ def create_app(
     # Registered last so every API and health route takes precedence over the SPA fallback.
     register_web_ui(app, resolved.web_dist_dir)
     return app
+
+
+def _route_template(request: Request) -> str:
+    route = request.scope.get("route")
+    path = getattr(route, "path", None)
+    return path if isinstance(path, str) else "unmatched"
 
 
 app = create_app()

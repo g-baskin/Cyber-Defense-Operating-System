@@ -1,0 +1,26 @@
+{
+  "test_id": "S09d",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-09"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-025"
+  ],
+  "expected_outcome": "Simulated incident with documented response.",
+  "actual_outcome": "Synthetic tabletop documented (detect, contain, preserve, investigate, recover, review) using metrics, findings, audit, holds and the verified backup.",
+  "commit": "344cdebdeeb42718a2eaaf791f1be6a683cc57a8",
+  "artifact_digests": {},
+  "fixture_revision": "Constructed synthetic evidence and retention audit rows; development identities for tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only; full suite verified by CI on the pull request",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Full suite verified by CI on the pull request; locally ruff, mypy and the ENG-025 test files ran.",
+    "Synthetic local evaluation only; not a supported deployment.",
+    "Tabletop only; not a live exercise; no notification obligations asserted."
+  ],
+  "exception_id": null
+}

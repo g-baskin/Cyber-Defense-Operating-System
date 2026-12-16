@@ -1,0 +1,27 @@
+{
+  "test_id": "S09c",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-09"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-025"
+  ],
+  "expected_outcome": "Backup and restore of synthetic scope keep isolation; no unsafe silent recovery.",
+  "actual_outcome": "Custom-format backup with SHA-256 manifest; restore refused an existing database and a tampered archive; after teardown, restore into a fresh database verified head, counts, audit digests and evidence seals; RLS and grants intact.",
+  "commit": "344cdebdeeb42718a2eaaf791f1be6a683cc57a8",
+  "artifact_digests": {},
+  "fixture_revision": "Constructed synthetic evidence and retention audit rows; development identities for tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only; full suite verified by CI on the pull request",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Full suite verified by CI on the pull request; locally ruff, mypy and the ENG-025 test files ran.",
+    "Synthetic local evaluation only; not a supported deployment.",
+    "No RTO/RPO measured; backups unencrypted and on-host only.",
+    "Destructive test runs only when explicitly enabled; skipped in CI unless configured."
+  ],
+  "exception_id": null
+}

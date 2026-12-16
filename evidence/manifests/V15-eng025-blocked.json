@@ -1,0 +1,26 @@
+{
+  "test_id": "V15",
+  "status": "blocked",
+  "requirement_ids": [
+    "OPS-001"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-025"
+  ],
+  "expected_outcome": "Fresh local demo from exact approved artifacts with no public binding or egress; health, setup, assessment, report, restart and teardown.",
+  "actual_outcome": "Health, restart readiness, teardown and restore are covered and the compose file is hardened, but the build from exact approved artifacts and the containerized full demo flow were not executed.",
+  "commit": "344cdebdeeb42718a2eaaf791f1be6a683cc57a8",
+  "artifact_digests": {},
+  "fixture_revision": "Constructed synthetic evidence and retention audit rows; development identities for tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only; full suite verified by CI on the pull request",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Full suite verified by CI on the pull request; locally ruff, mypy and the ENG-025 test files ran.",
+    "Synthetic local evaluation only; not a supported deployment.",
+    "Depends on ENG-026 artifact evidence and a started-container run."
+  ],
+  "exception_id": null
+}
