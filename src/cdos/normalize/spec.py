@@ -15,7 +15,9 @@ from cdos.catalog.models import DataType, MappingVersion, ProfileVersion, Transf
 from cdos.schema.ocsf import OCSF_VERSION, load_ocsf_schema
 
 SUPPORTED_CLASSES = frozenset({"api_activity", "authentication", "network_activity"})
-RESERVED_TARGETS = frozenset({"class_uid", "category_uid", "type_uid", "metadata.version"})
+RESERVED_TARGETS = frozenset(
+    {"class_uid", "category_uid", "type_uid", "metadata.version", "metadata.profiles"}
+)
 """Set by the engine from the pinned class, never by a mapping."""
 
 _TEXT_BASES = frozenset({"string_t"})
@@ -39,6 +41,7 @@ class MappingSpecErrorCode(StrEnum):
     TRANSFORM_INCOMPATIBLE = "transform_incompatible"
     ENUM_TABLE_INVALID = "enum_table_invalid"
     CONSTANT_INVALID = "constant_invalid"
+    PROFILE_UNDECLARED = "profile_undeclared"
 
 
 class MappingSpecError(ValueError):
@@ -136,9 +139,30 @@ def verify_mapping(mapping: MappingVersion, profile: ProfileVersion) -> None:
         for entry in item.enum_map:
             if entry.native not in native.enum_values or not _target_accepts(spec, entry.target):
                 raise MappingSpecError(MappingSpecErrorCode.ENUM_TABLE_INVALID, label)
+    _check_profiles(mapping)
     for constant in mapping.constants:
         if constant.target_attribute in RESERVED_TARGETS:
             raise MappingSpecError(MappingSpecErrorCode.RESERVED_TARGET, constant.target_attribute)
         spec = resolve_target(target.class_ref, constant.target_attribute)
         if not _target_accepts(spec, constant.value):
             raise MappingSpecError(MappingSpecErrorCode.CONSTANT_INVALID, constant.target_attribute)
+
+
+def _check_profiles(mapping: MappingVersion) -> None:
+    """A mapping that declares OCSF profiles must declare every profile its targets use.
+
+    Profiles must belong to the pinned class. Mappings that declare no profile (all revisions
+    before ENG-031) are not checked, so their outputs are unchanged.
+    """
+    if not mapping.ocsf_profiles:
+        return
+    definition: dict[str, Any] = load_ocsf_schema().classes[mapping.target_schema.class_ref]
+    declared = set(mapping.ocsf_profiles)
+    if not declared <= set(definition.get("profiles", ())):
+        raise MappingSpecError(MappingSpecErrorCode.PROFILE_UNDECLARED, mapping.mapping_id)
+    targets = [m.target_attribute for m in mapping.field_mappings]
+    targets += [c.target_attribute for c in mapping.constants]
+    for target in targets:
+        profile = definition["attributes"][target.split(".", 1)[0]].get("profile")
+        if profile is not None and profile not in declared:
+            raise MappingSpecError(MappingSpecErrorCode.PROFILE_UNDECLARED, target)

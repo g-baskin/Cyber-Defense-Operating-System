@@ -1,0 +1,28 @@
+{
+  "test_id": "V16",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-001"
+  ],
+  "threat_ids": [
+    "AI-T01"
+  ],
+  "engineering_task_ids": [
+    "ENG-030"
+  ],
+  "expected_outcome": "Two-tenant synthetic AI inventory with explicit unknown and shadow assets; one use case fully linked to owner, data classes, risk tier, system, model, provider, memory store, evaluation and agent.",
+  "actual_outcome": "tests/test_ai_fixture.py: tenant A use case fully_linked with no missing links; tenant B use case reports missing owner, risk_tier, provider and evaluation and a shadow model as an explicit unknown; matches hand-authored expected/linkage-v1.json.",
+  "commit": "4aa2255984524883788e3d975810d1ad0242f078",
+  "artifact_digests": {
+    "fixtures/f14/manifest.json": "97eeff1dbe8635b83475f2acce7f1539ef957b63a71bfdd701cd2bf8a424927d"
+  },
+  "fixture_revision": "F14-ai-fixture-v1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv run --frozen, no database (ENG-030/031 code is pure; 104 PostgreSQL integration tests skipped), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T05:15:50Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Inventory declarations are validated in memory; F14 does not exercise the ENG-029 database service.",
+    "Local run on a non-pinned interpreter; hosted CI is authoritative. Independent review has not been performed; profile, mapping and framework mapping remain candidates."
+  ],
+  "exception_id": null
+}

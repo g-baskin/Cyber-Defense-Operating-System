@@ -558,6 +558,8 @@ def _map_fields(
     event["class_uid"] = class_definition["class_uid"]
     event["category_uid"] = class_definition["category_uid"]
     _set(event, "metadata.version", OCSF_VERSION)
+    if mapping.ocsf_profiles:
+        _set(event, "metadata.profiles", list(mapping.ocsf_profiles))
     activity_id = event.get("activity_id")
     if isinstance(activity_id, int) and not isinstance(activity_id, bool):
         event["type_uid"] = event["class_uid"] * 100 + activity_id

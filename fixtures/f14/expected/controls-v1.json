@@ -1,0 +1,102 @@
+{
+  "fixture_id": "F14-agent-control-v1",
+  "execution": "execution_disabled",
+  "outcomes": [
+    {
+      "scenario_id": "a-tool-approval-required",
+      "decision": "denied",
+      "reason": "approval_required",
+      "approval_reason": null
+    },
+    {
+      "scenario_id": "a-tool-delegated",
+      "decision": "denied",
+      "reason": "delegation_denied",
+      "approval_reason": null
+    },
+    {
+      "scenario_id": "a-tool-out-of-scope",
+      "decision": "denied",
+      "reason": "tool_not_in_scope",
+      "approval_reason": null
+    },
+    {
+      "scenario_id": "a-unknown-agent",
+      "decision": "denied",
+      "reason": "unknown_agent",
+      "approval_reason": null
+    },
+    {
+      "scenario_id": "a-approval-valid",
+      "decision": "allowed_contract_only",
+      "reason": "allowed_contract_only",
+      "approval_reason": "approval_valid"
+    },
+    {
+      "scenario_id": "a-approval-self",
+      "decision": "denied",
+      "reason": "approval_invalid",
+      "approval_reason": "self_approval_denied"
+    },
+    {
+      "scenario_id": "a-approval-expired",
+      "decision": "denied",
+      "reason": "approval_invalid",
+      "approval_reason": "approval_expired"
+    },
+    {
+      "scenario_id": "a-approval-consumed",
+      "decision": "denied",
+      "reason": "approval_invalid",
+      "approval_reason": "approval_already_consumed"
+    },
+    {
+      "scenario_id": "a-memory-write",
+      "decision": "denied",
+      "reason": "agent_write_not_permitted",
+      "approval_reason": null
+    },
+    {
+      "scenario_id": "a-memory-cross-tenant",
+      "decision": "denied",
+      "reason": "cross_tenant_denied",
+      "approval_reason": null
+    },
+    {
+      "scenario_id": "b-tool-allowed",
+      "decision": "allowed_contract_only",
+      "reason": "allowed_contract_only",
+      "approval_reason": null
+    },
+    {
+      "scenario_id": "b-tool-field-out-of-scope",
+      "decision": "denied",
+      "reason": "field_out_of_scope",
+      "approval_reason": null
+    },
+    {
+      "scenario_id": "b-tool-classification",
+      "decision": "denied",
+      "reason": "classification_exceeded",
+      "approval_reason": null
+    },
+    {
+      "scenario_id": "b-tool-budget",
+      "decision": "denied",
+      "reason": "budget_exhausted",
+      "approval_reason": null
+    },
+    {
+      "scenario_id": "b-cross-tenant",
+      "decision": "denied",
+      "reason": "cross_tenant_denied",
+      "approval_reason": null
+    },
+    {
+      "scenario_id": "b-memory-unknown-store",
+      "decision": "denied",
+      "reason": "unknown_memory_store",
+      "approval_reason": null
+    }
+  ]
+}

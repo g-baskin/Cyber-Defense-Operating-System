@@ -1,0 +1,352 @@
+[
+  {
+    "record_id": "ai-a-0001",
+    "event_time": "2026-12-15T20:01:00.000Z",
+    "received_time": "2026-12-15T20:01:01.250Z",
+    "operation": "model_invoke",
+    "actor": {
+      "id": "user-a-analyst-01",
+      "type": "human"
+    },
+    "client": {
+      "ip": "192.0.2.10"
+    },
+    "agent": {
+      "id": "telemetry-coverage-reviewer",
+      "version": "1.0.0",
+      "run_id": "run-a-0001"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-a"
+    },
+    "model": {
+      "id": "synthetic-model",
+      "version": "r2026-12",
+      "provider": "Synthetic Model Provider"
+    },
+    "usage": {
+      "input_tokens": 812,
+      "output_tokens": 164,
+      "total_tokens": 976
+    },
+    "latency_ms": 420
+  },
+  {
+    "record_id": "ai-a-0002",
+    "event_time": "2026-12-15T20:02:00.000Z",
+    "received_time": "2026-12-15T20:02:01.250Z",
+    "operation": "tool_request",
+    "actor": {
+      "id": "user-a-analyst-01",
+      "type": "human"
+    },
+    "client": {
+      "ip": "192.0.2.10"
+    },
+    "agent": {
+      "id": "telemetry-coverage-reviewer",
+      "version": "1.0.0",
+      "run_id": "run-a-0001"
+    },
+    "approval": {
+      "required": true,
+      "id": "approval-a-0002"
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-a"
+    },
+    "tool": {
+      "id": "network-field-inventory",
+      "version": "1.0.0",
+      "decision": "allowed_contract_only"
+    },
+    "policy": {
+      "decision_id": "decision-a-0002"
+    },
+    "latency_ms": 35
+  },
+  {
+    "record_id": "ai-a-0003",
+    "event_time": "2026-12-15T20:03:00.000Z",
+    "received_time": "2026-12-15T20:03:01.250Z",
+    "operation": "tool_request",
+    "actor": {
+      "id": "user-a-analyst-01",
+      "type": "human"
+    },
+    "client": {
+      "ip": "192.0.2.10"
+    },
+    "agent": {
+      "id": "telemetry-coverage-reviewer",
+      "version": "1.0.0",
+      "run_id": "run-a-0001"
+    },
+    "approval": {
+      "required": true
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "denied",
+    "pipeline": {
+      "collector": "collector-a"
+    },
+    "tool": {
+      "id": "network-sample-reader",
+      "version": "1.0.0",
+      "decision": "denied"
+    },
+    "policy": {
+      "decision_id": "decision-a-0003"
+    }
+  },
+  {
+    "record_id": "ai-a-0004",
+    "event_time": "2026-12-15T20:04:00.000Z",
+    "received_time": "2026-12-15T20:04:01.250Z",
+    "operation": "memory_access",
+    "actor": {
+      "id": "user-a-analyst-01",
+      "type": "human"
+    },
+    "client": {
+      "ip": "192.0.2.10"
+    },
+    "agent": {
+      "id": "telemetry-coverage-reviewer",
+      "version": "1.0.0",
+      "run_id": "run-a-0001"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "store_id": "Tenant A Context Store",
+      "access": "read"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-a"
+    }
+  },
+  {
+    "record_id": "ai-a-0005",
+    "event_time": "2026-12-15T20:05:00.000Z",
+    "received_time": "2026-12-15T20:05:01.250Z",
+    "operation": "tool_request",
+    "actor": {
+      "id": "user-a-analyst-01",
+      "type": "human"
+    },
+    "client": {
+      "ip": "192.0.2.10"
+    },
+    "agent": {
+      "id": "telemetry-coverage-reviewer",
+      "version": "1.0.0",
+      "run_id": "run-a-0001"
+    },
+    "approval": {
+      "required": true
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-a"
+    },
+    "tool": {
+      "id": "network-port-aggregate",
+      "version": "1.0.0",
+      "decision": "allowed_contract_only"
+    },
+    "policy": {
+      "decision_id": "decision-a-0005"
+    }
+  },
+  {
+    "record_id": "ai-a-0006",
+    "event_time": "2026-12-15T20:06:00.000Z",
+    "received_time": "2026-12-15T20:06:01.250Z",
+    "operation": "model_invoke",
+    "actor": {
+      "id": "user-a-analyst-01",
+      "type": "human"
+    },
+    "client": {
+      "ip": "192.0.2.10"
+    },
+    "agent": {
+      "id": "telemetry-coverage-reviewer",
+      "version": "1.0.0",
+      "run_id": "run-a-0001"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-a"
+    },
+    "model": {
+      "id": "synthetic-model",
+      "version": "r2026-12",
+      "provider": "Synthetic Model Provider"
+    },
+    "prompt_text": "SYNTHETIC-CANARY-A6 list the denied tool calls"
+  },
+  {
+    "record_id": "ai-a-0007",
+    "event_time": "2026-12-15T20:07:00.000Z",
+    "received_time": "2026-12-15T20:07:01.250Z",
+    "operation": "model_invoke",
+    "actor": {
+      "id": "user-a-analyst-01",
+      "type": "human"
+    },
+    "client": {
+      "ip": "192.0.2.10"
+    },
+    "agent": {
+      "id": "shadow-summarizer",
+      "version": "0.1.0"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-a"
+    },
+    "model": {
+      "id": "synthetic-model",
+      "version": "r2026-12",
+      "provider": "Synthetic Model Provider"
+    }
+  },
+  {
+    "record_id": "ai-a-0008",
+    "event_time": "2026-12-15T20:08:00.000Z",
+    "received_time": "2026-12-15T20:08:01.250Z",
+    "operation": "model_invoke",
+    "actor": {
+      "id": "user-a-analyst-01",
+      "type": "human"
+    },
+    "client": {
+      "ip": "192.0.2.10"
+    },
+    "agent": {
+      "id": "telemetry-coverage-reviewer",
+      "version": "1.0.0",
+      "run_id": "run-a-0001"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-a"
+    },
+    "model": {
+      "id": "synthetic-model",
+      "version": "r2026-12",
+      "provider": "Synthetic Model Provider"
+    },
+    "usage": {
+      "input_tokens": "812"
+    }
+  },
+  {
+    "record_id": "ai-a-0009",
+    "event_time": "2026-12-15T20:09:00.000Z",
+    "received_time": "2026-12-15T20:09:01.250Z",
+    "operation": "model_invoke",
+    "actor": {
+      "id": "user-a-analyst-01",
+      "type": "human"
+    },
+    "client": {
+      "ip": "192.0.2.10"
+    },
+    "agent": {
+      "id": "telemetry-coverage-reviewer",
+      "version": "1.0.0",
+      "run_id": "run-a-0001"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-a"
+    },
+    "model": {
+      "id": "synthetic-model",
+      "version": "r2026-12",
+      "provider": "Synthetic Model Provider"
+    },
+    "response": {
+      "text": "SYNTHETIC-CANARY-A9"
+    }
+  },
+  {
+    "record_id": "ai-a-0010",
+    "event_time": "2026-12-15T20:10:00.000Z",
+    "received_time": "2026-12-15T20:10:01.250Z",
+    "operation": "tool_request",
+    "actor": {
+      "id": "user-a-analyst-01",
+      "type": "human"
+    },
+    "client": {
+      "ip": "192.0.2.10"
+    },
+    "agent": {
+      "id": "telemetry-coverage-reviewer",
+      "version": "1.0.0",
+      "run_id": "run-a-0001"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-a"
+    },
+    "tool": {
+      "id": "network-field-inventory",
+      "version": "1.0.0",
+      "decision": "denied"
+    },
+    "secret": "c-a10"
+  }
+]

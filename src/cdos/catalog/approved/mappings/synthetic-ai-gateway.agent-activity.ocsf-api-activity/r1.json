@@ -1,0 +1,305 @@
+{
+  "revision": 1,
+  "supersedes": null,
+  "synthetic": true,
+  "sources": [
+    {
+      "url": "https://github.com/g-baskin/Cyber-Defense-Operating-System/blob/main/docs/evidence/ENG-030-031-AI-FIXTURE-TELEMETRY.md",
+      "title": "CDOS ENG-031 synthetic AI gateway to OCSF api_activity mapping",
+      "publisher": "CDOS contributors",
+      "document_version": "r1",
+      "retrieved_on": "2026-12-16",
+      "access": "public",
+      "rights": "cdos_original",
+      "license_spdx": null,
+      "snapshot_sha256": null
+    },
+    {
+      "url": "https://github.com/ocsf/ocsf-schema/releases/tag/1.10",
+      "title": "OCSF schema release 1.10 (api_activity class, ai_operation profile)",
+      "publisher": "OCSF project",
+      "document_version": "1.10.0",
+      "retrieved_on": "2026-12-16",
+      "access": "public",
+      "rights": "open_license",
+      "license_spdx": "Apache-2.0",
+      "snapshot_sha256": null
+    }
+  ],
+  "limitations": [
+    "Synthetic candidate only; not reviewed or approved for assessment use.",
+    "OCSF 1.10.0 has no AI activity class; events use API Activity (6003) with the ai_operation and security_control profiles declared in metadata.profiles.",
+    "activity_id is the declared constant 99 (Other): agent operations have no specific API Activity verb.",
+    "approval.id, approval.required, memory.store_id and memory.access have no scalar api_activity target and are preserved natively for CDOS reconciliation and coverage.",
+    "OCSF message_context.prompt_text and response_text are never targeted; only token counts are mapped.",
+    "allowed_contract_only projects to permission_result_id Allowed (1); no tool executed in P1.",
+    "message_context.service.name is a declared constant naming the gateway, required by the OCSF message_context constraint; it is not a native value."
+  ],
+  "review": {
+    "status": "candidate",
+    "author": "cdos:eng-031-builder",
+    "reviewer": null,
+    "reviewed_on": null,
+    "decision_note": null
+  },
+  "content_digest": "fba7ef0e469cd26d2f1498d9ac14cc5f15026f5827df2ae90d84da1c7cd6a63a",
+  "record_format": "cdos.catalog.mapping/v1",
+  "mapping_id": "synthetic-ai-gateway.agent-activity.ocsf-api-activity",
+  "profile_id": "synthetic-ai-gateway.agent-activity",
+  "profile_revision": 1,
+  "target_schema": {
+    "name": "ocsf",
+    "version": "1.10.0",
+    "artifact_commit": "2d209039d9c476ab76e83fb58b6f99374d40a994",
+    "class_ref": "api_activity"
+  },
+  "field_mappings": [
+    {
+      "native_path": "actor.id",
+      "target_attribute": "actor.user.uid",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "actor.type",
+      "target_attribute": "actor.user.type_id",
+      "transform": "enum_translation",
+      "semantic_loss": "human projects to User (1) and service to Service (4).",
+      "enum_map": [
+        {
+          "native": "human",
+          "target": 1
+        },
+        {
+          "native": "service",
+          "target": 4
+        },
+        {
+          "native": "unknown",
+          "target": 0
+        }
+      ]
+    },
+    {
+      "native_path": "agent.id",
+      "target_attribute": "ai_agent.uid",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "agent.run_id",
+      "target_attribute": "ai_agent.instance_uid",
+      "transform": "direct",
+      "semantic_loss": "A run identifier is ephemeral and is not the agent identity.",
+      "enum_map": []
+    },
+    {
+      "native_path": "agent.version",
+      "target_attribute": "ai_agent.version",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "client.ip",
+      "target_attribute": "src_endpoint.ip",
+      "transform": "ip_validation",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "event_time",
+      "target_attribute": "time",
+      "transform": "time_normalization",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "latency_ms",
+      "target_attribute": "duration",
+      "transform": "direct",
+      "semantic_loss": "Gateway handling time only; not end-to-end latency.",
+      "enum_map": []
+    },
+    {
+      "native_path": "model.id",
+      "target_attribute": "ai_model.name",
+      "transform": "direct",
+      "semantic_loss": "The gateway model label is projected as the OCSF model name; it may be a mutable alias.",
+      "enum_map": []
+    },
+    {
+      "native_path": "model.provider",
+      "target_attribute": "ai_model.ai_provider",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "model.version",
+      "target_attribute": "ai_model.version",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "operation",
+      "target_attribute": "api.operation",
+      "transform": "enum_translation",
+      "semantic_loss": null,
+      "enum_map": [
+        {
+          "native": "approval_check",
+          "target": "approval_check"
+        },
+        {
+          "native": "memory_access",
+          "target": "memory_access"
+        },
+        {
+          "native": "model_invoke",
+          "target": "model_invoke"
+        },
+        {
+          "native": "tool_request",
+          "target": "tool_request"
+        }
+      ]
+    },
+    {
+      "native_path": "outcome",
+      "target_attribute": "status_id",
+      "transform": "enum_translation",
+      "semantic_loss": "denied and error both project to Failure (2).",
+      "enum_map": [
+        {
+          "native": "denied",
+          "target": 2
+        },
+        {
+          "native": "error",
+          "target": 2
+        },
+        {
+          "native": "succeeded",
+          "target": 1
+        },
+        {
+          "native": "unknown",
+          "target": 0
+        }
+      ]
+    },
+    {
+      "native_path": "policy.decision_id",
+      "target_attribute": "policy.uid",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "received_time",
+      "target_attribute": "metadata.received_time",
+      "transform": "time_normalization",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "record_id",
+      "target_attribute": "metadata.original_event_uid",
+      "transform": "direct",
+      "semantic_loss": "Record identifiers are unique only within one gateway.",
+      "enum_map": []
+    },
+    {
+      "native_path": "tool.decision",
+      "target_attribute": "ai_status.permission_result_id",
+      "transform": "enum_translation",
+      "semantic_loss": "allowed_contract_only projects to Allowed (1) but means a contract-only decision with execution disabled; not_evaluated projects to Unknown (0).",
+      "enum_map": [
+        {
+          "native": "allowed_contract_only",
+          "target": 1
+        },
+        {
+          "native": "denied",
+          "target": 2
+        },
+        {
+          "native": "not_evaluated",
+          "target": 0
+        }
+      ]
+    },
+    {
+      "native_path": "tool.id",
+      "target_attribute": "ai_capability.name",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "tool.version",
+      "target_attribute": "ai_capability.version",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    },
+    {
+      "native_path": "usage.input_tokens",
+      "target_attribute": "message_context.prompt_tokens",
+      "transform": "direct",
+      "semantic_loss": "Count only; no prompt content is mapped or retained.",
+      "enum_map": []
+    },
+    {
+      "native_path": "usage.output_tokens",
+      "target_attribute": "message_context.completion_tokens",
+      "transform": "direct",
+      "semantic_loss": "Count only; no response content is mapped or retained.",
+      "enum_map": []
+    },
+    {
+      "native_path": "usage.total_tokens",
+      "target_attribute": "message_context.total_tokens",
+      "transform": "direct",
+      "semantic_loss": null,
+      "enum_map": []
+    }
+  ],
+  "unmapped_native_paths": [
+    "approval.id",
+    "approval.required",
+    "memory.access",
+    "memory.store_id",
+    "pipeline.collector"
+  ],
+  "constants": [
+    {
+      "target_attribute": "activity_id",
+      "value": 99
+    },
+    {
+      "target_attribute": "metadata.product.name",
+      "value": "Synthetic AI Gateway"
+    },
+    {
+      "target_attribute": "metadata.product.vendor_name",
+      "value": "CDOS synthetic"
+    },
+    {
+      "target_attribute": "message_context.service.name",
+      "value": "Synthetic AI Gateway"
+    },
+    {
+      "target_attribute": "severity_id",
+      "value": 1
+    }
+  ],
+  "ocsf_profiles": [
+    "ai_operation",
+    "security_control"
+  ]
+}

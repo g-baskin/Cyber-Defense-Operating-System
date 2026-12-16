@@ -130,6 +130,24 @@ class SemanticRole(StrEnum):
     CLOUD_REGION = "cloud_region"
     REQUEST_IDENTIFIER = "request_identifier"
     RESPONSE_STATUS = "response_status"
+    # ENG-031 AI operation/agent activity roles. Agent, model, tool, memory and approval are
+    # separate assets; a model or tool reference is never an authorization.
+    AGENT_IDENTITY = "agent_identity"
+    AGENT_VERSION = "agent_version"
+    AGENT_RUN = "agent_run"
+    MODEL_IDENTITY = "model_identity"
+    MODEL_VERSION = "model_version"
+    MODEL_PROVIDER = "model_provider"
+    TOOL_IDENTITY = "tool_identity"
+    TOOL_VERSION = "tool_version"
+    TOOL_DECISION = "tool_decision"
+    POLICY_DECISION = "policy_decision"
+    APPROVAL_REQUIRED = "approval_required"
+    APPROVAL_REFERENCE = "approval_reference"
+    MEMORY_STORE = "memory_store"
+    MEMORY_ACCESS = "memory_access"
+    TOKEN_COUNT = "token_count"  # noqa: S105 - a semantic role name, not a credential
+    LATENCY = "latency"
     OTHER = "other"
 
 
@@ -403,6 +421,21 @@ class MappingVersion(_VersionedRecord):
     field_mappings: tuple[FieldMapping, ...] = Field(max_length=200)
     unmapped_native_paths: SortedUnique = ()
     constants: tuple[ConstantAssignment, ...] = Field(default=(), max_length=50)
+    ocsf_profiles: SortedUnique = Field(default=(), max_length=10)
+    """OCSF profiles the mapped event declares in ``metadata.profiles`` (ENG-031).
+
+    Empty means the mapping declares none; it is then omitted from the canonical content so
+    revisions written before this field existed keep their digests.
+    """
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_profiles(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        """Omit an empty profile list so revisions written before ENG-031 dump byte-identically
+        and keep their content digests."""
+        data: dict[str, Any] = handler(self)
+        if not self.ocsf_profiles:
+            data.pop("ocsf_profiles", None)
+        return data
 
     @property
     def record_id(self) -> str:

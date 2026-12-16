@@ -1,0 +1,72 @@
+{
+  "use_cases": [
+    {
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "use_case_id": "00000000-0000-4000-8000-0000000a0002",
+      "owner_ref": "owner:detection-engineering",
+      "data_classes": [
+        "security_telemetry"
+      ],
+      "risk_tier": "moderate",
+      "system_ids": [
+        "00000000-0000-4000-8000-0000000a0001"
+      ],
+      "model_ids": [
+        "00000000-0000-4000-8000-0000000a0004"
+      ],
+      "provider_ids": [
+        "00000000-0000-4000-8000-0000000a0003"
+      ],
+      "memory_store_ids": [
+        "00000000-0000-4000-8000-0000000a0005"
+      ],
+      "evaluation_ids": [
+        "00000000-0000-4000-8000-0000000a0006"
+      ],
+      "agent_ids": [
+        "telemetry-coverage-reviewer"
+      ],
+      "tool_ids": [
+        "network-field-inventory"
+      ],
+      "unknowns": [],
+      "missing_links": [],
+      "fully_linked": true
+    },
+    {
+      "tenant_id": "00000000-0000-4000-8000-00000000000b",
+      "use_case_id": "00000000-0000-4000-8000-0000000b0002",
+      "owner_ref": null,
+      "data_classes": [
+        "security_telemetry"
+      ],
+      "risk_tier": "not_assessed",
+      "system_ids": [
+        "00000000-0000-4000-8000-0000000b0001"
+      ],
+      "model_ids": [
+        "00000000-0000-4000-8000-0000000b0003"
+      ],
+      "provider_ids": [],
+      "memory_store_ids": [
+        "00000000-0000-4000-8000-0000000b0004"
+      ],
+      "evaluation_ids": [],
+      "agent_ids": [
+        "ai-gateway-coverage-reviewer"
+      ],
+      "tool_ids": [],
+      "unknowns": [
+        "owner",
+        "risk_tier"
+      ],
+      "missing_links": [
+        "owner",
+        "risk_tier",
+        "provider",
+        "evaluation"
+      ],
+      "fully_linked": false
+    }
+  ]
+}

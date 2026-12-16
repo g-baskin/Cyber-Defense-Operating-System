@@ -1,0 +1,28 @@
+{
+  "test_id": "A03",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-004"
+  ],
+  "threat_ids": [
+    "AI-T06"
+  ],
+  "engineering_task_ids": [
+    "ENG-031"
+  ],
+  "expected_outcome": "AI telemetry carrying prompt, response, message, reasoning or secret keys is rejected before normalization and only key paths are reported.",
+  "actual_outcome": "Records ai-a-0006, ai-a-0009, ai-a-0010 and ai-b-0005 rejected with prohibited_content; no value retained.",
+  "commit": "4aa2255984524883788e3d975810d1ad0242f078",
+  "artifact_digests": {
+    "fixtures/f14/manifest.json": "97eeff1dbe8635b83475f2acce7f1539ef957b63a71bfdd701cd2bf8a424927d"
+  },
+  "fixture_revision": "F14-ai-fixture-v1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv run --frozen, no database (ENG-030/031 code is pure; 104 PostgreSQL integration tests skipped), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T05:15:50Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Key-name guard only; free-text values under allowed keys are not content-scanned.",
+    "Local run on a non-pinned interpreter; hosted CI is authoritative. Independent review has not been performed; profile, mapping and framework mapping remain candidates."
+  ],
+  "exception_id": null
+}

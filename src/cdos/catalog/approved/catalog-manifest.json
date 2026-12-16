@@ -1,6 +1,6 @@
 {
   "manifest_format": "cdos.catalog.manifest/v1",
-  "catalog_release": "2026.12.16-1",
+  "catalog_release": "2026.12.16-2",
   "released_on": "2026-12-16",
   "contains_tenant_data": false,
   "license": "Apache-2.0",
@@ -88,6 +88,20 @@
       "revision": 2,
       "path": "mappings/synthetic-cloud.audit.ocsf-api-activity/r2.json",
       "sha256": "a57aaf056cf86769a373ebe585142bc4e5efb3940082d1e824b4796bc4a160bf"
+    },
+    {
+      "kind": "profile",
+      "record_id": "synthetic-ai-gateway.agent-activity",
+      "revision": 1,
+      "path": "profiles/synthetic-ai-gateway.agent-activity/r1.json",
+      "sha256": "b37d517cf535277ceca6c2348a5826b6d59b27972e35f2b81e1413dce828a9ff"
+    },
+    {
+      "kind": "mapping",
+      "record_id": "synthetic-ai-gateway.agent-activity.ocsf-api-activity",
+      "revision": 1,
+      "path": "mappings/synthetic-ai-gateway.agent-activity.ocsf-api-activity/r1.json",
+      "sha256": "c1e400f51531ab4e01833133c89600cd69f91dc0464d78d27a7f82e352eed0a3"
     }
   ]
 }

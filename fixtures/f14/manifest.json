@@ -1,0 +1,64 @@
+{
+  "fixture_id": "F14-ai-fixture-v1",
+  "status": "synthetic_records_implemented",
+  "tasks": [
+    "ENG-030",
+    "ENG-031"
+  ],
+  "tenants": [
+    "00000000-0000-4000-8000-00000000000a",
+    "00000000-0000-4000-8000-00000000000b"
+  ],
+  "profile_id": "synthetic-ai-gateway.agent-activity",
+  "mapping_id": "synthetic-ai-gateway.agent-activity.ocsf-api-activity",
+  "ocsf_class": "api_activity",
+  "ocsf_profiles": [
+    "ai_operation",
+    "security_control"
+  ],
+  "model_execution": false,
+  "tool_execution": false,
+  "external_provider": false,
+  "external_network": false,
+  "contains_real_data": false,
+  "expected_outcomes": {
+    "control_scenarios": 16,
+    "control_denied": 14,
+    "control_allowed_contract_only": 2,
+    "records_tenant_a": {
+      "accepted": 4,
+      "quarantined": 3,
+      "rejected": 3
+    },
+    "records_tenant_b": {
+      "accepted": 3,
+      "quarantined": 2,
+      "rejected": 1
+    }
+  },
+  "expected_outputs_authored": "hand-authored",
+  "test_ids": [
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07"
+  ],
+  "files": {
+    "expected/controls-v1.json": "46a617830954276c0935b4895d6afd6c9135924447e6ff3793a0f86d5e14edb7",
+    "expected/coverage-v1.json": "70e192c40104690f422a7893cb09be2fe11cdef207e18acaeeaa99213cd028d7",
+    "expected/linkage-v1.json": "07545008cbdafc492b976b6f6ddc8355a4df77dde6e70bd8b84a7c0e08942fe6",
+    "expected/records-tenant-a-v1.json": "f3a1e7a75e3debcf1292c6aaf42b820cce95b8dc9cced43b877840da54d0dbad",
+    "expected/records-tenant-b-v1.json": "32f460ad66e094166da930bea0bf15fd3b701dca9868679ac73d12ef03f2ffce",
+    "inventory-v1.json": "84c0a08be69c7e204ab300a92950515a85a1bf01bd49eede3be32e2d8b644f53",
+    "records/tenant-a-v1.json": "7656f27c34a34ab193c4f9e4e05047d6c012adc30bce0088a07f01af103e9245",
+    "records/tenant-b-v1.json": "b0c6e26e293ccb3dfeffec16da5e8b6bb364205308e606793366241efe606c16",
+    "scenarios-v1.json": "53723dfd7028c7acaa721100e78012a165117b2ab23c0f1e8703612f49585b2d"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "test_id": "V17",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-002"
+  ],
+  "threat_ids": [
+    "AI-T08"
+  ],
+  "engineering_task_ids": [
+    "ENG-030"
+  ],
+  "expected_outcome": "Linked use case evidence feeds the ENG-029 framework evidence assessment; per-identifier status only, no score or conformance; candidate mapping decides nothing unless explicitly allowed.",
+  "actual_outcome": "11 identifiers report evidence_present with allow_candidate; without it all are not_assessed; no unmapped evidence.",
+  "commit": "4aa2255984524883788e3d975810d1ad0242f078",
+  "artifact_digests": {
+    "fixtures/f14/manifest.json": "97eeff1dbe8635b83475f2acce7f1539ef957b63a71bfdd701cd2bf8a424927d"
+  },
+  "fixture_revision": "F14-ai-fixture-v1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv run --frozen, no database (ENG-030/031 code is pure; 104 PostgreSQL integration tests skipped), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T05:15:50Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "evidence_present means a typed evidence reference exists, not that a control operates or a framework is met.",
+    "Local run on a non-pinned interpreter; hosted CI is authoritative. Independent review has not been performed; profile, mapping and framework mapping remain candidates."
+  ],
+  "exception_id": null
+}

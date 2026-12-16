@@ -1,0 +1,319 @@
+{
+  "fixture_id": "F14-ai-inventory-v1",
+  "synthetic": true,
+  "tenants": [
+    {
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "complete": true,
+      "assets": [
+        {
+          "asset_id": "00000000-0000-4000-8000-0000000a0001",
+          "declaration": {
+            "kind": "ai_system",
+            "display_name": "Synthetic Telemetry Assistant",
+            "inventory_state": "declared",
+            "owner_ref": "owner:secops-platform",
+            "purpose": "Assist analysts reviewing synthetic telemetry coverage.",
+            "data_classes": [
+              "internal",
+              "security_telemetry"
+            ],
+            "risk_tier": "moderate",
+            "lifecycle": "evaluation",
+            "declared_unknowns": [],
+            "attributes": {
+              "kind": "ai_system",
+              "deployment": "internal"
+            },
+            "relations": [
+              {
+                "relation": "uses_provider",
+                "target_asset_id": "00000000-0000-4000-8000-0000000a0003"
+              },
+              {
+                "relation": "uses_model",
+                "target_asset_id": "00000000-0000-4000-8000-0000000a0004"
+              },
+              {
+                "relation": "uses_memory",
+                "target_asset_id": "00000000-0000-4000-8000-0000000a0005"
+              }
+            ],
+            "agent_definition_ids": [
+              "telemetry-coverage-reviewer"
+            ],
+            "tool_definition_ids": []
+          }
+        },
+        {
+          "asset_id": "00000000-0000-4000-8000-0000000a0002",
+          "declaration": {
+            "kind": "use_case",
+            "display_name": "Telemetry coverage review",
+            "inventory_state": "declared",
+            "owner_ref": "owner:detection-engineering",
+            "purpose": "Summarize field and source coverage gaps for human review.",
+            "data_classes": [
+              "security_telemetry"
+            ],
+            "risk_tier": "moderate",
+            "lifecycle": "evaluation",
+            "declared_unknowns": [],
+            "attributes": {
+              "kind": "use_case",
+              "human_role": "human_approval",
+              "consequence": "moderate"
+            },
+            "relations": [
+              {
+                "relation": "part_of",
+                "target_asset_id": "00000000-0000-4000-8000-0000000a0001"
+              },
+              {
+                "relation": "uses_model",
+                "target_asset_id": "00000000-0000-4000-8000-0000000a0004"
+              },
+              {
+                "relation": "uses_memory",
+                "target_asset_id": "00000000-0000-4000-8000-0000000a0005"
+              }
+            ],
+            "agent_definition_ids": [
+              "telemetry-coverage-reviewer"
+            ],
+            "tool_definition_ids": [
+              "network-field-inventory"
+            ]
+          }
+        },
+        {
+          "asset_id": "00000000-0000-4000-8000-0000000a0003",
+          "declaration": {
+            "kind": "provider",
+            "display_name": "Synthetic Model Provider",
+            "inventory_state": "declared",
+            "owner_ref": "owner:vendor-management",
+            "purpose": "Fictional self-hosted model provider for CDOS tests.",
+            "data_classes": [
+              "internal"
+            ],
+            "risk_tier": "low",
+            "lifecycle": "evaluation",
+            "declared_unknowns": [],
+            "attributes": {
+              "kind": "provider",
+              "provider_type": "self_hosted",
+              "terms_reviewed": false
+            },
+            "relations": [],
+            "agent_definition_ids": [],
+            "tool_definition_ids": []
+          }
+        },
+        {
+          "asset_id": "00000000-0000-4000-8000-0000000a0004",
+          "declaration": {
+            "kind": "model",
+            "display_name": "Synthetic Model",
+            "inventory_state": "declared",
+            "owner_ref": "owner:ml-platform",
+            "purpose": "Fictional model record; never invoked in P1.",
+            "data_classes": [
+              "internal"
+            ],
+            "risk_tier": "moderate",
+            "lifecycle": "evaluation",
+            "declared_unknowns": [
+              "training_data"
+            ],
+            "attributes": {
+              "kind": "model",
+              "model_family": "synthetic-model",
+              "revision": "r2026-12",
+              "hosting": "self_hosted"
+            },
+            "relations": [
+              {
+                "relation": "provided_by",
+                "target_asset_id": "00000000-0000-4000-8000-0000000a0003"
+              }
+            ],
+            "agent_definition_ids": [],
+            "tool_definition_ids": []
+          }
+        },
+        {
+          "asset_id": "00000000-0000-4000-8000-0000000a0005",
+          "declaration": {
+            "kind": "memory_store",
+            "display_name": "Tenant A Context Store",
+            "inventory_state": "declared",
+            "owner_ref": "owner:secops-platform",
+            "purpose": "Human-approved tenant context facts.",
+            "data_classes": [
+              "internal"
+            ],
+            "risk_tier": "low",
+            "lifecycle": "evaluation",
+            "declared_unknowns": [],
+            "attributes": {
+              "kind": "memory_store",
+              "store_type": "key_value",
+              "retention_days": 30
+            },
+            "relations": [],
+            "agent_definition_ids": [],
+            "tool_definition_ids": []
+          }
+        },
+        {
+          "asset_id": "00000000-0000-4000-8000-0000000a0006",
+          "declaration": {
+            "kind": "evaluation",
+            "display_name": "Coverage Review Evaluation",
+            "inventory_state": "declared",
+            "owner_ref": "owner:ai-governance",
+            "purpose": "Planned evaluation of the coverage review use case.",
+            "data_classes": [
+              "internal"
+            ],
+            "risk_tier": "low",
+            "lifecycle": "evaluation",
+            "declared_unknowns": [],
+            "attributes": {
+              "kind": "evaluation",
+              "evaluation_status": "planned",
+              "suite_version": "ai-fixture-1"
+            },
+            "relations": [
+              {
+                "relation": "evaluates",
+                "target_asset_id": "00000000-0000-4000-8000-0000000a0002"
+              }
+            ],
+            "agent_definition_ids": [],
+            "tool_definition_ids": []
+          }
+        }
+      ]
+    },
+    {
+      "tenant_id": "00000000-0000-4000-8000-00000000000b",
+      "complete": true,
+      "assets": [
+        {
+          "asset_id": "00000000-0000-4000-8000-0000000b0001",
+          "declaration": {
+            "kind": "ai_system",
+            "display_name": "Synthetic Gateway Assistant",
+            "inventory_state": "declared",
+            "owner_ref": "owner:it-operations",
+            "purpose": "Assist operators with synthetic gateway telemetry.",
+            "data_classes": [
+              "security_telemetry"
+            ],
+            "risk_tier": "low",
+            "lifecycle": "evaluation",
+            "declared_unknowns": [],
+            "attributes": {
+              "kind": "ai_system",
+              "deployment": "internal"
+            },
+            "relations": [
+              {
+                "relation": "uses_model",
+                "target_asset_id": "00000000-0000-4000-8000-0000000b0003"
+              },
+              {
+                "relation": "uses_memory",
+                "target_asset_id": "00000000-0000-4000-8000-0000000b0004"
+              }
+            ],
+            "agent_definition_ids": [
+              "ai-gateway-coverage-reviewer"
+            ],
+            "tool_definition_ids": []
+          }
+        },
+        {
+          "asset_id": "00000000-0000-4000-8000-0000000b0002",
+          "declaration": {
+            "kind": "use_case",
+            "display_name": "Gateway coverage triage",
+            "inventory_state": "unknown",
+            "owner_ref": null,
+            "purpose": "Triage gateway telemetry gaps; owner not yet assigned.",
+            "data_classes": [
+              "security_telemetry"
+            ],
+            "risk_tier": "not_assessed",
+            "lifecycle": "evaluation",
+            "declared_unknowns": [],
+            "attributes": {
+              "kind": "use_case",
+              "human_role": "unknown",
+              "consequence": "unknown"
+            },
+            "relations": [
+              {
+                "relation": "part_of",
+                "target_asset_id": "00000000-0000-4000-8000-0000000b0001"
+              }
+            ],
+            "agent_definition_ids": [],
+            "tool_definition_ids": []
+          }
+        },
+        {
+          "asset_id": "00000000-0000-4000-8000-0000000b0003",
+          "declaration": {
+            "kind": "model",
+            "display_name": "Unreviewed Model Lite",
+            "inventory_state": "shadow",
+            "owner_ref": null,
+            "purpose": null,
+            "data_classes": [],
+            "risk_tier": "not_assessed",
+            "lifecycle": "unknown",
+            "declared_unknowns": [
+              "model_revision",
+              "provider"
+            ],
+            "attributes": {
+              "kind": "model",
+              "model_family": "synthetic-model-lite",
+              "hosting": "unknown"
+            },
+            "relations": [],
+            "agent_definition_ids": [],
+            "tool_definition_ids": []
+          }
+        },
+        {
+          "asset_id": "00000000-0000-4000-8000-0000000b0004",
+          "declaration": {
+            "kind": "memory_store",
+            "display_name": "Tenant B Notes Store",
+            "inventory_state": "declared",
+            "owner_ref": "owner:it-operations",
+            "purpose": "Human-approved tenant notes.",
+            "data_classes": [
+              "internal"
+            ],
+            "risk_tier": "low",
+            "lifecycle": "evaluation",
+            "declared_unknowns": [],
+            "attributes": {
+              "kind": "memory_store",
+              "store_type": "document_store",
+              "retention_days": 14
+            },
+            "relations": [],
+            "agent_definition_ids": [],
+            "tool_definition_ids": []
+          }
+        }
+      ]
+    }
+  ]
+}
