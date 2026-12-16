@@ -186,6 +186,7 @@ class TimeQuality(_Frozen):
         "no_events_in_window_longer_than_cadence",
         "window_shorter_than_cadence",
         "observation_incomplete",
+        "last_seen_unknown",
     ]
     duplicates: int | None
     dropped: int | None
@@ -249,6 +250,11 @@ class Coverage(_Frozen):
     tenant_id: UUID
     population_known: bool
     population_reason: Literal["inventory_complete", "inventory_partial", "inventory_absent"]
+    window_start: datetime
+    window_end: datetime
+    reference_time: datetime
+    window_mismatch: int
+    """Sources whose only assessments cover another window; counted as unknown when eligible."""
     eligible: int | None
     eligibility_unknown: int
     ineligible: int

@@ -402,7 +402,9 @@ def _metrics(
     accepted = [event for event in events if event.status == "accepted"]
     duplicates = len(accepted) - len({_event_digest(e) for e in accepted}) if events else None
     count = result.matched_count
-    stale, stale_reason = _stale(profile_cadence, cadence, complete, last_seen, window)
+    stale, stale_reason = _stale(
+        profile_cadence, cadence, complete, last_seen, window, result.supports_no_matches
+    )
     if not complete or count is None:
         dropped, dropped_reason = None, "observation_incomplete"
     elif declared_emitted is None:
@@ -448,6 +450,7 @@ def _stale(
     complete: bool,
     last_seen: datetime | None,
     window: HealthWindow,
+    verified_zero: bool,
 ) -> tuple[AxisState, str]:
     if profile_cadence is Cadence.EVENT_DRIVEN:
         return AxisState.NOT_APPLICABLE, "event_driven_sparse"
@@ -462,6 +465,9 @@ def _stale(
         if window.reference_time - last_seen > limit:
             return AxisState.YES, "last_seen_beyond_cadence"
         return AxisState.NO, "last_seen_within_cadence"
+    if not verified_zero:
+        # Matches without source times, or a metadata-only result: absence is not verified.
+        return AxisState.UNKNOWN, "last_seen_unknown"
     if window.end - window.start >= limit:
         return AxisState.YES, "no_events_in_window_longer_than_cadence"
     return AxisState.UNKNOWN, "window_shorter_than_cadence"
@@ -471,6 +477,7 @@ def compute_coverage(
     tenant_id: UUID,
     population: Sequence[SourceRecord] | None,
     *,
+    window: HealthWindow,
     truncated: bool,
     assessments: Sequence[HealthAssessment],
 ) -> Coverage:
@@ -478,12 +485,22 @@ def compute_coverage(
 
     The numerator counts only ``observed: yes`` (and separately ``adequate: yes``) assessments.
     An absent or truncated inventory leaves the denominator unknown and no percentage.
+    Only assessments for exactly ``window`` (start, end and reference time) count; any other
+    assessment is set aside as ``window_mismatch`` and its source stays unknown.
     """
     by_source: dict[UUID, HealthAssessment] = {}
+    mismatched: set[UUID] = set()
     assessment: HealthAssessment | None
     for assessment in assessments:
         if assessment.tenant_id != tenant_id:
             raise HealthInputError("assessment belongs to another tenant")
+        if (assessment.window_start, assessment.window_end, assessment.reference_time) != (
+            window.start,
+            window.end,
+            window.reference_time,
+        ):
+            mismatched.add(assessment.source_id)
+            continue
         if assessment.source_id in by_source:
             raise HealthInputError("one assessment per source")
         by_source[assessment.source_id] = assessment
@@ -521,6 +538,10 @@ def compute_coverage(
         tenant_id=tenant_id,
         population_known=known,
         population_reason=reason,  # type: ignore[arg-type]
+        window_start=window.start,
+        window_end=window.end,
+        reference_time=window.reference_time,
+        window_mismatch=len(mismatched - set(by_source)),
         eligible=denominator,
         eligibility_unknown=eligibility_unknown,
         ineligible=ineligible,

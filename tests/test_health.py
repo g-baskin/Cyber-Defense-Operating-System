@@ -407,7 +407,9 @@ def coverage_population() -> tuple[list[Any], list[HealthAssessment]]:
 
 def test_coverage_known_denominator_verified_numerator_and_unknowns() -> None:
     population, assessments = coverage_population()
-    coverage = compute_coverage(TENANT, population, truncated=False, assessments=assessments)
+    coverage = compute_coverage(
+        TENANT, population, window=WINDOW, truncated=False, assessments=assessments
+    )
     assert coverage.population_known and coverage.eligible == 4
     assert coverage.observed == Ratio(numerator=1, denominator=4, percent="25.00")
     assert coverage.adequate == Ratio(numerator=1, denominator=4, percent="25.00")
@@ -418,15 +420,19 @@ def test_coverage_known_denominator_verified_numerator_and_unknowns() -> None:
 
 def test_coverage_has_no_percentage_without_a_known_nonzero_denominator() -> None:
     population, assessments = coverage_population()
-    absent = compute_coverage(TENANT, None, truncated=False, assessments=assessments)
+    absent = compute_coverage(TENANT, None, window=WINDOW, truncated=False, assessments=assessments)
     assert absent.eligible is None and absent.observed.percent is None
     assert absent.population_reason == "inventory_absent"
-    partial = compute_coverage(TENANT, population, truncated=True, assessments=assessments)
+    partial = compute_coverage(
+        TENANT, population, window=WINDOW, truncated=True, assessments=assessments
+    )
     assert partial.eligible is None and partial.observed.percent is None
     assert partial.observed.numerator == 1 and partial.population_reason == "inventory_partial"
-    empty = compute_coverage(TENANT, [], truncated=False, assessments=[])
+    empty = compute_coverage(TENANT, [], window=WINDOW, truncated=False, assessments=[])
     assert empty.eligible == 0 and empty.observed.percent is None
-    only_out = compute_coverage(TENANT, population[4:], truncated=False, assessments=[])
+    only_out = compute_coverage(
+        TENANT, population[4:], window=WINDOW, truncated=False, assessments=[]
+    )
     assert only_out.eligible == 0 and only_out.observed.percent is None
     with pytest.raises(ValueError):
         Ratio(numerator=1, denominator=0, percent="100.00")
@@ -435,11 +441,13 @@ def test_coverage_has_no_percentage_without_a_known_nonzero_denominator() -> Non
 def test_coverage_rejects_cross_tenant_and_duplicate_inputs() -> None:
     population, assessments = coverage_population()
     with pytest.raises(HealthInputError):
-        compute_coverage(OTHER_TENANT, population, truncated=False, assessments=[])
+        compute_coverage(OTHER_TENANT, population, window=WINDOW, truncated=False, assessments=[])
     with pytest.raises(HealthInputError):
-        compute_coverage(OTHER_TENANT, [], truncated=False, assessments=assessments)
+        compute_coverage(OTHER_TENANT, [], window=WINDOW, truncated=False, assessments=assessments)
     with pytest.raises(HealthInputError):
-        compute_coverage(TENANT, population, truncated=False, assessments=assessments * 2)
+        compute_coverage(
+            TENANT, population, window=WINDOW, truncated=False, assessments=assessments * 2
+        )
 
 
 # -- binding, determinism and evidence draft (V10 contract, S07a) ------------------------------
@@ -495,3 +503,73 @@ def test_assessment_is_deterministic_and_drafts_assessment_output() -> None:
     assert versions["evaluator"] == "eng014-health-1"
     assert versions["mapping_digest"] == MAPPING.content_digest
     assert versions["profile_digest"] == PROFILE.content_digest
+
+
+def test_stale_is_unknown_without_last_seen_or_verified_zero() -> None:
+    record = source()
+    cadence = CadenceDeclaration(expected_interval=timedelta(minutes=5))
+    # Complete result with matches but no event times and no source time bounds.
+    matched = result(record, QueryState.COMPLETE, 2)
+    metrics = assess(
+        source=record, result=matched, profile=periodic_profile(), cadence=cadence
+    ).observed
+    assert metrics is not None and metrics.last_seen is None
+    assert (metrics.time_quality.stale, metrics.time_quality.stale_reason) == (
+        UNKNOWN,
+        "last_seen_unknown",
+    )
+    meta = result(record, QueryState.COMPLETE, operation=QueryOperation.METADATA)
+    metrics = assess(
+        source=record, result=meta, profile=periodic_profile(), cadence=cadence
+    ).observed
+    assert metrics is not None
+    assert (metrics.time_quality.stale, metrics.time_quality.stale_reason) == (
+        UNKNOWN,
+        "last_seen_unknown",
+    )
+
+
+def test_coverage_sets_aside_assessments_from_another_window() -> None:
+    day_one, day_two = source(IDS[0]), source(IDS[1])
+    events = normalize(clean_records(2), MAPPING, CATALOG)
+    current = assess(source=day_one, result=result(day_one, QueryState.COMPLETE, 2), events=events)
+    shift = timedelta(days=1)
+    next_day = HealthWindow(
+        start=WINDOW.start + shift, end=WINDOW.end + shift, reference_time=WINDOW.end + shift
+    )
+    other = assess_source_health(
+        source=day_two,
+        window=next_day,
+        profile=PROFILE,
+        profile_status=ReviewStatus.APPROVED,
+        profile_lookup_complete=True,
+        mapping=MAPPING,
+        binding_present=True,
+        result=None,
+    )
+    assert state(other, AxisName.OBSERVED) == (UNKNOWN, AxisReason.NOT_QUERIED)
+    observed_other = current.model_copy(
+        update={
+            "source_id": day_two.source_id,
+            "window_start": next_day.start,
+            "window_end": next_day.end,
+            "reference_time": next_day.reference_time,
+        }
+    )
+    coverage = compute_coverage(
+        TENANT,
+        [day_one, day_two],
+        window=WINDOW,
+        truncated=False,
+        assessments=[current, observed_other],
+    )
+    assert coverage.eligible == 2 and coverage.window_mismatch == 1
+    assert coverage.observed == Ratio(numerator=1, denominator=2, percent="50.00")
+    assert coverage.unknown_source_ids == (day_two.source_id,)
+    assert (coverage.window_start, coverage.window_end) == (WINDOW.start, WINDOW.end)
+    # An assessment from another day never satisfies or duplicates the current window.
+    stale_copy = observed_other.model_copy(update={"source_id": day_one.source_id})
+    again = compute_coverage(
+        TENANT, [day_one], window=WINDOW, truncated=False, assessments=[current, stale_copy]
+    )
+    assert again.observed.numerator == 1 and again.window_mismatch == 0
