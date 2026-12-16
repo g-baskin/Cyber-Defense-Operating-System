@@ -1,0 +1,24 @@
+{
+  "test_id": "V11",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-011"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-021"
+  ],
+  "expected_outcome": "Owner view joins sources to owners with unassigned explicit; history visible only to the authorized role.",
+  "actual_outcome": "Tenant admin sees history and agreement; analyst gets history withheld (None); evidence reviewer denied; cross-tenant, expired principal, history gap and foreign entry rejected. Full run: 931 passed, 88 skipped.",
+  "commit": "754840e75d247ffdca3b4c782f6e9608e467b805",
+  "artifact_digests": {},
+  "fixture_revision": "F02/F03 tenants A and B, F04 tenant A; synthetic-idp.authentication and synthetic-cloud.audit r2 candidates promoted in memory; r1 replayed",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database (88 PostgreSQL integration tests skipped), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Pure owner view; no API route or audit event yet."
+  ],
+  "exception_id": null
+}

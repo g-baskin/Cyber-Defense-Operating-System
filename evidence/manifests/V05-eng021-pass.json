@@ -1,0 +1,26 @@
+{
+  "test_id": "V05",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-005"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-021"
+  ],
+  "expected_outcome": "Every documented field of every record has exactly one class, including conditional applicability.",
+  "actual_outcome": "F02/F03 (tenants A and B) and F04 (tenant A) per-record, per-field classes equal the hand-authored oracle; hand-counted unknown totals 7/7/12/9/16/23. Full run: 931 passed, 88 skipped.",
+  "commit": "754840e75d247ffdca3b4c782f6e9608e467b805",
+  "artifact_digests": {},
+  "fixture_revision": "F02/F03 tenants A and B, F04 tenant A; synthetic-idp.authentication and synthetic-cloud.audit r2 candidates promoted in memory; r1 replayed",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database (88 PostgreSQL integration tests skipped), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Sample-only completeness; no population inference.",
+    "Rule-less prose conditions classify a missing value as unknown.",
+    "r2 profiles/mappings are candidates approved in memory for tests only.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
