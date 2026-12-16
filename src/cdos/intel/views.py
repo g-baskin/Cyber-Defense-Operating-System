@@ -10,7 +10,7 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict
 
 from cdos.intel.correlate import IndicatorMatch
-from cdos.intel.models import IndicatorFeed, IndicatorType
+from cdos.intel.models import IndicatorFeed, IndicatorType, indicator_digest
 
 _MATCH_NAMESPACE = UUID("7b2e41c0-3f5a-5d8e-9a61-0e41c0de0041")
 
@@ -24,6 +24,7 @@ class IndicatorView(_Frozen):
     feed_id: str
     feed_version: str
     indicator_id: str
+    indicator_digest: str
     feed_revision: int
     feed_digest: str
     indicator_type: IndicatorType
@@ -44,6 +45,7 @@ class MatchView(_Frozen):
     feed_id: str
     feed_version: str
     indicator_id: str
+    indicator_digest: str
     feed_revision: int
     indicator_type: IndicatorType
     field_path: str
@@ -61,6 +63,7 @@ def indicator_rows(feed: IndicatorFeed, tenant_id: UUID, at: datetime) -> tuple[
             feed_id=feed.feed_id,
             feed_version=feed.version,
             indicator_id=item.indicator_id,
+            indicator_digest=indicator_digest(item),
             feed_revision=feed.revision,
             feed_digest=feed.content_digest,
             indicator_type=item.type,
@@ -84,6 +87,7 @@ def match_id(tenant_id: UUID, match: IndicatorMatch) -> UUID:
             match.feed_id,
             match.feed_version,
             match.indicator_id,
+            match.indicator_digest,
             match.field_path,
             match.evaluated_at.isoformat(),
         )

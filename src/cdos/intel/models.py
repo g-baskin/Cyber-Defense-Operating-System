@@ -16,7 +16,7 @@ import hashlib
 import ipaddress
 import json
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from enum import StrEnum
 from typing import Annotated, Final, Literal, Self
 from urllib.parse import urlsplit
@@ -30,6 +30,7 @@ _DOC_NETWORKS: Final = tuple(
     for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24", "2001:db8::/32")
 )
 _DOC_TLDS: Final = ("example", "test")
+_MICROSECOND: Final = timedelta(microseconds=1)
 _LABEL = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 # Generated text may say an indicator matched; it may never assert an incident or a verdict.
 FORBIDDEN_WORDING: Final = re.compile(
@@ -48,6 +49,8 @@ class IntelErrorCode(StrEnum):
     TRANSITION_DENIED = "transition_denied"
     FEED_NOT_APPROVED = "feed_not_approved"
     FORBIDDEN_WORDING = "forbidden_wording"
+    REVIEW_INCOMPLETE = "review_incomplete"
+    INDICATOR_CONFLICT = "indicator_conflict"
     RECORD_INVALID = "record_invalid"
 
 
@@ -152,29 +155,45 @@ class Indicator(_Frozen):
     valid_until: AwareDatetime
     description: str = Field(min_length=5, max_length=300)
 
+    @model_validator(mode="after")
+    def positive_window(self) -> Self:
+        if self.valid_until <= self.valid_from:
+            raise ValueError("valid_until must be after valid_from")
+        return self
+
     def active_at(self, at: datetime) -> bool:
         return self.valid_from <= at < self.valid_until
 
     def decayed_confidence(self, at: datetime) -> int:
-        """Linear integer decay to zero at ``valid_until``; 0 outside the validity window."""
+        """Linear integer decay to zero at ``valid_until``; 0 outside the validity window.
+
+        Computed in whole microseconds (exact integer arithmetic), so sub-second windows decay
+        correctly and the result is identical on every platform.
+        """
         if not self.active_at(at):
             return 0
-        total = int((self.valid_until - self.valid_from).total_seconds())
-        remaining = int((self.valid_until - at).total_seconds())
+        total = (self.valid_until - self.valid_from) // _MICROSECOND
+        if total <= 0:
+            return 0
+        remaining = (self.valid_until - at) // _MICROSECOND
         return (self.confidence * remaining) // total
 
 
+def indicator_digest(item: Indicator) -> str:
+    """SHA-256 of the indicator's canonical content; stored rows and matches pin to it."""
+    body = item.model_dump(mode="json")
+    raw = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
 class Review(_Frozen):
+    """Review record. Its invariants are enforced by ``feed.validate_feed`` with stable codes,
+    so a forged decided review in feed JSON is rejected at acceptance, not just at approval."""
+
     status: ReviewStatus
     author: ActorId
     reviewer: ActorId | None = None
-    reviewed_on: date | None = None
-
-    @model_validator(mode="after")
-    def decided(self) -> Self:
-        if (self.status is ReviewStatus.CANDIDATE) != (self.reviewer is None):
-            raise ValueError("reviewer is set exactly for decided feeds")
-        return self
+    decided_at: AwareDatetime | None = None
 
 
 class IndicatorFeed(_Frozen):

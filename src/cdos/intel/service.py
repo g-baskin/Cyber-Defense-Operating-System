@@ -22,7 +22,7 @@ from cdos.audit.service import AuditedAuthorizationDenied, AuditService, AuditUn
 from cdos.domain.identity import PrincipalContext, Role, TenantResource
 from cdos.intel.correlate import CorrelationReport, correlate
 from cdos.intel.feed import require_approved
-from cdos.intel.models import IndicatorFeed, check_wording
+from cdos.intel.models import IndicatorFeed, IntelError, check_wording
 from cdos.intel.persistence import IntelRepository, PostgresIntelRepository
 from cdos.intel.views import IndicatorView, MatchView, indicator_rows, match_row
 from cdos.normalize import NormalizedEvent
@@ -168,6 +168,7 @@ class IntelService:
                 validator=self._validator,
                 transaction=lambda: self._repo.transaction(tenant_id),
                 operation=operation,
+                passthrough=(IntelError,),
             )
         )
 
@@ -196,6 +197,8 @@ class IntelService:
             raise IntelDenied() from None
         except AuditUnavailable:
             raise IntelAuditUnavailable() from None
+        except IntelError:
+            raise  # stable rejection (for example indicator_conflict); audited as failed
         except Exception:
             _LOGGER.warning("intel_operation_failed")
             raise IntelUnavailable() from None

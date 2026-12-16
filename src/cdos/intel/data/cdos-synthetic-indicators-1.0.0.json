@@ -108,7 +108,7 @@
     "status": "candidate",
     "author": "agent:eng041-builder",
     "reviewer": null,
-    "reviewed_on": null
+    "decided_at": null
   },
-  "content_digest": "1283dfe9b36f504879dbc562f43e6bc7d44c2ef851a38b1ad38cd20607f43321"
+  "content_digest": "30b55b84563eba1427f80dc1f3ee4e65a94276414a87d98da9ea66c6a7749cdf"
 }

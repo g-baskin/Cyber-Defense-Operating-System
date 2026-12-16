@@ -17,6 +17,7 @@ _TENANT_EXPRESSION = "tenant_id = NULLIF(current_setting('cdos.tenant_id', true)
 _TYPES = "'ip', 'domain', 'sha256', 'url'"
 _TABLES = ("intel_indicator", "intel_match")
 _FEED_KEY = ("tenant_id", "feed_id", "feed_version", "indicator_id")
+_DIGEST_KEY = (*_FEED_KEY, "indicator_digest")
 
 
 def upgrade() -> None:
@@ -26,6 +27,7 @@ def upgrade() -> None:
         sa.Column("feed_id", sa.String(64), nullable=False),
         sa.Column("feed_version", sa.String(20), nullable=False),
         sa.Column("indicator_id", sa.String(10), nullable=False),
+        sa.Column("indicator_digest", sa.String(64), nullable=False),
         sa.Column("feed_revision", sa.Integer(), nullable=False),
         sa.Column("feed_digest", sa.String(64), nullable=False),
         sa.Column("indicator_type", sa.String(10), nullable=False),
@@ -38,6 +40,11 @@ def upgrade() -> None:
         sa.Column("recorded_by", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("recorded_at", sa.DateTime(timezone=True), nullable=False),
         sa.PrimaryKeyConstraint(*_FEED_KEY, name="pk_intel_indicator"),
+        # Matches pin the exact stored indicator content through this key.
+        sa.UniqueConstraint(*_DIGEST_KEY, name="uq_intel_indicator_digest"),
+        sa.CheckConstraint(
+            "indicator_digest ~ '^[0-9a-f]{64}$'", name="ck_intel_indicator_content_digest"
+        ),
         sa.CheckConstraint(f"indicator_type IN ({_TYPES})", name="ck_intel_indicator_type"),
         sa.CheckConstraint("confidence BETWEEN 0 AND 100", name="ck_intel_indicator_confidence"),
         sa.CheckConstraint("valid_until > valid_from", name="ck_intel_indicator_window"),
@@ -64,6 +71,7 @@ def upgrade() -> None:
         sa.Column("feed_id", sa.String(64), nullable=False),
         sa.Column("feed_version", sa.String(20), nullable=False),
         sa.Column("indicator_id", sa.String(10), nullable=False),
+        sa.Column("indicator_digest", sa.String(64), nullable=False),
         sa.Column("feed_revision", sa.Integer(), nullable=False),
         sa.Column("indicator_type", sa.String(10), nullable=False),
         sa.Column("field_path", sa.String(60), nullable=False),
@@ -75,8 +83,8 @@ def upgrade() -> None:
         sa.Column("recorded_at", sa.DateTime(timezone=True), nullable=False),
         sa.PrimaryKeyConstraint("tenant_id", "match_id", name="pk_intel_match"),
         sa.ForeignKeyConstraint(
-            list(_FEED_KEY),
-            [f"intel_indicator.{c}" for c in _FEED_KEY],
+            list(_DIGEST_KEY),
+            [f"intel_indicator.{c}" for c in _DIGEST_KEY],
             name="fk_intel_match_indicator_tenant",
         ),
         sa.CheckConstraint("kind = 'matched_indicator'", name="ck_intel_match_kind"),

@@ -18,7 +18,13 @@ from typing import Any, Final, Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from cdos.intel.feed import require_approved
-from cdos.intel.models import Indicator, IndicatorFeed, IndicatorType, check_wording
+from cdos.intel.models import (
+    Indicator,
+    IndicatorFeed,
+    IndicatorType,
+    check_wording,
+    indicator_digest,
+)
 from cdos.normalize import NormalizedEvent
 
 SHA256_ALGORITHM_ID: Final = 3  # OCSF fingerprint algorithm_id for SHA-256
@@ -59,6 +65,7 @@ class IndicatorMatch(_Frozen):
     feed_version: str
     feed_revision: int
     indicator_id: str
+    indicator_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     indicator_type: IndicatorType
     field_path: str
     base_confidence: int = Field(ge=0, le=100)
@@ -187,6 +194,7 @@ def _evaluate(
                     feed_version=feed.version,
                     feed_revision=feed.revision,
                     indicator_id=item.indicator_id,
+                    indicator_digest=indicator_digest(item),
                     indicator_type=kind,
                     field_path=path,
                     base_confidence=item.confidence,

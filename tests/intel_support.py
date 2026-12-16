@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import health_support as h
@@ -13,7 +13,7 @@ from cdos.normalize import NormalizedEvent
 
 AT = datetime(2026, 1, 31, tzinfo=UTC)
 REVIEWER = "maintainer:intel-reviewer"
-DAY = date(2026, 12, 16)
+DAY = datetime(2026, 12, 16, 9, 30, tzinfo=UTC)  # human review decision time
 
 
 def approved_feed() -> IndicatorFeed:

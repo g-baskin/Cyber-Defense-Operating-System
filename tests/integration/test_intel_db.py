@@ -15,7 +15,7 @@ import pytest
 import sqlalchemy as sa
 from fastapi.testclient import TestClient
 from harness import TENANT_A, TENANT_B, IdentityHarness
-from intel_support import AT, approved_feed, f01_events
+from intel_support import AT, DAY, REVIEWER, approved_feed, f01_events
 from psycopg.rows import dict_row
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
@@ -24,7 +24,7 @@ from cdos.api.app import create_app
 from cdos.api.routes import WorkspaceServices
 from cdos.audit.persistence import PostgresAuditAppender
 from cdos.audit.service import AuditService
-from cdos.intel import load_synthetic_feed
+from cdos.intel import IntelError, IntelErrorCode, approve, load_synthetic_feed, seal
 from cdos.intel.persistence import PostgresIntelRepository
 from cdos.intel.service import IntelDenied, IntelService
 from cdos.persistence.database import tenant_transaction
@@ -92,6 +92,18 @@ def test_intel_import_correlate_isolation_and_api(
     _, a_matches = service.correlate_and_record(a_admin, f01_events(), feed, AT)
     assert [(m.record_ref, m.decayed_confidence) for m in a_matches] == [("a-f01-0001", 40)]
 
+    # Same feed version and indicator IDs with different content: rejected, nothing changes.
+    original = load_synthetic_feed()
+    items = list(original.indicators)
+    items[0] = items[0].model_copy(update={"confidence": 81})
+    altered = approve(seal(original.model_copy(update={"indicators": tuple(items)})), REVIEWER, DAY)
+    with pytest.raises(IntelError) as conflict:
+        service.import_feed(a_admin, altered)
+    assert conflict.value.code is IntelErrorCode.INDICATOR_CONFLICT
+    stored = service.list_indicators(a_admin, UUID(str(TENANT_A.tenant_id)))
+    assert len(stored) == 7 and stored[0].confidence == 80
+    assert stored[0].indicator_digest == a_matches[0].indicator_digest
+
     # Forced RLS: B sees only its own indicators and none of A's matches.
     tenant_b = UUID(str(TENANT_B.tenant_id))
     assert len(service.list_indicators(b_admin, tenant_b)) == 7
@@ -120,6 +132,10 @@ def test_intel_import_correlate_isolation_and_api(
     )
     with pytest.raises(sa.exc.IntegrityError), repo.transaction(tenant_a) as conn:
         repo.insert_matches(conn, [worded], UUID(a_admin.actor_id))
+    # A match must pin the stored indicator's content digest.
+    stale = a_matches[0].model_copy(update={"match_id": UUID(int=2), "indicator_digest": "0" * 64})
+    with pytest.raises(sa.exc.IntegrityError), repo.transaction(tenant_a) as conn:
+        repo.insert_matches(conn, [stale], UUID(a_admin.actor_id))
     # A match must reference an indicator stored for the same tenant (composite FK).
     orphan = a_matches[0].model_copy(update={"tenant_id": tenant_b, "feed_version": "2.0.0"})
     with pytest.raises(sa.exc.IntegrityError), repo.transaction(tenant_b) as conn:

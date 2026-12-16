@@ -8,7 +8,7 @@ invalid or over-long validity windows, duplicates, forbidden wording and digest 
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import datetime, timedelta
 from functools import cache
 from importlib.resources import files
 from typing import Final
@@ -33,7 +33,22 @@ AGENT_NAMESPACE: Final = "agent:"
 _MAX_BYTES: Final = 256 * 1024
 
 
+def _check_review(review: Review) -> None:
+    """Acceptance-time review invariants; applies to every feed, however it was produced."""
+    if review.status is ReviewStatus.CANDIDATE:
+        if review.reviewer is not None or review.decided_at is not None:
+            raise IntelError(IntelErrorCode.REVIEW_INCOMPLETE, "candidate carries a decision")
+        return
+    if review.reviewer is None or review.decided_at is None:
+        raise IntelError(IntelErrorCode.REVIEW_INCOMPLETE, "decision without reviewer or time")
+    if review.reviewer == review.author:
+        raise IntelError(IntelErrorCode.SELF_REVIEW_DENIED)
+    if review.reviewer.startswith(AGENT_NAMESPACE):
+        raise IntelError(IntelErrorCode.AGENT_REVIEW_DENIED)
+
+
 def validate_feed(feed: IndicatorFeed) -> None:
+    _check_review(feed.review)
     seen: set[str] = set()
     keys: set[tuple[str, str]] = set()
     for item in feed.indicators:
@@ -42,7 +57,7 @@ def validate_feed(feed: IndicatorFeed) -> None:
         if normalize_value(item.type, item.value) != item.value:
             raise IntelError(IntelErrorCode.INVALID_VALUE, item.indicator_id)
         span = item.valid_until - item.valid_from
-        if span.total_seconds() <= 0 or span.days > MAX_VALIDITY_DAYS:
+        if span <= timedelta(0) or span > timedelta(days=MAX_VALIDITY_DAYS):
             raise IntelError(IntelErrorCode.INVALID_WINDOW, item.indicator_id)
         check_wording(item.description)
         if item.indicator_id in seen or (item.type.value, item.value) in keys:
@@ -72,7 +87,9 @@ def require_approved(feed: IndicatorFeed) -> None:
         raise IntelError(IntelErrorCode.FEED_NOT_APPROVED, feed.feed_id)
 
 
-def _decide(feed: IndicatorFeed, status: ReviewStatus, reviewer: str, on: date) -> IndicatorFeed:
+def _decide(
+    feed: IndicatorFeed, status: ReviewStatus, reviewer: str, at: datetime
+) -> IndicatorFeed:
     validate_feed(feed)
     if feed.review.status is not ReviewStatus.CANDIDATE:
         raise IntelError(IntelErrorCode.TRANSITION_DENIED, feed.feed_id)
@@ -80,16 +97,16 @@ def _decide(feed: IndicatorFeed, status: ReviewStatus, reviewer: str, on: date) 
         raise IntelError(IntelErrorCode.SELF_REVIEW_DENIED, feed.feed_id)
     if reviewer.startswith(AGENT_NAMESPACE):
         raise IntelError(IntelErrorCode.AGENT_REVIEW_DENIED, feed.feed_id)
-    review = Review(status=status, author=feed.review.author, reviewer=reviewer, reviewed_on=on)
+    review = Review(status=status, author=feed.review.author, reviewer=reviewer, decided_at=at)
     return seal(feed.model_copy(update={"revision": feed.revision + 1, "review": review}))
 
 
-def approve(feed: IndicatorFeed, reviewer: str, on: date) -> IndicatorFeed:
-    return _decide(feed, ReviewStatus.APPROVED, reviewer, on)
+def approve(feed: IndicatorFeed, reviewer: str, at: datetime) -> IndicatorFeed:
+    return _decide(feed, ReviewStatus.APPROVED, reviewer, at)
 
 
-def reject(feed: IndicatorFeed, reviewer: str, on: date) -> IndicatorFeed:
-    return _decide(feed, ReviewStatus.REJECTED, reviewer, on)
+def reject(feed: IndicatorFeed, reviewer: str, at: datetime) -> IndicatorFeed:
+    return _decide(feed, ReviewStatus.REJECTED, reviewer, at)
 
 
 @cache

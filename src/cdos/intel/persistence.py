@@ -12,6 +12,7 @@ from sqlalchemy.dialects.postgresql import JSONB, insert
 from sqlalchemy.dialects.postgresql import UUID as PgUUID
 from sqlalchemy.engine import Connection
 
+from cdos.intel.models import IntelError, IntelErrorCode
 from cdos.intel.views import IndicatorView, MatchView
 from cdos.persistence.database import tenant_transaction
 
@@ -24,6 +25,7 @@ intel_indicator = Table(
     Column("feed_id", String(64), primary_key=True),
     Column("feed_version", String(20), primary_key=True),
     Column("indicator_id", String(10), primary_key=True),
+    Column("indicator_digest", String(64), nullable=False),
     Column("feed_revision", Integer, nullable=False),
     Column("feed_digest", String(64), nullable=False),
     Column("indicator_type", String(10), nullable=False),
@@ -47,6 +49,7 @@ intel_match = Table(
     Column("feed_id", String(64), nullable=False),
     Column("feed_version", String(20), nullable=False),
     Column("indicator_id", String(10), nullable=False),
+    Column("indicator_digest", String(64), nullable=False),
     Column("feed_revision", Integer, nullable=False),
     Column("indicator_type", String(10), nullable=False),
     Column("field_path", String(60), nullable=False),
@@ -90,16 +93,33 @@ class PostgresIntelRepository:
     def insert_indicators(
         self, context: Any, rows: Sequence[IndicatorView], actor_id: UUID
     ) -> None:
+        """Insert new indicators; an identical re-import is a no-op.
+
+        The same (feed, version, indicator) with different content is an ``indicator_conflict``
+        and aborts the whole import (the caller's transaction rolls back).
+        """
         connection: Connection = context
         for row in rows:
-            connection.execute(
+            inserted = connection.execute(
                 insert(intel_indicator)
                 .values(**row.model_dump(mode="python") | {"recorded_by": actor_id})
-                # Same feed version re-imported: the first recorded row is kept.
                 .on_conflict_do_nothing(
                     index_elements=["tenant_id", "feed_id", "feed_version", "indicator_id"]
                 )
-            )
+                .returning(intel_indicator.c.indicator_id)
+            ).first()
+            if inserted is not None:
+                continue
+            stored = connection.execute(
+                select(intel_indicator.c.indicator_digest).where(
+                    intel_indicator.c.tenant_id == row.tenant_id,
+                    intel_indicator.c.feed_id == row.feed_id,
+                    intel_indicator.c.feed_version == row.feed_version,
+                    intel_indicator.c.indicator_id == row.indicator_id,
+                )
+            ).scalar_one()
+            if stored != row.indicator_digest:
+                raise IntelError(IntelErrorCode.INDICATOR_CONFLICT, row.indicator_id)
 
     def insert_matches(self, context: Any, rows: Sequence[MatchView], actor_id: UUID) -> None:
         connection: Connection = context

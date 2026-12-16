@@ -2020,6 +2020,10 @@
             "title": "Feed Version",
             "type": "string"
           },
+          "indicator_digest": {
+            "title": "Indicator Digest",
+            "type": "string"
+          },
           "indicator_id": {
             "title": "Indicator Id",
             "type": "string"
@@ -2062,6 +2066,7 @@
           "feed_id",
           "feed_version",
           "indicator_id",
+          "indicator_digest",
           "feed_revision",
           "feed_digest",
           "indicator_type",
@@ -2443,6 +2448,10 @@
             "title": "Field Path",
             "type": "string"
           },
+          "indicator_digest": {
+            "title": "Indicator Digest",
+            "type": "string"
+          },
           "indicator_id": {
             "title": "Indicator Id",
             "type": "string"
@@ -2487,6 +2496,7 @@
           "feed_id",
           "feed_version",
           "indicator_id",
+          "indicator_digest",
           "feed_revision",
           "indicator_type",
           "field_path",

@@ -220,3 +220,91 @@ def test_wording_guard() -> None:
     with pytest.raises(IntelError) as err:
         validate_feed(_edit(load_synthetic_feed(), 0, description="Confirmed bad address"))
     assert err.value.code is IntelErrorCode.FORBIDDEN_WORDING
+
+
+def _forged(**review: Any) -> bytes:
+    """A feed JSON whose review claims a decision that never passed approve()."""
+    feed = load_synthetic_feed()
+    forged = seal(
+        feed.model_copy(update={"review": feed.review.model_copy(update=review), "revision": 2})
+    )
+    return forged.model_dump_json(by_alias=True).encode()
+
+
+def test_forged_approved_feed_json_rejected_at_acceptance() -> None:
+    author = load_synthetic_feed().review.author
+    approved = ReviewStatus.APPROVED
+    cases = {
+        IntelErrorCode.SELF_REVIEW_DENIED: _forged(
+            status=approved, reviewer=author, decided_at=DAY
+        ),
+        IntelErrorCode.AGENT_REVIEW_DENIED: _forged(
+            status=approved, reviewer="agent:other-agent", decided_at=DAY
+        ),
+        IntelErrorCode.REVIEW_INCOMPLETE: _forged(status=approved, reviewer=REVIEWER),
+    }
+    for expected, raw in cases.items():
+        with pytest.raises(IntelError) as err:
+            parse_feed(raw)
+        assert err.value.code is expected
+    no_reviewer = _forged(status=approved, decided_at=DAY)
+    with pytest.raises(IntelError) as err:
+        parse_feed(no_reviewer)
+    assert err.value.code is IntelErrorCode.REVIEW_INCOMPLETE
+    candidate_with_decision = _forged(reviewer=REVIEWER, decided_at=DAY)
+    with pytest.raises(IntelError) as err:
+        parse_feed(candidate_with_decision)
+    assert err.value.code is IntelErrorCode.REVIEW_INCOMPLETE
+    # The same forgery cannot be used to correlate either.
+    forged = IndicatorFeed.model_validate_json(cases[IntelErrorCode.SELF_REVIEW_DENIED])
+    with pytest.raises(IntelError) as err:
+        correlate(f01_events(), forged, AT)
+    assert err.value.code is IntelErrorCode.SELF_REVIEW_DENIED
+    # A genuinely approved feed round-trips through acceptance.
+    genuine = approved_feed()
+    assert parse_feed(genuine.model_dump_json(by_alias=True).encode()) == genuine
+
+
+def test_sub_second_window_decays_in_microseconds() -> None:
+    item = load_synthetic_feed().indicators[0]
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+    short = item.model_copy(
+        update={"valid_from": start, "valid_until": start + timedelta(milliseconds=500)}
+    )
+    assert short.decayed_confidence(start) == 80
+    assert short.decayed_confidence(start + timedelta(milliseconds=250)) == 40
+    assert short.decayed_confidence(start + timedelta(microseconds=499_999)) == 0
+    assert short.decayed_confidence(start + timedelta(milliseconds=500)) == 0
+    tiny = item.model_copy(
+        update={"valid_from": start, "valid_until": start + timedelta(microseconds=1)}
+    )
+    assert tiny.decayed_confidence(start) == 80
+    feed = seal(
+        load_synthetic_feed().model_copy(
+            update={"indicators": (short, *load_synthetic_feed().indicators[1:])}
+        )
+    )
+    validate_feed(feed)  # a positive sub-second window is valid
+
+
+def test_non_positive_window_rejected_at_validation() -> None:
+    raw = load_synthetic_feed().model_dump(mode="json", by_alias=True)
+    raw["indicators"][0]["valid_until"] = raw["indicators"][0]["valid_from"]
+    with pytest.raises(IntelError) as err:
+        parse_feed(json.dumps(raw).encode())
+    assert err.value.code is IntelErrorCode.RECORD_INVALID
+    item = load_synthetic_feed().indicators[0]
+    with pytest.raises(ValueError, match="valid_until must be after valid_from"):
+        type(item).model_validate(
+            item.model_dump() | {"valid_until": item.valid_from - timedelta(microseconds=1)}
+        )
+
+
+def test_matches_pin_the_indicator_digest() -> None:
+    from cdos.intel.models import indicator_digest
+
+    feed = approved_feed()
+    match = correlate(f01_events(), feed, AT).matches[0]
+    assert match.indicator_digest == indicator_digest(feed.indicators[0])
+    changed = feed.indicators[0].model_copy(update={"confidence": 81})
+    assert indicator_digest(changed) != match.indicator_digest
