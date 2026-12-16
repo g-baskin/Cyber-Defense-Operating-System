@@ -1,0 +1,25 @@
+{
+  "test_id": "V10",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-010",
+    "AGT-002"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-036"
+  ],
+  "expected_outcome": "Case export is canonical, sealed as ENG-008 evidence and replays to an identical digest; verdicts need verified evidence.",
+  "actual_outcome": "Two identical investigations gave the same canonical digest with different case and evidence IDs; verdicts without, mismatched or foreign evidence rejected. Full run: 1233 passed, 0 skipped (PostgreSQL integration enabled).",
+  "commit": "cbefe7748a881e1aed0842e07f487833730e49bd",
+  "artifact_digests": {},
+  "fixture_revision": "Synthetic tenants A/B; ENG-020 candidate use-case library; synthetic agent definitions approved in memory; synthetic sealed evidence",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no model, tool execution or live sources."
+  ],
+  "exception_id": null
+}
