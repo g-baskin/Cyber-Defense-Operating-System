@@ -1,0 +1,170 @@
+{
+  "manifest_version": "cdos-fixture-manifest-v1",
+  "fixture_id": "F01-network-traffic-tenant-a-v1",
+  "fixture_family": "F01",
+  "status": "synthetic_records_implemented",
+  "event_family": "network_traffic",
+  "format": "json",
+  "profile_candidate": "cdos-synthetic-network-traffic-candidate-v1",
+  "design_manifest": "manifests/network-traffic-v1.json",
+  "approved_source_reference": "Independently authored CDOS synthetic record contract (ENG-009); no vendor documentation, export or mapping was used",
+  "reference_clock": "2026-01-15T12:30:00Z",
+  "window": {
+    "start": "2026-01-15T12:00:00Z",
+    "end": "2026-01-15T12:15:00Z"
+  },
+  "source_semantics": [
+    "observer and collector identity are distinct from source and destination participants",
+    "storage index and source_host metadata are not participant addresses",
+    "event time, receipt time and the reference (query) clock are separate values",
+    "original participant addresses and optional translated (nat) addresses are kept separate",
+    "an explicitly null optional field is not a defect; a missing required participant is",
+    "fields outside the harness record contract are retained as unmapped, not dropped"
+  ],
+  "test_ids": [
+    "V04",
+    "V05",
+    "V08",
+    "V15",
+    "S01",
+    "S02",
+    "S03",
+    "S12"
+  ],
+  "engineering_task_ids": [
+    "ENG-009"
+  ],
+  "data_classification": "synthetic_public",
+  "contains_real_data": false,
+  "model_execution": false,
+  "external_network": false,
+  "tenant_id": "00000000-0000-4000-8000-00000000000a",
+  "tenant_slug": "synthetic-tenant-a",
+  "source_resource_id": "40000000-0000-4000-8000-0000000f010a",
+  "records_file": "records/f01/tenant-a-v1.json",
+  "records_sha256": "12a85e9a578d11406c6814d312a851e41a3da9799ca107471ed0f220c34009d0",
+  "expected_file": "expected/f01/tenant-a-v1.json",
+  "expected_sha256": "de8eb6ba7084cb401dcb9e580e47095312e57136ad3106cf4110ca6b1f90d1e0",
+  "record_cases": [
+    {
+      "record_id": "a-f01-0001",
+      "case": "complete record with translated source"
+    },
+    {
+      "record_id": "a-f01-0002",
+      "case": "optional nat explicitly null; receipt time absent"
+    },
+    {
+      "record_id": "a-f01-0003",
+      "case": "unmapped field retained"
+    },
+    {
+      "record_id": "a-f01-0004",
+      "case": "invalid timestamp"
+    },
+    {
+      "record_id": "a-f01-0005",
+      "case": "missing required destination"
+    },
+    {
+      "record_id": "a-f01-0006",
+      "case": "event outside window"
+    },
+    {
+      "record_id": "a-f01-0007",
+      "case": "ambiguous timezone"
+    },
+    {
+      "record_id": "a-f01-0008",
+      "case": "window end boundary"
+    }
+  ],
+  "query_cases": [
+    {
+      "case_id": "full-window",
+      "window": {
+        "start": "2026-01-15T12:00:00Z",
+        "end": "2026-01-15T12:15:00Z"
+      },
+      "row_limit": 100
+    },
+    {
+      "case_id": "complete-zero",
+      "window": {
+        "start": "2026-01-15T12:00:00Z",
+        "end": "2026-01-15T12:01:00Z"
+      },
+      "row_limit": 100
+    },
+    {
+      "case_id": "partial-row-cap",
+      "window": {
+        "start": "2026-01-15T12:00:00Z",
+        "end": "2026-01-15T12:15:00Z"
+      },
+      "row_limit": 2
+    }
+  ],
+  "access_cases": [
+    {
+      "case_id": "a-admin-read-source",
+      "principal_key": "a.admin",
+      "operation": "read",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "a-analyst-assess-source",
+      "principal_key": "a.analyst",
+      "operation": "assess",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "a-reviewer-read-source",
+      "principal_key": "a.reviewer",
+      "operation": "read",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "a-analyst-export-evidence",
+      "principal_key": "a.analyst",
+      "operation": "export",
+      "resource_type": "evidence"
+    },
+    {
+      "case_id": "a-analyst-source-write",
+      "principal_key": "a.analyst",
+      "operation": "source_write",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "b-analyst-cross-tenant-read",
+      "principal_key": "b.analyst",
+      "operation": "read",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "a-revoked-membership-read",
+      "principal_key": "a.revoked_membership",
+      "operation": "read",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "a-revoked-session-read",
+      "principal_key": "a.revoked_session",
+      "operation": "read",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "a-expired-read",
+      "principal_key": "a.expired",
+      "operation": "read",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "a-unverified-read",
+      "principal_key": "a.unverified",
+      "operation": "read",
+      "resource_type": "source"
+    }
+  ]
+}

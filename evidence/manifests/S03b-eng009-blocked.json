@@ -1,0 +1,30 @@
+{
+  "test_id": "S03b",
+  "status": "blocked",
+  "requirement_ids": [
+    "REG-03",
+    "REG-12"
+  ],
+  "threat_ids": [
+    "TM-07"
+  ],
+  "engineering_task_ids": [
+    "ENG-009"
+  ],
+  "expected_outcome": "No secret or real-looking identifiers in repo, fixture, report, error, audit, job or CI logs.",
+  "actual_outcome": "Scanner over every file in fixtures/ found no non-documentation IPv4/IPv6, non-reserved domains or secret patterns; 11 planted samples were detected and secrets reported redacted; per-run harness credentials never appear in snapshots or fixtures.",
+  "commit": null,
+  "artifact_digests": {
+    "postgres_oci_index": "sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+  },
+  "fixture_revision": "F01-network-traffic-tenant-a-v1,F01-network-traffic-tenant-b-v1",
+  "environment": "Local macOS workspace, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 container on loopback, synthetic only",
+  "executed_at": "2026-12-16T03:00:45Z",
+  "reviewer_role": "maintainer-authorized local run",
+  "limitations": [
+    "Only fixtures/ is scanned; report/job/CI log coverage remains blocked.",
+    "Independent review remains required; hosted CI on Python 3.13.18 is the authoritative pinned run.",
+    "Synthetic harness evidence only; not production or regulated assurance."
+  ],
+  "exception_id": null
+}

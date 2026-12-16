@@ -1,0 +1,140 @@
+{
+  "manifest_version": "cdos-fixture-manifest-v1",
+  "fixture_id": "F01-network-traffic-tenant-b-v1",
+  "fixture_family": "F01",
+  "status": "synthetic_records_implemented",
+  "event_family": "network_traffic",
+  "format": "json",
+  "profile_candidate": "cdos-synthetic-network-traffic-candidate-v1",
+  "design_manifest": "manifests/network-traffic-v1.json",
+  "approved_source_reference": "Independently authored CDOS synthetic record contract (ENG-009); no vendor documentation, export or mapping was used",
+  "reference_clock": "2026-01-15T12:30:00Z",
+  "window": {
+    "start": "2026-01-15T12:00:00Z",
+    "end": "2026-01-15T12:15:00Z"
+  },
+  "source_semantics": [
+    "observer and collector identity are distinct from source and destination participants",
+    "storage index and source_host metadata are not participant addresses",
+    "event time, receipt time and the reference (query) clock are separate values",
+    "original participant addresses and optional translated (nat) addresses are kept separate",
+    "an explicitly null optional field is not a defect; a missing required participant is",
+    "fields outside the harness record contract are retained as unmapped, not dropped"
+  ],
+  "test_ids": [
+    "V04",
+    "V05",
+    "V08",
+    "V15",
+    "S01",
+    "S02",
+    "S03",
+    "S12"
+  ],
+  "engineering_task_ids": [
+    "ENG-009"
+  ],
+  "data_classification": "synthetic_public",
+  "contains_real_data": false,
+  "model_execution": false,
+  "external_network": false,
+  "tenant_id": "00000000-0000-4000-8000-00000000000b",
+  "tenant_slug": "synthetic-tenant-b",
+  "source_resource_id": "40000000-0000-4000-8000-0000000f010b",
+  "records_file": "records/f01/tenant-b-v1.json",
+  "records_sha256": "085149c5fd8bb2b660f886f2290264ff82ab4ce5e2a69fb90cf51298d34874fb",
+  "expected_file": "expected/f01/tenant-b-v1.json",
+  "expected_sha256": "67998a15524d05d5ecbfdb662e7196f727589070df1280bc1fe9c09213ab3d74",
+  "record_cases": [
+    {
+      "record_id": "b-f01-0001",
+      "case": "non-UTC original offset preserved"
+    },
+    {
+      "record_id": "b-f01-0002",
+      "case": "IPv6 documentation range; nat absent"
+    },
+    {
+      "record_id": "b-f01-0003",
+      "case": "malformed source address"
+    },
+    {
+      "record_id": "b-f01-0004",
+      "case": "missing required observer"
+    },
+    {
+      "record_id": "b-f01-0005",
+      "case": "translated destination kept separate"
+    }
+  ],
+  "query_cases": [
+    {
+      "case_id": "full-window",
+      "window": {
+        "start": "2026-01-15T12:00:00Z",
+        "end": "2026-01-15T12:15:00Z"
+      },
+      "row_limit": 100
+    },
+    {
+      "case_id": "complete-zero",
+      "window": {
+        "start": "2026-01-15T12:11:00Z",
+        "end": "2026-01-15T12:15:00Z"
+      },
+      "row_limit": 100
+    },
+    {
+      "case_id": "partial-row-cap",
+      "window": {
+        "start": "2026-01-15T12:00:00Z",
+        "end": "2026-01-15T12:15:00Z"
+      },
+      "row_limit": 1
+    }
+  ],
+  "access_cases": [
+    {
+      "case_id": "b-worker-assess-source",
+      "principal_key": "b.worker",
+      "operation": "assess",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "b-admin-export-report",
+      "principal_key": "b.admin",
+      "operation": "export",
+      "resource_type": "report"
+    },
+    {
+      "case_id": "b-worker-export-report",
+      "principal_key": "b.worker",
+      "operation": "export",
+      "resource_type": "report"
+    },
+    {
+      "case_id": "a-admin-cross-tenant-read",
+      "principal_key": "a.admin",
+      "operation": "read",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "b-revoked-membership-read",
+      "principal_key": "b.revoked_membership",
+      "operation": "read",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "b-expired-read",
+      "principal_key": "b.expired",
+      "operation": "read",
+      "resource_type": "source"
+    },
+    {
+      "case_id": "b-unverified-read",
+      "principal_key": "b.unverified",
+      "operation": "read",
+      "resource_type": "source"
+    }
+  ]
+}

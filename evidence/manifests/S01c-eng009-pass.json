@@ -1,0 +1,29 @@
+{
+  "test_id": "S01c",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-01",
+    "REG-02"
+  ],
+  "threat_ids": [
+    "TM-03"
+  ],
+  "engineering_task_ids": [
+    "ENG-009"
+  ],
+  "expected_outcome": "Harness tenants seeded through the runtime role remain isolated by tenant context, RLS and composite keys.",
+  "actual_outcome": "2 integration tests passed: principal-derived context lists only its own seeded resource, cannot read/update/delete the other tenant's resource, no-context read returns zero, cross-tenant insert and cross-tenant link are denied.",
+  "commit": null,
+  "artifact_digests": {
+    "postgres_oci_index": "sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+  },
+  "fixture_revision": "F01-network-traffic-tenant-a-v1,F01-network-traffic-tenant-b-v1",
+  "environment": "Local macOS workspace, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 container on loopback, synthetic only",
+  "executed_at": "2026-12-16T03:00:45Z",
+  "reviewer_role": "maintainer-authorized local run",
+  "limitations": [
+    "Independent review remains required; hosted CI on Python 3.13.18 is the authoritative pinned run.",
+    "Synthetic harness evidence only; not production or regulated assurance."
+  ],
+  "exception_id": null
+}
