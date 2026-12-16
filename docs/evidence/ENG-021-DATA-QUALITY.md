@@ -44,8 +44,8 @@ Local run (macOS, Python 3.13.9; this deviates from the pinned 3.13.18):
 
 - `ruff check .`: pass.
 - `ruff format --check`: passes for every changed file. Three files that this branch did not touch (`migrations/versions/20261215_0001_tenant_resources.py`, `scripts/provision_database.py` and `tests/integration/test_tenant_database.py`) were already unformatted on `origin/main` and were left alone.
-- `mypy src`: pass, 97 files.
-- `pytest`: **931 passed, 88 skipped**. The skips are the PostgreSQL integration tests, because no database URLs were configured.
+- `mypy src`: pass, 105 files.
+- `pytest` after rebasing on `origin/main` 8fdab2f: **1011 passed, 104 skipped**. The skips are the PostgreSQL integration tests, because no database URLs were configured.
 
 ## Limitations
 

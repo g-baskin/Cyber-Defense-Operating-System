@@ -9,11 +9,11 @@
     "ENG-021"
   ],
   "expected_outcome": "Per-source field completeness and time classes reported per event family with explicit unknowns.",
-  "actual_outcome": "Health assessment carries per-field class counts, event-time classes and time flags for authentication; applicable missing conditional field is a defect (adequate no). Full run: 931 passed, 88 skipped.",
-  "commit": "754840e75d247ffdca3b4c782f6e9608e467b805",
+  "actual_outcome": "Health assessment carries per-field class counts, event-time classes and time flags for authentication; applicable missing conditional field is a defect (adequate no). Full run after rebase on origin/main 8fdab2f: 1011 passed, 104 skipped.",
+  "commit": "7fb751b3add23b792ac041de209420958d5874cb",
   "artifact_digests": {},
   "fixture_revision": "F02/F03 tenants A and B, F04 tenant A; synthetic-idp.authentication and synthetic-cloud.audit r2 candidates promoted in memory; r1 replayed",
-  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database (88 PostgreSQL integration tests skipped), synthetic only; hosted CI is authoritative",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), no database (104 PostgreSQL integration tests skipped), synthetic only; hosted CI is authoritative",
   "executed_at": "2026-12-16T00:00:00Z",
   "reviewer_role": "none (local run; independent review pending)",
   "limitations": [
