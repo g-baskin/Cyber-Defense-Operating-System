@@ -1,0 +1,602 @@
+{
+ "attributes": {
+  "account_switch_type": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "string_t"
+  },
+  "account_switch_type_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Substitute User",
+    "2": "Impersonate",
+    "99": "Other"
+   },
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "action": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "action_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Allowed",
+    "2": "Denied",
+    "3": "Observed",
+    "4": "Modified",
+    "99": "Other"
+   },
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "activity_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Logon",
+    "2": "Logoff",
+    "3": "Authentication Ticket",
+    "4": "Service Ticket Request",
+    "5": "Service Ticket Renew",
+    "6": "Preauth",
+    "7": "Account Switch",
+    "99": "Other"
+   },
+   "is_array": false,
+   "requirement": "required",
+   "type": "integer_t"
+  },
+  "activity_name": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "actor": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "actor"
+  },
+  "additional_firewall_rules": {
+   "is_array": true,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "firewall_rule_evaluation"
+  },
+  "ai_agent": {
+   "is_array": false,
+   "profile": "ai_operation",
+   "requirement": "optional",
+   "type": "ai_agent"
+  },
+  "ai_capability": {
+   "is_array": false,
+   "profile": "ai_operation",
+   "requirement": "optional",
+   "type": "ai_capability"
+  },
+  "ai_model": {
+   "is_array": false,
+   "profile": "ai_operation",
+   "requirement": "recommended",
+   "type": "ai_model"
+  },
+  "ai_status": {
+   "is_array": false,
+   "profile": "ai_operation",
+   "requirement": "optional",
+   "type": "ai_status"
+  },
+  "api": {
+   "is_array": false,
+   "profile": "cloud",
+   "requirement": "optional",
+   "type": "api"
+  },
+  "attacks": {
+   "is_array": true,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "attack"
+  },
+  "attestation_list": {
+   "is_array": true,
+   "profile": "record_integrity",
+   "requirement": "optional",
+   "type": "attestation"
+  },
+  "auth_factors": {
+   "is_array": true,
+   "requirement": "optional",
+   "type": "auth_factor"
+  },
+  "auth_protocol": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "string_t"
+  },
+  "auth_protocol_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "NTLM",
+    "10": "RADIUS",
+    "11": "Basic Authentication",
+    "12": "LDAP",
+    "2": "Kerberos",
+    "3": "Digest",
+    "4": "OpenID",
+    "5": "SAML",
+    "6": "OAUTH 2.0",
+    "7": "PAP",
+    "8": "CHAP",
+    "9": "EAP",
+    "99": "Other"
+   },
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "authentication_token": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "authentication_token"
+  },
+  "authorizations": {
+   "is_array": true,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "authorization"
+  },
+  "category_name": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "category_uid": {
+   "enum": {
+    "3": "Identity & Access Management"
+   },
+   "is_array": false,
+   "requirement": "required",
+   "type": "integer_t"
+  },
+  "certificate": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "certificate"
+  },
+  "class_name": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "class_uid": {
+   "enum": {
+    "3002": "Authentication"
+   },
+   "is_array": false,
+   "requirement": "required",
+   "type": "integer_t"
+  },
+  "cloud": {
+   "is_array": false,
+   "profile": "cloud",
+   "requirement": "required",
+   "type": "cloud"
+  },
+  "confidence": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "confidence_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Low",
+    "2": "Medium",
+    "3": "High",
+    "99": "Other"
+   },
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "confidence_score": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "integer_t"
+  },
+  "count": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "integer_t"
+  },
+  "delegation": {
+   "is_array": false,
+   "profile": "ai_operation",
+   "requirement": "optional",
+   "type": "delegation"
+  },
+  "device": {
+   "is_array": false,
+   "profile": "host",
+   "requirement": "recommended",
+   "type": "device"
+  },
+  "disposition": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "disposition_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Allowed",
+    "10": "Exonerated",
+    "11": "Corrected",
+    "12": "Partially Corrected",
+    "13": "Uncorrected",
+    "14": "Delayed",
+    "15": "Detected",
+    "16": "No Action",
+    "17": "Logged",
+    "18": "Tagged",
+    "19": "Alert",
+    "2": "Blocked",
+    "20": "Count",
+    "21": "Reset",
+    "22": "Captcha",
+    "23": "Challenge",
+    "24": "Access Revoked",
+    "25": "Rejected",
+    "26": "Unauthorized",
+    "27": "Error",
+    "3": "Quarantined",
+    "4": "Isolated",
+    "5": "Deleted",
+    "6": "Dropped",
+    "7": "Custom Action",
+    "8": "Approved",
+    "9": "Restored",
+    "99": "Other"
+   },
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "dst_endpoint": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "network_endpoint"
+  },
+  "duration": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "long_t"
+  },
+  "end_time": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "timestamp_t"
+  },
+  "enrichments": {
+   "is_array": true,
+   "requirement": "optional",
+   "type": "enrichment"
+  },
+  "firewall_rule": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "firewall_rule"
+  },
+  "http_request": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "http_request"
+  },
+  "http_response": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "http_response"
+  },
+  "is_alert": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "recommended",
+   "type": "boolean_t"
+  },
+  "is_cleartext": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "boolean_t"
+  },
+  "is_mfa": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "boolean_t"
+  },
+  "is_new_logon": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "boolean_t"
+  },
+  "is_remote": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "boolean_t"
+  },
+  "logon_process": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "process"
+  },
+  "logon_type": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "string_t"
+  },
+  "logon_type_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "System",
+    "10": "Remote Interactive",
+    "11": "Cached Interactive",
+    "12": "Cached Remote Interactive",
+    "13": "Cached Unlock",
+    "2": "Interactive",
+    "3": "Network",
+    "4": "Batch",
+    "5": "OS Service",
+    "7": "Unlock",
+    "8": "Network Cleartext",
+    "9": "New Credentials",
+    "99": "Other"
+   },
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "malware": {
+   "is_array": true,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "malware"
+  },
+  "malware_scan_info": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "malware_scan_info"
+  },
+  "message": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "string_t"
+  },
+  "message_context": {
+   "is_array": false,
+   "profile": "ai_operation",
+   "requirement": "optional",
+   "type": "message_context"
+  },
+  "metadata": {
+   "is_array": false,
+   "requirement": "required",
+   "type": "metadata"
+  },
+  "observables": {
+   "is_array": true,
+   "requirement": "recommended",
+   "type": "observable"
+  },
+  "osint": {
+   "is_array": true,
+   "profile": "osint",
+   "requirement": "required",
+   "type": "osint"
+  },
+  "physical_site": {
+   "is_array": false,
+   "profile": "physical_site",
+   "requirement": "recommended",
+   "type": "physical_site"
+  },
+  "policy": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "policy"
+  },
+  "raw_data": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "raw_data_hash": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "fingerprint"
+  },
+  "raw_data_size": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "long_t"
+  },
+  "risk_details": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "risk_level": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "risk_level_id": {
+   "enum": {
+    "0": "Info",
+    "1": "Low",
+    "2": "Medium",
+    "3": "High",
+    "4": "Critical",
+    "99": "Other"
+   },
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "integer_t"
+  },
+  "risk_score": {
+   "is_array": false,
+   "profile": "security_control",
+   "requirement": "optional",
+   "type": "integer_t"
+  },
+  "service": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "service"
+  },
+  "session": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "session"
+  },
+  "severity": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "severity_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Informational",
+    "2": "Low",
+    "3": "Medium",
+    "4": "High",
+    "5": "Critical",
+    "6": "Fatal",
+    "99": "Other"
+   },
+   "is_array": false,
+   "requirement": "required",
+   "type": "integer_t"
+  },
+  "src_endpoint": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "network_endpoint"
+  },
+  "start_time": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "timestamp_t"
+  },
+  "status": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "string_t"
+  },
+  "status_code": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "string_t"
+  },
+  "status_detail": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "string_t"
+  },
+  "status_id": {
+   "enum": {
+    "0": "Unknown",
+    "1": "Success",
+    "2": "Failure",
+    "99": "Other"
+   },
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "time": {
+   "is_array": false,
+   "requirement": "required",
+   "type": "timestamp_t"
+  },
+  "timezone_offset": {
+   "is_array": false,
+   "requirement": "recommended",
+   "type": "integer_t"
+  },
+  "type_name": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "string_t"
+  },
+  "type_uid": {
+   "enum": {
+    "300200": "Authentication: Unknown",
+    "300201": "Authentication: Logon",
+    "300202": "Authentication: Logoff",
+    "300203": "Authentication: Authentication Ticket",
+    "300204": "Authentication: Service Ticket Request",
+    "300205": "Authentication: Service Ticket Renew",
+    "300206": "Authentication: Preauth",
+    "300207": "Authentication: Account Switch",
+    "300299": "Authentication: Other"
+   },
+   "is_array": false,
+   "requirement": "required",
+   "type": "long_t"
+  },
+  "unmapped": {
+   "is_array": false,
+   "requirement": "optional",
+   "type": "object"
+  },
+  "user": {
+   "is_array": false,
+   "requirement": "required",
+   "type": "user"
+  }
+ },
+ "caption": "Authentication",
+ "category": "iam",
+ "category_uid": 3,
+ "class_uid": 3002,
+ "constraints": {
+  "at_least_one": [
+   "service",
+   "dst_endpoint"
+  ]
+ },
+ "extends_chain": [
+  "base_event",
+  "iam",
+  "authentication"
+ ],
+ "name": "authentication",
+ "profiles": [
+  "cloud",
+  "datetime",
+  "host",
+  "osint",
+  "record_integrity",
+  "security_control",
+  "ai_operation",
+  "physical_site"
+ ]
+}

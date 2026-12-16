@@ -1,0 +1,30 @@
+{
+ "ai_activity_class": null,
+ "ai_note": "OCSF 1.10.0 defines no AI/agent activity class; the ai_operation profile is included through the network, iam and application category attributes.",
+ "archive_sha256": "59d2ca6f6419fb92d0521e9c188350ace7a9819e1d757854bc17352930f4f8db",
+ "archive_url": "https://github.com/ocsf/ocsf-schema/archive/refs/tags/1.10.tar.gz",
+ "classes": {
+  "api_activity": 6003,
+  "authentication": 3002,
+  "network_activity": 4001
+ },
+ "commit": "2d209039d9c476ab76e83fb58b6f99374d40a994",
+ "files": {
+  "LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+  "NOTICE": "648f35b17f1707c14ae6415ca016a344a760d5bf24db4f0921b533d5837cb8e2",
+  "classes/api_activity.json": "4afd67a77ea651da7bf1d5b1a75512d676b222b24ff7fe14c1e122051e056241",
+  "classes/authentication.json": "5074a0e30009ab1d62a067a2444b2f31461b2f765b5150a479224578c8757cba",
+  "classes/network_activity.json": "16122583df0ebcfeda90fea20abb75efe6c5fbdefbc2ba14bbc2246224d84f17",
+  "objects.json": "d80dde02084404323d7ff7d5277c9092473200caec9a07e3133ad702500cceef",
+  "types.json": "9ae607beba6df1d6ae504712715525fb741ae216a13c84d0321496eabbdb7d3f"
+ },
+ "generator": "scripts/ocsf_targeted_import.py",
+ "license": "Apache-2.0",
+ "name": "Open Cybersecurity Schema Framework (targeted subset)",
+ "object_count": 137,
+ "redistribution": "Compiled verbatim subset of Apache-2.0 OCSF specification data, redistributed for interoperability with LICENSE and attribution NOTICE",
+ "repository": "https://github.com/ocsf/ocsf-schema",
+ "tag": "1.10",
+ "type_count": 21,
+ "version": "1.10.0"
+}

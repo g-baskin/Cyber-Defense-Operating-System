@@ -1,0 +1,20 @@
+This directory contains a compiled, minimized subset of the Open Cybersecurity
+Schema Framework (OCSF) schema version 1.10.0 (tag 1.10, commit
+2d209039d9c476ab76e83fb58b6f99374d40a994), from https://github.com/ocsf/ocsf-schema,
+licensed under the Apache License, Version 2.0 (see LICENSE in this directory).
+Modifications: selected event classes, objects and data types were resolved
+(extends chains, profile includes, dictionary types and enums) and descriptive
+text was removed by scripts/ocsf_targeted_import.py. OCSF is an open standard;
+CDOS claims no ownership of it.
+
+Upstream NOTICE follows.
+
+Open Cybersecurity Schema Framework
+
+Copyright © OCSF a Series of LF Projects, LLC
+For web site terms of use, trademark policy and other project policies please see https://lfprojects.org.
+
+This project includes the ICD Schema developed by Symantec, a division of Broadcom.
+
+Licensed under the Apache 2 license.
+Refer to the Apache 2 license in the file LICENSE.
