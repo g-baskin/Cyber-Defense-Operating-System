@@ -11,6 +11,7 @@ from cdos.compliance.assessment import (
     EvidenceInput,
     EvidenceStatus,
     NotApplicableDecision,
+    NotAssessedReason,
     assess_control_evidence,
 )
 from cdos.compliance.mapping import (
@@ -44,6 +45,7 @@ __all__ = [
     "EvidenceType",
     "MappingEntry",
     "NotApplicableDecision",
+    "NotAssessedReason",
     "approve",
     "assess_control_evidence",
     "load_candidate_mapping",

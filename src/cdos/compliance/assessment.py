@@ -4,6 +4,13 @@ The output reports only whether mapped evidence was supplied. It has no score, n
 roll-up and no conformance, attestation or authorization status. ``evidence_present`` means a
 record of a mapped type exists for the tenant; it does not mean the control is implemented or
 effective. Controls without a reviewed mapping stay ``not_assessed``.
+
+Mapping eligibility: an approved mapping determines status. A candidate (unreviewed) mapping is
+used only when the caller passes ``allow_candidate=True``; every result then carries
+``mapping_status=candidate``. Rejected, retired or superseded mappings, and candidates without the
+flag, never determine status: their mapped controls are ``not_assessed`` with
+``not_assessed_reason=mapping_not_eligible``. Scope and not-applicable references must belong to a
+framework the mapping pins, so every result has a pinned catalog version in the report.
 """
 
 from __future__ import annotations
@@ -70,6 +77,11 @@ class NotApplicableDecision(_Frozen):
     decided_by: ActorId
 
 
+class NotAssessedReason(StrEnum):
+    NO_MAPPING = "no_mapping"
+    MAPPING_NOT_ELIGIBLE = "mapping_not_eligible"
+
+
 class ControlEvidenceStatus(_Frozen):
     control: ControlRef
     status: EvidenceStatus
@@ -78,6 +90,8 @@ class ControlEvidenceStatus(_Frozen):
     mapping_entry_ids: tuple[str, ...] = ()
     not_applicable_reason: str | None = None
     not_applicable_decided_by: str | None = None
+    not_assessed_reason: NotAssessedReason | None = None
+    mapping_status: ReviewStatus
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
@@ -87,6 +101,9 @@ class ControlEvidenceStatus(_Frozen):
         na = self.status is EvidenceStatus.NOT_APPLICABLE
         if na != (self.not_applicable_reason is not None):
             raise ValueError("not_applicable requires a reason")
+        unassessed = self.status is EvidenceStatus.NOT_ASSESSED
+        if unassessed != (self.not_assessed_reason is not None):
+            raise ValueError("not_assessed requires a reason and only it carries one")
         return self
 
 
@@ -100,6 +117,7 @@ class ControlEvidenceReport(_Frozen):
     mapping_version: str
     mapping_revision: int
     mapping_review_status: ReviewStatus
+    mapping_eligible: bool
     mapping_digest: str
     catalogs: dict[ControlFramework, str]
     results: tuple[ControlEvidenceStatus, ...]
@@ -122,13 +140,19 @@ def assess_control_evidence(
     *,
     scope: Iterable[ControlRef] = (),
     not_applicable: Iterable[NotApplicableDecision] = (),
+    allow_candidate: bool = False,
 ) -> ControlEvidenceReport:
     """Return per-control evidence status for one tenant. Deterministic for equal inputs.
 
     Evidence from another tenant fails closed. ``scope`` adds controls beyond those the mapping
-    names; unmapped controls are reported as ``not_assessed``.
+    names; unmapped controls are reported as ``not_assessed``. See the module docstring for
+    mapping eligibility and ``allow_candidate``.
     """
     validate_mapping(mapping)
+    mstatus = mapping.review.status
+    eligible = mstatus is ReviewStatus.APPROVED or (
+        allow_candidate and mstatus is ReviewStatus.CANDIDATE
+    )
     if evaluated_at.tzinfo is None:
         raise ComplianceError(ComplianceErrorCode.RECORD_INVALID, "evaluated_at must be aware")
     records = tuple(evidence)
@@ -148,6 +172,8 @@ def assess_control_evidence(
     decisions = {d.control.key: d for d in not_applicable}
     universe: dict[str, ControlRef] = {c.key: c for c in mapping.controls()}
     for ref in (*scope, *(d.control for d in decisions.values())):
+        if ref.framework not in mapping.catalogs:
+            raise ComplianceError(ComplianceErrorCode.FRAMEWORK_NOT_PINNED, ref.key)
         validate_control_ref(ref)
         universe.setdefault(ref.key, ref)
 
@@ -167,11 +193,23 @@ def assess_control_evidence(
                     mapping_entry_ids=entry_ids,
                     not_applicable_reason=decision.reason,
                     not_applicable_decided_by=decision.decided_by,
+                    mapping_status=mstatus,
                 )
             )
             continue
-        if not entries:
-            results.append(ControlEvidenceStatus(control=ref, status=EvidenceStatus.NOT_ASSESSED))
+        if not entries or not eligible:
+            results.append(
+                ControlEvidenceStatus(
+                    control=ref,
+                    status=EvidenceStatus.NOT_ASSESSED,
+                    expected_evidence_types=types,
+                    mapping_entry_ids=entry_ids,
+                    not_assessed_reason=NotAssessedReason.MAPPING_NOT_ELIGIBLE
+                    if entries
+                    else NotAssessedReason.NO_MAPPING,
+                    mapping_status=mstatus,
+                )
+            )
             continue
         found = sorted(i for t in types if t.value in known for i in by_type.get(t.value, ()))
         results.append(
@@ -183,6 +221,7 @@ def assess_control_evidence(
                 evidence_ids=tuple(found),
                 expected_evidence_types=types,
                 mapping_entry_ids=entry_ids,
+                mapping_status=mstatus,
             )
         )
     return ControlEvidenceReport(
@@ -191,7 +230,8 @@ def assess_control_evidence(
         mapping_id=mapping.mapping_id,
         mapping_version=mapping.version,
         mapping_revision=mapping.revision,
-        mapping_review_status=mapping.review.status,
+        mapping_review_status=mstatus,
+        mapping_eligible=eligible,
         mapping_digest=mapping.content_digest,
         catalogs=dict(mapping.catalogs),
         results=tuple(results),

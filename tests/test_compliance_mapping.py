@@ -15,10 +15,13 @@ from cdos.compliance import (
     EvidenceInput,
     EvidenceStatus,
     NotApplicableDecision,
+    NotAssessedReason,
     approve,
     assess_control_evidence,
     load_candidate_mapping,
     parse_mapping,
+    reject,
+    retire,
     seal,
     validate_mapping,
 )
@@ -114,6 +117,7 @@ def test_status_reflects_evidence_and_never_claims_compliance() -> None:
         "tenant-a",
         [ev("ev-audit-1", "protected_audit_record"), ev("ev-iso-1", "tenant_isolation_test")],
         AT,
+        allow_candidate=True,
         scope=[ControlRef(framework=SP, control_id="AC-2")],
         not_applicable=[
             NotApplicableDecision(
@@ -149,6 +153,7 @@ def test_unknown_evidence_type_stays_not_assessed_or_missing() -> None:
         "tenant-a",
         [ev("ev-x-1", "vendor_attestation_letter")],
         AT,
+        allow_candidate=True,
         scope=[ControlRef(framework=CSF, control_id="GV.OC-01")],
     )
     assert report.unmapped_evidence_ids == ("ev-x-1",)
@@ -177,3 +182,96 @@ def test_scope_with_unknown_control_rejected_and_output_deterministic() -> None:
     a = assess_control_evidence(m, "tenant-a", [ev("e-2", "telemetry_health_result")], AT)
     b = assess_control_evidence(m, "tenant-a", [ev("e-2", "telemetry_health_result")], AT)
     assert a.model_dump_json() == b.model_dump_json()
+
+
+AUDIT = [
+    EvidenceInput(
+        evidence_id="ev-audit-1",
+        evidence_type="protected_audit_record",
+        tenant_id="tenant-a",
+        collected_at=AT,
+        reference="sha256:" + "a" * 64,
+    )
+]
+
+
+def test_candidate_needs_explicit_opt_in_and_is_labelled() -> None:
+    m = load_candidate_mapping()
+    blocked = assess_control_evidence(m, "tenant-a", AUDIT, AT)
+    assert blocked.mapping_eligible is False
+    assert all(r.status is EvidenceStatus.NOT_ASSESSED for r in blocked.results)
+    assert {r.not_assessed_reason for r in blocked.results} == {
+        NotAssessedReason.MAPPING_NOT_ELIGIBLE
+    }
+    allowed = assess_control_evidence(m, "tenant-a", AUDIT, AT, allow_candidate=True)
+    assert allowed.mapping_eligible is True
+    assert all(r.mapping_status == "candidate" for r in allowed.results)
+    assert status_of(allowed, SP, "AU-9") is EvidenceStatus.EVIDENCE_PRESENT
+
+
+def test_approved_mapping_determines_status_without_flag() -> None:
+    approved = approve(load_candidate_mapping(), "reviewer:independent", date(2026, 12, 15))
+    report = assess_control_evidence(approved, "tenant-a", AUDIT, AT)
+    assert report.mapping_eligible is True
+    assert status_of(report, SP, "AU-9") is EvidenceStatus.EVIDENCE_PRESENT
+    assert all(r.mapping_status == "approved" for r in report.results)
+
+
+@pytest.mark.parametrize("decision", ["rejected", "retired"])
+def test_rejected_or_retired_mapping_never_determines_status(decision: str) -> None:
+    m = load_candidate_mapping()
+    day = date(2026, 12, 15)
+    if decision == "rejected":
+        ineligible = reject(m, "reviewer:independent", day)
+    else:
+        ineligible = retire(approve(m, "reviewer:independent", day), "reviewer:other", day)
+    na = NotApplicableDecision(
+        control=ControlRef(framework=SP, control_id="SC-7"),
+        reason="Boundary devices are outside this synthetic deployment.",
+        decided_by="reviewer:independent",
+    )
+    report = assess_control_evidence(
+        ineligible, "tenant-a", AUDIT, AT, allow_candidate=True, not_applicable=[na]
+    )
+    assert report.mapping_eligible is False
+    for r in report.results:
+        assert r.status is not EvidenceStatus.EVIDENCE_PRESENT
+        assert r.status is not EvidenceStatus.EVIDENCE_MISSING
+        assert r.evidence_ids == ()
+        assert r.mapping_status == decision
+    assert status_of(report, SP, "AU-9") is EvidenceStatus.NOT_ASSESSED
+    assert status_of(report, SP, "SC-7") is EvidenceStatus.NOT_APPLICABLE
+
+
+def test_scope_framework_not_pinned_by_mapping_rejected() -> None:
+    data = load_candidate_mapping().model_dump(mode="json", by_alias=True)
+    data["entries"] = [
+        e for e in data["entries"] if all(c["framework"] == SP.value for c in e["controls"])
+    ]
+    del data["catalogs"][CSF.value]
+    sp_only = seal(ControlMappingSet.model_validate(data))
+    validate_mapping(sp_only)
+    for kwargs in (
+        {"scope": [ControlRef(framework=CSF, control_id="DE.CM-01")]},
+        {
+            "not_applicable": [
+                NotApplicableDecision(
+                    control=ControlRef(framework=CSF, control_id="DE.CM-01"),
+                    reason="Out of scope for this synthetic deployment.",
+                    decided_by="reviewer:independent",
+                )
+            ]
+        },
+    ):
+        with pytest.raises(ComplianceError) as exc:
+            assess_control_evidence(
+                sp_only,
+                "tenant-a",
+                [],
+                AT,
+                allow_candidate=True,
+                **kwargs,  # type: ignore[arg-type]
+            )
+        assert exc.value.code is ComplianceErrorCode.FRAMEWORK_NOT_PINNED
+    report = assess_control_evidence(sp_only, "tenant-a", [], AT, allow_candidate=True)
+    assert {r.control.framework for r in report.results} <= set(report.catalogs)

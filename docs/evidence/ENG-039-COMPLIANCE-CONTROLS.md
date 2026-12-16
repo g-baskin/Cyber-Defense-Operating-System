@@ -57,6 +57,12 @@ are CSF 1.1 identifiers kept for history.
   `evidence_missing`, `not_assessed` or `not_applicable` per control with evidence IDs, plus a fixed
   disclaimer. Evidence from another tenant or duplicate IDs fail closed; unknown evidence types
   never count.
+- Mapping eligibility (PR #17 review fix): only an approved mapping determines status by default.
+  A candidate is used only with `allow_candidate=True`, and every result then carries
+  `mapping_status=candidate`. Rejected or retired mappings (and candidates without the flag) give
+  `not_assessed` with `not_assessed_reason=mapping_not_eligible`; human not-applicable decisions
+  still apply. Scope or not-applicable references to a framework the mapping does not pin are
+  rejected (`framework_not_pinned`), so every result's catalog version appears in the report.
 
 Candidate mapping `cdos-evidence-controls` 1.0.0 r1 (content digest
 `71b5f812e041ca8dee278e38ac67545bba65c920cc66ff805ec2e1e49b3f0192`, author

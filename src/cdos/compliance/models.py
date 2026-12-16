@@ -28,6 +28,7 @@ class ComplianceErrorCode(StrEnum):
     TRANSITION_DENIED = "transition_denied"
     CROSS_TENANT_EVIDENCE = "cross_tenant_evidence"
     DUPLICATE_EVIDENCE = "duplicate_evidence"
+    FRAMEWORK_NOT_PINNED = "framework_not_pinned"
 
 
 class ComplianceError(Exception):
