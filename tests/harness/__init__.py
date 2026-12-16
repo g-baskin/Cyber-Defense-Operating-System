@@ -5,6 +5,7 @@ Trace: ENG-009; V15, S01, S02, S03, S12. Synthetic data only.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -15,6 +16,7 @@ from .identities import (
     PrincipalSpec,
     PrincipalState,
     build_identity_harness,
+    generate_credential,
 )
 from .manifests import (
     FIXTURES_ROOT,
@@ -63,10 +65,14 @@ class SyntheticHarness:
         }
 
 
-def build_harness(clock: FixedClock = REFERENCE_CLOCK) -> SyntheticHarness:
+def build_harness(
+    clock: FixedClock = REFERENCE_CLOCK,
+    *,
+    credential_factory: Callable[[str], str] = generate_credential,
+) -> SyntheticHarness:
     return SyntheticHarness(
         clock=clock,
-        identity=build_identity_harness(clock=clock),
+        identity=build_identity_harness(clock=clock, credential_factory=credential_factory),
         catalog=FixtureCatalog.load(FIXTURES_ROOT),
     )
 
