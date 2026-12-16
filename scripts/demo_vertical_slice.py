@@ -57,7 +57,7 @@ from cdos.adapters.fixture import (
 )
 from cdos.adapters.worker import FixtureQueryWorker
 from cdos.audit.persistence import PostgresAuditAppender
-from cdos.audit.service import AuditRecord, AuditService
+from cdos.audit.service import AuditService
 from cdos.catalog import (
     Catalog,
     MappingVersion,
@@ -212,8 +212,8 @@ def deny_external_network() -> None:
             raise PermissionError("outbound name resolution is disabled for the CDOS demo")
         return original_getaddrinfo(host, *args, **kwargs)
 
-    socket.socket.connect = connect  # type: ignore[method-assign]
-    socket.socket.connect_ex = connect_ex  # type: ignore[method-assign]
+    socket.socket.connect = connect  # type: ignore[method-assign,assignment]
+    socket.socket.connect_ex = connect_ex  # type: ignore[method-assign,assignment]
     socket.getaddrinfo = getaddrinfo
 
 
@@ -585,7 +585,7 @@ class VerticalSlice:
                 run.record = self.inventory.get(admin, run.record.source_id)
                 if run.events:
                     result: QueryResult | None = self._sample_result(run)
-                    ref = "fixture:f01:" + run.plan.display_name
+                    ref: str | None = "fixture:f01:" + run.plan.display_name
                 else:
                     result = worker.results.get(str(run.record.source_id)) if worker else None
                     ref = f"job:{run.job.job_id}" if run.job else None
