@@ -1,6 +1,6 @@
 {
   "fixture_id": "F14-ai-operation-v1",
-  "status": "design_approved_records_not_implemented",
+  "status": "synthetic_records_implemented",
   "tenant_id": "synthetic-tenant-a",
   "event_family": "ai_operation_agent_activity",
   "model_execution": false,
@@ -21,6 +21,25 @@
     "retrieved instruction remains inert",
     "external model request denied"
   ],
-  "test_ids": ["V16", "V17", "V18", "V19", "A01", "A03", "A04", "A05", "A06"],
-  "contains_real_data": false
+  "test_ids": [
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "A01",
+    "A03",
+    "A04",
+    "A05",
+    "A06"
+  ],
+  "contains_real_data": false,
+  "implementation": {
+    "manifest": "f14/manifest.json",
+    "manifest_sha256": "97eeff1dbe8635b83475f2acce7f1539ef957b63a71bfdd701cd2bf8a424927d",
+    "tasks": [
+      "ENG-030",
+      "ENG-031"
+    ],
+    "independent_review": "outstanding"
+  }
 }

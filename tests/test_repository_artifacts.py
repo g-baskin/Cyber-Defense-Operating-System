@@ -25,15 +25,15 @@ def test_evidence_sample_matches_schema() -> None:
 
 
 def test_fixture_manifests_are_synthetic_and_not_claimed_implemented() -> None:
-    paths = (
-        REPOSITORY_ROOT / "fixtures/manifests/network-traffic-v1.json",
-        REPOSITORY_ROOT / "fixtures/manifests/ai-operation-v1.json",
-    )
+    manifest = load_json(REPOSITORY_ROOT / "fixtures/manifests/network-traffic-v1.json")
+    assert manifest["contains_real_data"] is False
+    assert manifest["status"] == "design_approved_records_not_implemented"
 
-    for path in paths:
-        manifest = load_json(path)
-        assert manifest["contains_real_data"] is False
-        assert manifest["status"] == "design_approved_records_not_implemented"
+    # ENG-030/031 implemented F14 records; the design manifest points at the digest-pinned set.
+    ai = load_json(REPOSITORY_ROOT / "fixtures/manifests/ai-operation-v1.json")
+    assert ai["contains_real_data"] is False
+    assert ai["status"] == "synthetic_records_implemented"
+    assert ai["implementation"]["independent_review"] == "outstanding"
 
 
 def test_ocsf_manifest_pins_metadata_and_only_a_targeted_subset() -> None:

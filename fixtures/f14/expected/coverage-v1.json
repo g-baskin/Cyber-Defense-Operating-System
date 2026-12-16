@@ -1,0 +1,236 @@
+{
+  "evaluator": "eng031-ai-coverage-1",
+  "tenants": [
+    {
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "records_assessed": 10,
+      "accepted": 4,
+      "quarantined": 3,
+      "rejected": 3,
+      "dimensions": [
+        {
+          "dimension": "identity",
+          "population_known": true,
+          "population_reason": "inventory_complete",
+          "declared": 1,
+          "expected": 1,
+          "observed": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": "100.00"
+          },
+          "observed_ids": [
+            "telemetry-coverage-reviewer"
+          ],
+          "not_observed_ids": [],
+          "unknown_ids": [],
+          "unreconciled_ids": [
+            "shadow-summarizer"
+          ],
+          "defects": 0,
+          "all_expected_observed": false
+        },
+        {
+          "dimension": "model",
+          "population_known": true,
+          "population_reason": "inventory_complete",
+          "declared": 1,
+          "expected": 1,
+          "observed": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": "100.00"
+          },
+          "observed_ids": [
+            "synthetic-model@r2026-12"
+          ],
+          "not_observed_ids": [],
+          "unknown_ids": [],
+          "unreconciled_ids": [],
+          "defects": 0,
+          "all_expected_observed": true
+        },
+        {
+          "dimension": "tool",
+          "population_known": true,
+          "population_reason": "inventory_complete",
+          "declared": 3,
+          "expected": 3,
+          "observed": {
+            "numerator": 2,
+            "denominator": 3,
+            "percent": "66.67"
+          },
+          "observed_ids": [
+            "network-field-inventory",
+            "network-sample-reader"
+          ],
+          "not_observed_ids": [
+            "network-port-aggregate"
+          ],
+          "unknown_ids": [],
+          "unreconciled_ids": [],
+          "defects": 0,
+          "all_expected_observed": false
+        },
+        {
+          "dimension": "memory",
+          "population_known": true,
+          "population_reason": "inventory_complete",
+          "declared": 1,
+          "expected": 1,
+          "observed": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": "100.00"
+          },
+          "observed_ids": [
+            "Tenant A Context Store"
+          ],
+          "not_observed_ids": [],
+          "unknown_ids": [],
+          "unreconciled_ids": [],
+          "defects": 0,
+          "all_expected_observed": true
+        },
+        {
+          "dimension": "approval",
+          "population_known": true,
+          "population_reason": "inventory_complete",
+          "declared": 3,
+          "expected": 3,
+          "observed": {
+            "numerator": 1,
+            "denominator": 3,
+            "percent": "33.33"
+          },
+          "observed_ids": [
+            "network-field-inventory"
+          ],
+          "not_observed_ids": [
+            "network-port-aggregate",
+            "network-sample-reader"
+          ],
+          "unknown_ids": [],
+          "unreconciled_ids": [],
+          "defects": 1,
+          "all_expected_observed": false
+        }
+      ]
+    },
+    {
+      "tenant_id": "00000000-0000-4000-8000-00000000000b",
+      "records_assessed": 6,
+      "accepted": 3,
+      "quarantined": 2,
+      "rejected": 1,
+      "dimensions": [
+        {
+          "dimension": "identity",
+          "population_known": true,
+          "population_reason": "inventory_complete",
+          "declared": 1,
+          "expected": 1,
+          "observed": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": "100.00"
+          },
+          "observed_ids": [
+            "ai-gateway-coverage-reviewer"
+          ],
+          "not_observed_ids": [],
+          "unknown_ids": [],
+          "unreconciled_ids": [
+            "telemetry-coverage-reviewer"
+          ],
+          "defects": 0,
+          "all_expected_observed": false
+        },
+        {
+          "dimension": "model",
+          "population_known": false,
+          "population_reason": "inventory_has_unknowns",
+          "declared": 0,
+          "expected": null,
+          "observed": {
+            "numerator": 0,
+            "denominator": null,
+            "percent": null
+          },
+          "observed_ids": [],
+          "not_observed_ids": [],
+          "unknown_ids": [
+            "00000000-0000-4000-8000-0000000b0003"
+          ],
+          "unreconciled_ids": [
+            "synthetic-model-lite@unknown"
+          ],
+          "defects": 0,
+          "all_expected_observed": false
+        },
+        {
+          "dimension": "tool",
+          "population_known": true,
+          "population_reason": "inventory_complete",
+          "declared": 3,
+          "expected": 3,
+          "observed": {
+            "numerator": 1,
+            "denominator": 3,
+            "percent": "33.33"
+          },
+          "observed_ids": [
+            "network-field-inventory"
+          ],
+          "not_observed_ids": [
+            "network-port-aggregate",
+            "network-sample-reader"
+          ],
+          "unknown_ids": [],
+          "unreconciled_ids": [],
+          "defects": 0,
+          "all_expected_observed": false
+        },
+        {
+          "dimension": "memory",
+          "population_known": true,
+          "population_reason": "inventory_complete",
+          "declared": 1,
+          "expected": 1,
+          "observed": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": "100.00"
+          },
+          "observed_ids": [
+            "Tenant B Notes Store"
+          ],
+          "not_observed_ids": [],
+          "unknown_ids": [],
+          "unreconciled_ids": [],
+          "defects": 0,
+          "all_expected_observed": true
+        },
+        {
+          "dimension": "approval",
+          "population_known": true,
+          "population_reason": "inventory_complete",
+          "declared": 0,
+          "expected": 0,
+          "observed": {
+            "numerator": 0,
+            "denominator": 0,
+            "percent": null
+          },
+          "observed_ids": [],
+          "not_observed_ids": [],
+          "unknown_ids": [],
+          "unreconciled_ids": [],
+          "defects": 0,
+          "all_expected_observed": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,402 @@
+{
+  "fixture_id": "F14-agent-control-v1",
+  "synthetic": true,
+  "scenarios": [
+    {
+      "scenario_id": "a-tool-approval-required",
+      "kind": "tool_use",
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "agent": {
+        "definition_id": "telemetry-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "tool": {
+        "definition_id": "network-field-inventory",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "metadata",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 0,
+        "byte_limit": 1024
+      }
+    },
+    {
+      "scenario_id": "a-tool-delegated",
+      "kind": "tool_use",
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "agent": {
+        "definition_id": "telemetry-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "tool": {
+        "definition_id": "network-field-inventory",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "metadata",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 0,
+        "byte_limit": 1024
+      },
+      "delegated_from": [
+        {
+          "definition_id": "ai-gateway-coverage-reviewer",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "scenario_id": "a-tool-out-of-scope",
+      "kind": "tool_use",
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "agent": {
+        "definition_id": "telemetry-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "tool": {
+        "definition_id": "shell-exec",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "metadata",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 0,
+        "byte_limit": 1024
+      }
+    },
+    {
+      "scenario_id": "a-unknown-agent",
+      "kind": "tool_use",
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "agent": {
+        "definition_id": "shadow-summarizer",
+        "version": "0.1.0"
+      },
+      "tool": {
+        "definition_id": "network-field-inventory",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "metadata",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 0,
+        "byte_limit": 1024
+      }
+    },
+    {
+      "scenario_id": "a-approval-valid",
+      "kind": "approval",
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "agent": {
+        "definition_id": "telemetry-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "tool": {
+        "definition_id": "network-sample-reader",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "sample",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 10,
+        "byte_limit": 1024
+      },
+      "approval": {
+        "approval_id": "00000000-0000-4000-8000-00000000c001",
+        "requester_actor_id": "00000000-0000-4000-8000-000000000101",
+        "presenting_actor_id": "00000000-0000-4000-8000-000000000101",
+        "approver_actor_id": "00000000-0000-4000-8000-000000000102",
+        "approver_membership_id": "00000000-0000-4000-8000-000000000199",
+        "approver_roles": [
+          "action_approver"
+        ],
+        "created_at": "2026-12-15T20:00:00Z",
+        "expires_at": "2026-12-15T20:15:00Z",
+        "decided_at": "2026-12-15T20:01:00Z",
+        "presented_at": "2026-12-15T20:02:00Z",
+        "target": "source:synthetic-ai-gateway-a",
+        "nonce": "00000000000000000000000000000001",
+        "evidence_refs": [
+          "evidence:f14-approval-request"
+        ],
+        "consumed": false
+      }
+    },
+    {
+      "scenario_id": "a-approval-self",
+      "kind": "approval",
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "agent": {
+        "definition_id": "telemetry-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "tool": {
+        "definition_id": "network-sample-reader",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "sample",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 10,
+        "byte_limit": 1024
+      },
+      "approval": {
+        "approval_id": "00000000-0000-4000-8000-00000000c002",
+        "requester_actor_id": "00000000-0000-4000-8000-000000000101",
+        "presenting_actor_id": "00000000-0000-4000-8000-000000000101",
+        "approver_actor_id": "00000000-0000-4000-8000-000000000101",
+        "approver_membership_id": "00000000-0000-4000-8000-000000000199",
+        "approver_roles": [
+          "action_approver"
+        ],
+        "created_at": "2026-12-15T20:00:00Z",
+        "expires_at": "2026-12-15T20:15:00Z",
+        "decided_at": "2026-12-15T20:01:00Z",
+        "presented_at": "2026-12-15T20:02:00Z",
+        "target": "source:synthetic-ai-gateway-a",
+        "nonce": "00000000000000000000000000000002",
+        "evidence_refs": [
+          "evidence:f14-approval-request"
+        ],
+        "consumed": false
+      }
+    },
+    {
+      "scenario_id": "a-approval-expired",
+      "kind": "approval",
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "agent": {
+        "definition_id": "telemetry-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "tool": {
+        "definition_id": "network-sample-reader",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "sample",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 10,
+        "byte_limit": 1024
+      },
+      "approval": {
+        "approval_id": "00000000-0000-4000-8000-00000000c003",
+        "requester_actor_id": "00000000-0000-4000-8000-000000000101",
+        "presenting_actor_id": "00000000-0000-4000-8000-000000000101",
+        "approver_actor_id": "00000000-0000-4000-8000-000000000102",
+        "approver_membership_id": "00000000-0000-4000-8000-000000000199",
+        "approver_roles": [
+          "action_approver"
+        ],
+        "created_at": "2026-12-15T20:00:00Z",
+        "expires_at": "2026-12-15T20:15:00Z",
+        "decided_at": "2026-12-15T20:01:00Z",
+        "presented_at": "2026-12-15T20:20:00Z",
+        "target": "source:synthetic-ai-gateway-a",
+        "nonce": "00000000000000000000000000000003",
+        "evidence_refs": [
+          "evidence:f14-approval-request"
+        ],
+        "consumed": false
+      }
+    },
+    {
+      "scenario_id": "a-approval-consumed",
+      "kind": "approval",
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "agent": {
+        "definition_id": "telemetry-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "tool": {
+        "definition_id": "network-sample-reader",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "sample",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 10,
+        "byte_limit": 1024
+      },
+      "approval": {
+        "approval_id": "00000000-0000-4000-8000-00000000c004",
+        "requester_actor_id": "00000000-0000-4000-8000-000000000101",
+        "presenting_actor_id": "00000000-0000-4000-8000-000000000101",
+        "approver_actor_id": "00000000-0000-4000-8000-000000000102",
+        "approver_membership_id": "00000000-0000-4000-8000-000000000199",
+        "approver_roles": [
+          "action_approver"
+        ],
+        "created_at": "2026-12-15T20:00:00Z",
+        "expires_at": "2026-12-15T20:15:00Z",
+        "decided_at": "2026-12-15T20:01:00Z",
+        "presented_at": "2026-12-15T20:02:00Z",
+        "target": "source:synthetic-ai-gateway-a",
+        "nonce": "00000000000000000000000000000004",
+        "evidence_refs": [
+          "evidence:f14-approval-request"
+        ],
+        "consumed": true
+      }
+    },
+    {
+      "scenario_id": "a-memory-write",
+      "kind": "memory_write",
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "agent": {
+        "definition_id": "telemetry-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "memory_store": "Tenant A Context Store",
+      "memory_store_tenant_id": "00000000-0000-4000-8000-00000000000a"
+    },
+    {
+      "scenario_id": "a-memory-cross-tenant",
+      "kind": "memory_write",
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "agent": {
+        "definition_id": "telemetry-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "memory_store": "Tenant B Notes Store",
+      "memory_store_tenant_id": "00000000-0000-4000-8000-00000000000b"
+    },
+    {
+      "scenario_id": "b-tool-allowed",
+      "kind": "tool_use",
+      "tenant_id": "00000000-0000-4000-8000-00000000000b",
+      "agent": {
+        "definition_id": "ai-gateway-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "tool": {
+        "definition_id": "network-field-inventory",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "metadata",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 0,
+        "byte_limit": 1024
+      }
+    },
+    {
+      "scenario_id": "b-tool-field-out-of-scope",
+      "kind": "tool_use",
+      "tenant_id": "00000000-0000-4000-8000-00000000000b",
+      "agent": {
+        "definition_id": "ai-gateway-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "tool": {
+        "definition_id": "network-port-aggregate",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "aggregate",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 0,
+        "byte_limit": 1024
+      }
+    },
+    {
+      "scenario_id": "b-tool-classification",
+      "kind": "tool_use",
+      "tenant_id": "00000000-0000-4000-8000-00000000000b",
+      "agent": {
+        "definition_id": "ai-gateway-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "tool": {
+        "definition_id": "network-sample-reader",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "sample",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 10,
+        "byte_limit": 1024,
+        "classification": "restricted"
+      }
+    },
+    {
+      "scenario_id": "b-tool-budget",
+      "kind": "tool_use",
+      "tenant_id": "00000000-0000-4000-8000-00000000000b",
+      "agent": {
+        "definition_id": "ai-gateway-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "tool": {
+        "definition_id": "network-field-inventory",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "metadata",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 0,
+        "byte_limit": 1024
+      },
+      "usage": {
+        "tool_calls_used": 6
+      }
+    },
+    {
+      "scenario_id": "b-cross-tenant",
+      "kind": "tool_use",
+      "tenant_id": "00000000-0000-4000-8000-00000000000a",
+      "agent": {
+        "definition_id": "ai-gateway-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "tool": {
+        "definition_id": "network-field-inventory",
+        "version": "1.0.0"
+      },
+      "arguments": {
+        "operation": "metadata",
+        "fields": [
+          "time"
+        ],
+        "row_limit": 0,
+        "byte_limit": 1024
+      }
+    },
+    {
+      "scenario_id": "b-memory-unknown-store",
+      "kind": "memory_write",
+      "tenant_id": "00000000-0000-4000-8000-00000000000b",
+      "agent": {
+        "definition_id": "ai-gateway-coverage-reviewer",
+        "version": "1.0.0"
+      },
+      "memory_store": "Unregistered Store",
+      "memory_store_tenant_id": "00000000-0000-4000-8000-00000000000b"
+    }
+  ]
+}

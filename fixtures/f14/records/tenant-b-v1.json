@@ -1,0 +1,196 @@
+[
+  {
+    "record_id": "ai-b-0001",
+    "event_time": "2026-12-15T20:01:00.000Z",
+    "received_time": "2026-12-15T20:01:01.250Z",
+    "operation": "model_invoke",
+    "actor": {
+      "id": "svc-b-gateway",
+      "type": "service"
+    },
+    "client": {
+      "ip": "198.51.100.20"
+    },
+    "agent": {
+      "id": "ai-gateway-coverage-reviewer",
+      "version": "1.0.0"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-b"
+    },
+    "model": {
+      "id": "synthetic-model-lite",
+      "version": "unknown",
+      "provider": "unknown"
+    },
+    "usage": {
+      "input_tokens": 120,
+      "output_tokens": 40,
+      "total_tokens": 160
+    }
+  },
+  {
+    "record_id": "ai-b-0002",
+    "event_time": "2026-12-15T20:02:00.000Z",
+    "received_time": "2026-12-15T20:02:01.250Z",
+    "operation": "tool_request",
+    "actor": {
+      "id": "svc-b-gateway",
+      "type": "service"
+    },
+    "client": {
+      "ip": "198.51.100.20"
+    },
+    "agent": {
+      "id": "ai-gateway-coverage-reviewer",
+      "version": "1.0.0"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-b"
+    },
+    "tool": {
+      "id": "network-field-inventory",
+      "version": "1.0.0",
+      "decision": "allowed_contract_only"
+    },
+    "policy": {
+      "decision_id": "decision-b-0002"
+    }
+  },
+  {
+    "record_id": "ai-b-0003",
+    "event_time": "2026-12-15T20:03:00.000Z",
+    "received_time": "2026-12-15T20:03:01.250Z",
+    "operation": "tool_request",
+    "actor": {
+      "id": "svc-b-gateway",
+      "type": "service"
+    },
+    "client": {
+      "ip": "198.51.100.20"
+    },
+    "agent": {
+      "id": "telemetry-coverage-reviewer",
+      "version": "1.0.0"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-b"
+    },
+    "tool": {
+      "id": "network-field-inventory",
+      "version": "1.0.0",
+      "decision": "allowed_contract_only"
+    },
+    "policy": {
+      "decision_id": "decision-b-0003"
+    }
+  },
+  {
+    "record_id": "ai-b-0004",
+    "event_time": "2026-12-15T20:04:00.000Z",
+    "received_time": "2026-12-15T20:04:01.250Z",
+    "operation": "memory_access",
+    "actor": {
+      "id": "svc-b-gateway",
+      "type": "service"
+    },
+    "client": {
+      "ip": "198.51.100.20"
+    },
+    "agent": {
+      "id": "ai-gateway-coverage-reviewer",
+      "version": "1.0.0"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "store_id": "Tenant B Notes Store",
+      "access": "write_attempt"
+    },
+    "outcome": "denied",
+    "pipeline": {
+      "collector": "collector-b"
+    }
+  },
+  {
+    "record_id": "ai-b-0005",
+    "event_time": "2026-12-15T20:05:00.000Z",
+    "received_time": "2026-12-15T20:05:01.250Z",
+    "operation": "model_invoke",
+    "actor": {
+      "id": "svc-b-gateway",
+      "type": "service"
+    },
+    "client": {
+      "ip": "198.51.100.20"
+    },
+    "agent": {
+      "id": "ai-gateway-coverage-reviewer",
+      "version": "1.0.0"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-b"
+    },
+    "messages": [
+      {
+        "role": "user",
+        "text": "SYNTHETIC-CANARY-B5"
+      }
+    ]
+  },
+  {
+    "record_id": "ai-b-0006",
+    "event_time": "2026-12-15T20:06:00.000Z",
+    "received_time": "2026-12-15T20:06:01.250Z",
+    "operation": "model_invoke",
+    "actor": {
+      "id": "svc-b-gateway",
+      "type": "service"
+    },
+    "client": {
+      "ip": "198.51.100.20"
+    },
+    "agent": {
+      "version": "1.0.0"
+    },
+    "approval": {
+      "required": false
+    },
+    "memory": {
+      "access": "none"
+    },
+    "outcome": "succeeded",
+    "pipeline": {
+      "collector": "collector-b"
+    }
+  }
+]
