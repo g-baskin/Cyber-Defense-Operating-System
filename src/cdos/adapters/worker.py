@@ -4,6 +4,10 @@ The worker never trusts the stored request alone. After the job service rechecks
 policy and versions, the query is authorized again on behalf of the submitter against the
 current ENG-011 query inventory and grant set, then executed by the fixture adapter. Only a
 bounded, row-free summary is stored on the job; every transition is audited by the job service.
+
+ENG-016b: a complete or partial sample result is also handed off as a collection batch, which
+the job service seals with the job result in one transaction. A data result that cannot be
+represented as a batch fails the job (``result_rejected``) instead of succeeding without one.
 """
 
 from __future__ import annotations
@@ -13,8 +17,9 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from cdos.adapters.fixture import FixtureAdapter
+from cdos.collection.batch import BatchContractError, CollectionBatch
 from cdos.connectors.authorization import QueryDenialReason, QueryGrantSet, authorize_query
-from cdos.connectors.capabilities import CapabilityRegistry
+from cdos.connectors.capabilities import CapabilityRegistry, QueryOperation
 from cdos.connectors.results import (
     QueryResult,
     QueryScope,
@@ -75,7 +80,21 @@ class FixtureQueryWorker:
             return self._jobs.fail(worker, lease, JobErrorCode.RESULT_REJECTED)
         except Exception:
             return self._jobs.fail(worker, lease, JobErrorCode.EXECUTOR_FAILED)
-        return self._jobs.record_query_result(worker, lease, QueryResultSummary.from_result(result))
+        batch: CollectionBatch | None = None
+        if (
+            result.state in (QueryState.COMPLETE, QueryState.PARTIAL)
+            and result.scope is not None
+            and result.scope.operation is QueryOperation.SAMPLE
+        ):
+            try:
+                batch = CollectionBatch.from_result(
+                    result, tenant_id=lease.tenant_id, capability=self._adapter.capability
+                )
+            except BatchContractError:
+                return self._jobs.fail(worker, lease, JobErrorCode.RESULT_REJECTED)
+        return self._jobs.record_query_result(
+            worker, lease, QueryResultSummary.from_result(result), batch=batch
+        )
 
     def _execute(
         self,
