@@ -1,0 +1,24 @@
+{
+  "test_id": "V14",
+  "status": "blocked",
+  "requirement_ids": [
+    "UI-001"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-023"
+  ],
+  "expected_outcome": "Two principals query/filter/paginate workspace views with the same values and limitations as the authorized API; untrusted text inert.",
+  "actual_outcome": "API portion only (ENG-023a): 13 GET workspace endpoints with cursor paging, enum filter allowlists, tenant scope from the principal and inert JSON text are tested. The React UI, field-health and coverage views (ENG-014/015/022 dependent) are not built, so V14 is not passed.",
+  "commit": "de8f3f4c20e649ee600ba11fc129db4162f708a7",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1:5553, synthetic only; full suite 1121 passed, 0 skipped; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "UI, accessibility and field-health/coverage/findings views not implemented.",
+    "Independent review pending."
+  ],
+  "exception_id": null
+}
