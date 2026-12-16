@@ -172,6 +172,13 @@ class MetricsInputs(_Frozen):
             *(f.finding.tenant_id for f in self.findings),
             *(e.tenant_id for f in self.findings for e in f.events),
             *(c.case.tenant_id for c in self.cases),
+            # Every nested case record, not only the case header.
+            *(
+                record.tenant_id
+                for c in self.cases
+                for group in (c.links, c.alerts, c.timeline, c.verdicts, c.reviews, c.answers)
+                for record in group
+            ),
         }
         if tenants - {self.tenant_id}:
             raise MetricsError(MetricsErrorCode.INPUT_CROSS_TENANT)
@@ -384,8 +391,11 @@ def source_health_metrics(
             for source_id, h in latest.items()
             if clearance is not None and h.evidence.classification.rank <= clearance.rank
         }
-        withheld = len(latest) - len(bucket)
-        withheld_total += withheld
+        withheld_ids = set(latest) - set(bucket)
+        withheld_total += len(withheld_ids)
+        # Only a withheld *eligible* source leaves the eligible population's state unknown; a
+        # withheld source outside the population is counted in the area total only.
+        withheld = len(withheld_ids & eligible) if eligible is not None else len(withheld_ids)
         population = sorted(eligible) if eligible is not None else sorted(bucket)
         digests = [bucket[s].evidence.content_digest for s in population if s in bucket]
         unassessed = sum(s not in bucket for s in population)

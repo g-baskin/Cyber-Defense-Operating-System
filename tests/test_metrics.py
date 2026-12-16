@@ -455,6 +455,20 @@ def test_source_health_withholds_records_above_clearance() -> None:
     assert all(m.denominator is None for m in nothing.ratios)
 
 
+def test_withheld_source_outside_population_does_not_hide_the_denominator() -> None:
+    clean = health(S1, "clean", shift_hours=3)
+    secret = health(S4, "clean", shift_hours=3, classification=Classification.CONFIDENTIAL)
+    inputs = INPUTS.model_copy(
+        update={"health": (clean, secret), "eligible_source_ids": frozenset({S1})}
+    )
+    area = compute_area(Area.SOURCE_HEALTH, inputs, clearance=Classification.INTERNAL)
+    found = ratios(area)
+    assert fields(found["sources_observed", 15]) == (1, 1, None, "100.00")
+    assert fields(found["sources_adequate", 15]) == (1, 1, None, "100.00")
+    assert area.withheld_above_clearance == 1
+    assert secret.content_digest not in area.input_digests
+
+
 def test_source_health_population_unknowns() -> None:
     partial = compute_area(
         Area.SOURCE_HEALTH,
@@ -578,6 +592,16 @@ def test_cross_tenant_inputs_are_rejected() -> None:
         )
     with pytest.raises(ValidationError, match="input_cross_tenant"):
         MetricsInputs(tenant_id=B, window=WINDOW, health=HEALTH[:1])
+
+
+@pytest.mark.parametrize("group", ["timeline", "verdicts", "reviews"])
+def test_foreign_nested_case_record_is_rejected(group: str) -> None:
+    state = CASES[0]
+    records = getattr(state, group)
+    foreign = records[-1].model_copy(update={"tenant_id": B})
+    mixed = state.model_copy(update={group: (*records[:-1], foreign)})
+    with pytest.raises(ValidationError, match="input_cross_tenant"):
+        MetricsInputs(tenant_id=A, window=WINDOW, cases=(mixed, *CASES[1:]))
 
 
 def test_outputs_never_use_conclusion_wording() -> None:
