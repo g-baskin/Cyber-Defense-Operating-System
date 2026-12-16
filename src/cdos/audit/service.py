@@ -11,6 +11,7 @@ from uuid import UUID, uuid4
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
+from cdos.jobs.models import JOB_AUDIT_REASONS
 from cdos.policy.engine import (
     Operation,
     PolicyDecision,
@@ -57,6 +58,7 @@ _POLICY_REASONS = frozenset(
         "identity_unavailable",
         "operation_not_supported",
     }
+    | JOB_AUDIT_REASONS
 )
 
 

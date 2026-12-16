@@ -1,0 +1,26 @@
+{
+  "test_id": "S01d",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-01"
+  ],
+  "threat_ids": [
+    "TM-04"
+  ],
+  "engineering_task_ids": [
+    "ENG-007"
+  ],
+  "expected_outcome": "Membership/session revocation before worker execution denies the job; stale job and cross-tenant read/claim are denied.",
+  "actual_outcome": "Revoked submitter membership at lease and revoked session before completion deny with identity_revoked, fail the job with authorization_revoked (not retryable) and audit decision denied plus outcome failed; a revoked worker cannot claim; tenant B read/claim/forged leases of a tenant A job return job_not_found with redacted audit and no change.",
+  "commit": "89b9dbe54a8a4ac95f90132bd270e687291bfbdf",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned digest on 127.0.0.1:5544, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-15T23:30:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Development identity provider only; enterprise identity lifecycle out of scope.",
+    "Local run on a non-pinned interpreter/uv; independent review, including of the SECURITY DEFINER job audit function, remains required."
+  ],
+  "exception_id": null
+}

@@ -1,0 +1,26 @@
+{
+  "test_id": "V04",
+  "status": "blocked",
+  "requirement_ids": [
+    "TEL-004"
+  ],
+  "threat_ids": [
+    "TM-11"
+  ],
+  "engineering_task_ids": [
+    "ENG-007"
+  ],
+  "expected_outcome": "Fixture health results with complete/partial/denied/unavailable states from bounded job execution.",
+  "actual_outcome": "ENG-007 provides bounded job state and budgets only; no fixture execution exists to produce V04 health results.",
+  "commit": "89b9dbe54a8a4ac95f90132bd270e687291bfbdf",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned digest on 127.0.0.1:5544, synthetic only; hosted CI is authoritative",
+  "executed_at": null,
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Blocked on ENG-012 fixture adapter and ENG-014 evaluator.",
+    "Local run on a non-pinned interpreter/uv; independent review, including of the SECURITY DEFINER job audit function, remains required."
+  ],
+  "exception_id": null
+}

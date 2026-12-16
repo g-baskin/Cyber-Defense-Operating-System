@@ -1,0 +1,27 @@
+{
+  "test_id": "S04c",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-04"
+  ],
+  "threat_ids": [
+    "TM-04",
+    "TM-16"
+  ],
+  "engineering_task_ids": [
+    "ENG-007"
+  ],
+  "expected_outcome": "Audit insert failure prevents the job transition; denials remain denied when audit is unavailable.",
+  "actual_outcome": "With a writer whose real DB insert violates the audit digest constraint, submit, lease and cancel raise JobAuditUnavailable and leave no job row or an unchanged job and no audit rows; an unauthorized cancel still raises JobDenied.",
+  "commit": "89b9dbe54a8a4ac95f90132bd270e687291bfbdf",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), uv 0.9.13 (deviation from pinned 0.13.15), PostgreSQL 16.16 pinned digest on 127.0.0.1:5544, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-15T23:30:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Bounded to job transitions; export audit coupling is ENG-008/015. Degraded state is an in-process flag, no external health channel.",
+    "Local run on a non-pinned interpreter/uv; independent review, including of the SECURITY DEFINER job audit function, remains required."
+  ],
+  "exception_id": null
+}
