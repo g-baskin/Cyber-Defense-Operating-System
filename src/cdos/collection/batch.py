@@ -126,17 +126,17 @@ class CollectionBatch(BaseModel):
         if cap is None:
             return base.model_copy(update={"rows": tuple(kept)})
         reasons = tuple(sorted({*base.partial_reasons, cap}))
-        batch = base.model_copy(
-            update={
-                "rows": tuple(kept),
-                "truncated": True,
-                "state": "partial",
-                "partial_reasons": reasons,
-            }
+        marked = base.model_copy(
+            update={"truncated": True, "state": "partial", "partial_reasons": reasons}
         )
-        if len(canonical_json(batch.content())) > MAX_CONTENT_BYTES:
-            raise BatchContractError("batch_too_large")
-        return batch
+        # The partial markers add bytes; give back trailing rows until the marked batch fits.
+        while True:
+            batch = marked.model_copy(update={"rows": tuple(kept)})
+            if len(canonical_json(batch.content())) <= MAX_CONTENT_BYTES:
+                return batch
+            if not kept:
+                raise BatchContractError("batch_too_large")
+            kept.pop()
 
     # -- evidence encoding ----------------------------------------------------------------
 

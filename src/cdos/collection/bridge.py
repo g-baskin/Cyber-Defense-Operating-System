@@ -8,8 +8,11 @@ the other, field by field, without inventing values:
 
 - each bridged field moves to exactly one native path (table below);
 - a field the row does not carry stays absent, and an explicit null stays null;
-- ``record_id`` (required by the profile) is assigned from the row position in the sealed
-  batch, ``batch-row-NNNN``; it is a collection-assigned identifier, not a source value;
+- ``record_id`` (required by the profile) is assigned from the row content,
+  ``row-<first 24 hex of SHA-256 over the canonical row>``. It is a collection-assigned
+  identifier, not a source value. Being content-derived, identical source rows get the same
+  ID, so duplicate detection over normalized events still sees them (v1 used the row
+  position, which made every row distinct). Row order is kept by the batch itself;
 - fields without a native path are kept under ``collection`` so normalization reports them
   as unmapped rather than dropping them.
 
@@ -26,7 +29,7 @@ from cdos.collection.batch import CollectionBatch
 from cdos.evidence.models import sha256_hex
 
 BRIDGE_ID: Final = "cdos.bridge.fixture-network.harness-native"
-BRIDGE_VERSION: Final = "1"
+BRIDGE_VERSION: Final = "2"
 SOURCE_CONNECTOR: Final = "cdos-fixture-network"
 SOURCE_PROFILE_REF: Final = "network-traffic-1"
 TARGET_PROFILE: Final = ("cdos-harness.network-traffic", 1)
@@ -64,7 +67,7 @@ def bridge_digest() -> str:
             "source": [SOURCE_CONNECTOR, SOURCE_PROFILE_REF],
             "target": list(TARGET_PROFILE),
             "fields": dict(FIELD_MAP),
-            "record_id": "batch-row-{position:04d}",
+            "record_id": "row-{sha256(canonical row values)[:24]}",
         }
     )
 
@@ -85,8 +88,8 @@ def to_native(batch: CollectionBatch) -> tuple[dict[str, Any], ...]:
     if batch.connector_id != SOURCE_CONNECTOR or batch.profile_ref != SOURCE_PROFILE_REF:
         raise BridgeError("bridge_not_applicable")
     records: list[dict[str, Any]] = []
-    for position, row in enumerate(batch.rows, start=1):
-        record: dict[str, Any] = {RECORD_ID_PATH: f"batch-row-{position:04d}"}
+    for row in batch.rows:
+        record: dict[str, Any] = {RECORD_ID_PATH: f"row-{sha256_hex(row.values)[:24]}"}
         for name in sorted(row.values):
             target = FIELD_MAP.get(name)
             path = target if target is not None else f"{UNBRIDGED_ROOT}.{name}"

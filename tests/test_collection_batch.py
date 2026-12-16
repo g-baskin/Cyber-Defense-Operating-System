@@ -196,7 +196,7 @@ def test_bridge_maps_each_field_explicitly_without_inventing_values() -> None:
     batch = batch_of(result(sample_rows()[:2]))
     natives = to_native(batch)
     first, row = natives[0], batch.rows[0].values
-    assert first["record_id"] == "batch-row-0001"
+    assert first["record_id"] == "row-" + sha256_hex(dict(row))[:24]
     assert first["event_time"] == row["time"]
     assert first["src"]["ip"] == row["src_endpoint.ip"]
     assert first["dst"]["port"] == row["dst_endpoint.port"]
@@ -265,3 +265,44 @@ def test_normalization_is_one_event_per_row_deterministic_and_cites_both_digests
         f"collection-batch:{record.content_digest}:normalized:{first.normalized_digest}"
     )
     assert any(event.status == "accepted" for event in first.events)
+
+
+def test_marking_a_batch_partial_never_pushes_it_over_the_cap() -> None:
+    """Codex #49 P2: rows that fit before the partial markers are given back if needed."""
+    for width in range(150, 257):
+        rows = [
+            {"time": f"2026-01-15T12:{i // 60:02d}:{i % 60:02d}.000Z", "observer.name": "y" * width}
+            for i in range(120)
+        ]
+        batch = batch_of(result(rows, max_rows=1000))
+        assert batch.truncated and batch.state == "partial"
+        assert len(canonical_json(batch.content())) <= MAX_CONTENT_BYTES
+
+
+def test_identical_source_rows_stay_duplicates_after_bridging() -> None:
+    """Codex #49 P2: content-derived record IDs keep repeated rows detectable as duplicates."""
+    from cdos.health.quality import event_digest
+
+    demo = _load_demo()
+    catalog, _, mapping = demo.demo_catalog()
+    row = sample_rows()[0]
+    other = sample_rows()[1]
+    batch = batch_of(result([row, dict(row), other]))
+    natives = to_native(batch)
+    assert natives[0]["record_id"] == natives[1]["record_id"] != natives[2]["record_id"]
+    record = sealed(batch, uuid4())
+    ref = BatchRef(
+        job_id=record.job_id, evidence_id=record.evidence_id, content_digest=record.content_digest
+    )
+    events = normalize_batch(
+        batch,
+        ref,
+        catalog=catalog,
+        mapping_id=demo.MAPPING_ID,
+        mapping_revision=mapping.revision,
+        product_version="1",
+        edition="standard",
+    ).events
+    accepted = [e for e in events if e.status == "accepted"]
+    assert len(accepted) == 3
+    assert len({event_digest(e) for e in accepted}) == 2
