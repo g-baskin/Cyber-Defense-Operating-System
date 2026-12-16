@@ -148,6 +148,17 @@ class DevelopmentIdentityProvider:
             raise IdentityError(IdentityErrorCode.IDENTITY_REVOKED)
         if membership.tenant_id != principal.tenant_id or membership.actor_id != principal.actor_id:
             raise IdentityError(IdentityErrorCode.IDENTITY_INVALID)
+        if (
+            session.actor_id != principal.actor_id
+            or session.membership_id != principal.membership_id
+            or session.membership_version != principal.membership_version
+            or principal.roles != membership.roles
+            or principal.purpose not in membership.allowed_purposes
+            or principal.policy_version != self.policy_version
+            or principal.issued_at != session.issued_at
+            or principal.expires_at != session.expires_at
+        ):
+            raise IdentityError(IdentityErrorCode.IDENTITY_INVALID)
 
     def revoke_membership(self, membership_id: str) -> None:
         membership = self._memberships[membership_id]

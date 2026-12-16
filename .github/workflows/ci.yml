@@ -32,6 +32,7 @@ jobs:
       CDOS_AUDIT_APPEND_PASSWORD: audit-append-ci-${{ github.run_id }}-${{ github.run_attempt }}-only
       CDOS_MIGRATOR_DATABASE_URL: postgresql+psycopg://cdos_migrator:migrator-ci-${{ github.run_id }}-${{ github.run_attempt }}-only@127.0.0.1:5432/cdos
       CDOS_TEST_DATABASE_URL: postgresql+psycopg://cdos_runtime:runtime-ci-${{ github.run_id }}-${{ github.run_attempt }}-only@127.0.0.1:5432/cdos
+      CDOS_AUDIT_DATABASE_URL: postgresql+psycopg://cdos_audit_append:audit-append-ci-${{ github.run_id }}-${{ github.run_attempt }}-only@127.0.0.1:5432/cdos
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

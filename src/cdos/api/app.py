@@ -11,12 +11,19 @@ from starlette.middleware.base import RequestResponseEndpoint
 
 from cdos import __version__
 from cdos.api.errors import CDOSAPIError, ErrorBody, ErrorResponse
-from cdos.domain.identity import PrincipalContext, Role
+from cdos.audit.service import (
+    AuditedAuthorizationDenied,
+    AuditedOperationFailed,
+    AuditService,
+    AuditUnavailable,
+)
+from cdos.domain.identity import PrincipalContext, Role, TenantResource
 from cdos.identity.development import (
     DevelopmentIdentityProvider,
     IdentityError,
     IdentityErrorCode,
 )
+from cdos.policy.engine import Operation, PolicyRequest
 from cdos.settings import Settings, get_settings
 
 
@@ -63,6 +70,7 @@ def create_app(
     settings: Settings | None = None,
     *,
     identity_provider: DevelopmentIdentityProvider | None = None,
+    audit_service: AuditService | None = None,
     clock: Callable[[], datetime] = utc_now,
 ) -> FastAPI:
     resolved = settings or get_settings()
@@ -147,7 +155,10 @@ def create_app(
         return HealthResponse(status="ok")
 
     @app.get("/health/ready", response_model=HealthResponse, tags=["health"])
-    def readiness() -> HealthResponse:
+    def readiness(response: Response) -> HealthResponse:
+        if identity_provider is None or audit_service is None or audit_service.degraded:
+            response.status_code = 503
+            return HealthResponse(status="not_ready")
         return HealthResponse(status="ready")
 
     @app.get("/api/v1/system/capabilities", response_model=CapabilityResponse, tags=["system"])
@@ -173,14 +184,56 @@ def create_app(
     def whoami(
         principal: Annotated[PrincipalContext, Depends(current_principal)],
     ) -> WhoAmIResponse:
-        return WhoAmIResponse(
-            actor_id=principal.actor_id,
-            tenant_id=principal.tenant_id,
-            roles=principal.roles,
-            purpose=principal.purpose,
-            request_id=principal.request_id,
-            expires_at=principal.expires_at,
+        if audit_service is None:
+            raise CDOSAPIError(
+                status_code=503,
+                code="audit_unavailable",
+                message="Protected audit is unavailable.",
+                request_id=principal.request_id,
+            )
+        request = PolicyRequest(
+            principal=principal,
+            resource=TenantResource(
+                tenant_id=principal.tenant_id,
+                resource_id=principal.actor_id,
+                resource_type="principal",
+            ),
+            operation=Operation.READ,
         )
+        try:
+            return audit_service.execute_read(
+                request,
+                validator=identity_provider,
+                operation=lambda: WhoAmIResponse(
+                    actor_id=principal.actor_id,
+                    tenant_id=principal.tenant_id,
+                    roles=principal.roles,
+                    purpose=principal.purpose,
+                    request_id=principal.request_id,
+                    expires_at=principal.expires_at,
+                ),
+            )
+        except AuditedAuthorizationDenied:
+            raise CDOSAPIError(
+                status_code=403,
+                code="authorization_denied",
+                message="Operation denied.",
+                request_id=principal.request_id,
+            ) from None
+        except AuditUnavailable:
+            raise CDOSAPIError(
+                status_code=503,
+                code="audit_unavailable",
+                message="Protected audit is unavailable.",
+                request_id=principal.request_id,
+            ) from None
+        except AuditedOperationFailed:
+            raise CDOSAPIError(
+                status_code=503,
+                code="operation_failed",
+                message="Protected operation failed.",
+                request_id=principal.request_id,
+            ) from None
 
     return app
 

@@ -1,0 +1,1 @@
+"""Protected synthetic audit boundary."""

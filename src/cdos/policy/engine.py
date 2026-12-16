@@ -96,12 +96,12 @@ ROLE_GRANTS: dict[Role, frozenset[Operation]] = {
 
 ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
     Role.FIXTURE_TENANT_ADMIN: frozenset(
-        {"tenant_resource", "source", "assessment", "evidence", "report", "job"}
+        {"principal", "tenant_resource", "source", "assessment", "evidence", "report", "job"}
     ),
-    Role.ANALYST: frozenset({"source", "assessment", "evidence", "job"}),
-    Role.EVIDENCE_REVIEWER: frozenset({"evidence", "report"}),
-    Role.RUNTIME_WORKER: frozenset({"source", "assessment", "job"}),
-    Role.CATALOG_REVIEWER: frozenset({"catalog_profile"}),
+    Role.ANALYST: frozenset({"principal", "source", "assessment", "evidence", "job"}),
+    Role.EVIDENCE_REVIEWER: frozenset({"principal", "evidence", "report"}),
+    Role.RUNTIME_WORKER: frozenset({"principal", "source", "assessment", "job"}),
+    Role.CATALOG_REVIEWER: frozenset({"principal", "catalog_profile"}),
 }
 
 
@@ -155,6 +155,17 @@ def evaluate(
             constraints=constraints,
             allowed=False,
             reason="cross_tenant_scope",
+            decision_id=decision_id,
+        )
+    if request.resource.resource_type == "principal" and (
+        request.resource.resource_id != request.principal.actor_id
+        or request.operation is not Operation.READ
+    ):
+        return _decision(
+            request=request,
+            constraints=constraints,
+            allowed=False,
+            reason="operation_not_allowed",
             decision_id=decision_id,
         )
     if request.principal.purpose not in constraints.allowed_purposes:
