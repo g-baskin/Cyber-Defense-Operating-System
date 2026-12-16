@@ -1,0 +1,5 @@
+<38>Jan 15 12:00:01 host01 sshd[2211]: Accepted publickey for user_ash from 192.0.2.10 port 50122
+<38>Jan 15 12:00:09 host01 sshd[2214]: Failed password for user_birch from 192.0.2.12 port 50130
+<86>Jan  5 08:15:00 host02 sudo: user_cedar ran a privileged command
+<13>Jan 15 12:01:00 host03 cron[901]: job finished
+<38>Jan 15 12:02:30 host01 sshd[2220]: Connection closed by 198.51.100.7

@@ -1,0 +1,9 @@
+event_time,user_name,comment
+2026-01-15T12:00:00Z,user_ash,routine sign-in
+2026-01-15T12:00:01Z,user_birch,"=SUM(1+1)"
+2026-01-15T12:00:02Z,user_cedar,+ADD(2)
+2026-01-15T12:00:03Z,user_dogwood,@SUM(A1)
+2026-01-15T12:00:04Z,user_ash,-2+3
+2026-01-15T12:00:05Z,user_birch,<script>alert(1)</script>
+2026-01-15T12:00:06Z,user_cedar,"<img src=x onerror=alert(1)>"
+2026-01-15T12:00:07Z,user_dogwood,-5

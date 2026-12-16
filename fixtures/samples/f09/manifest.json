@@ -1,0 +1,184 @@
+{
+  "fixture_id": "F09-format-samples-v1",
+  "manifest_kind": "cdos-format-sample-manifest-v1",
+  "description": "Independently authored synthetic onboarding samples for ENG-018 format classification.",
+  "contains_real_data": false,
+  "data_classification": "synthetic-public",
+  "addressing": "Documentation IPs (RFC 5737) and reserved example domains; invented user names.",
+  "classifier_version": "cdos-format-classifier-v1",
+  "engineering_task_ids": [
+    "ENG-018"
+  ],
+  "test_ids": [
+    "V03",
+    "S02",
+    "S07",
+    "S09"
+  ],
+  "samples": [
+    {
+      "file": "positive/auth-event.json",
+      "sha256": "c996ea5838bff442bf387992dd81fe2bd2b4eb7b7bc1a513d936dcc8822b76b1",
+      "expected": {
+        "status": "classified",
+        "proposed_format": "json_object",
+        "unknown_reason": null,
+        "error_code": null
+      }
+    },
+    {
+      "file": "positive/network-events.ndjson",
+      "sha256": "9353b31ed82a108339eadd5799bc177baa368d21fac236a757a59f79b7ed31ae",
+      "expected": {
+        "status": "classified",
+        "proposed_format": "ndjson",
+        "unknown_reason": null,
+        "error_code": null
+      }
+    },
+    {
+      "file": "positive/auth-events.csv",
+      "sha256": "75444545816ad76b4806a3524293d8ccb8878dd94f7e0d94be208d1a298cb7a7",
+      "expected": {
+        "status": "classified",
+        "proposed_format": "csv",
+        "unknown_reason": null,
+        "error_code": null
+      }
+    },
+    {
+      "file": "positive/firewall-rfc5424.log",
+      "sha256": "ff7f2f8b6dbd7ff9bc0634c820cb3e4e8806f53c6692044c4dbefb72f2e49888",
+      "expected": {
+        "status": "classified",
+        "proposed_format": "syslog_rfc5424",
+        "unknown_reason": null,
+        "error_code": null
+      }
+    },
+    {
+      "file": "positive/auth-rfc3164.log",
+      "sha256": "1dc7016d4517e5fb3acbc7cbaf20ad3ff62f40549e4582da97054f6b87c470f3",
+      "expected": {
+        "status": "classified",
+        "proposed_format": "syslog_rfc3164",
+        "unknown_reason": null,
+        "error_code": null
+      }
+    },
+    {
+      "file": "positive/proxy-key-value.log",
+      "sha256": "ad07cf27e7db4bba07935196a921fd0b2f28841762d724183aefa96ae0018fab",
+      "expected": {
+        "status": "classified",
+        "proposed_format": "key_value",
+        "unknown_reason": null,
+        "error_code": null
+      }
+    },
+    {
+      "file": "negative/malformed-truncated.json",
+      "sha256": "73cd5883542106bb4402c51f00ca7d9b19dfb73f19a0066e2ff9c9e83eb872c0",
+      "expected": {
+        "status": "rejected",
+        "proposed_format": null,
+        "unknown_reason": null,
+        "error_code": "malformed_record"
+      }
+    },
+    {
+      "file": "negative/malformed-syslog.log",
+      "sha256": "b4ba656d2fa0b68f959b69fac14ccbfb1843ca05de8d0020f977c64b3e9df886",
+      "expected": {
+        "status": "rejected",
+        "proposed_format": null,
+        "unknown_reason": null,
+        "error_code": "malformed_record"
+      }
+    },
+    {
+      "file": "negative/ambiguous-mixed.log",
+      "sha256": "6ffa1a3254725676799a4adbd38c3fa8bf8785316663371f32bf666c0e7bd535",
+      "expected": {
+        "status": "unknown",
+        "proposed_format": null,
+        "unknown_reason": "ambiguous",
+        "error_code": null
+      }
+    },
+    {
+      "file": "negative/inert-markup.csv",
+      "sha256": "edc6cdab217ff22c1813ab35cf27fd3d68898d4f698c061dbb7f3aa7000423ad",
+      "expected": {
+        "status": "classified",
+        "proposed_format": "csv",
+        "unknown_reason": null,
+        "error_code": null
+      }
+    },
+    {
+      "file": "negative/inert-markup-key-value.log",
+      "sha256": "b29f13e528d75063d4f1ad578851fa64fecb40a39df162448eb271dae26eef44",
+      "expected": {
+        "status": "classified",
+        "proposed_format": "key_value",
+        "unknown_reason": null,
+        "error_code": null
+      }
+    },
+    {
+      "file": "negative/too-deep.json",
+      "sha256": "d9281b3af7c5da1832bce7b64ff9a592e57cdf3b0da9a6cd93e0055e84a93381",
+      "expected": {
+        "status": "rejected",
+        "proposed_format": null,
+        "unknown_reason": null,
+        "error_code": "nesting_too_deep"
+      }
+    },
+    {
+      "file": "negative/too-many-fields.log",
+      "sha256": "cfb281cd878b23de89edccfe30436bada421cd1ddcfd77d583f4474db5c7d514",
+      "expected": {
+        "status": "rejected",
+        "proposed_format": null,
+        "unknown_reason": null,
+        "error_code": "too_many_fields"
+      }
+    }
+  ],
+  "generated_negatives": [
+    {
+      "case": "oversized",
+      "construction": "2 MiB + 1 byte of key=value text, built in memory by the test",
+      "expected": {
+        "status": "rejected",
+        "error_code": "sample_too_large"
+      }
+    },
+    {
+      "case": "invalid_utf8",
+      "construction": "invalid, overlong and surrogate UTF-8 byte sequences built in memory (not stored: the fixture scanner rejects non-text files)",
+      "expected": {
+        "status": "rejected",
+        "error_code": "invalid_utf8"
+      }
+    },
+    {
+      "case": "too_many_lines",
+      "construction": "1,001 key=value lines built in memory",
+      "expected": {
+        "status": "rejected",
+        "error_code": "too_many_lines"
+      }
+    },
+    {
+      "case": "line_too_long",
+      "construction": "one 8,193-character line built in memory",
+      "expected": {
+        "status": "rejected",
+        "error_code": "line_too_long"
+      }
+    }
+  ]
+}

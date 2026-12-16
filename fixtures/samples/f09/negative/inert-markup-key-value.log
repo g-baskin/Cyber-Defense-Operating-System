@@ -1,0 +1,2 @@
+user=user_ash note="<b>bold</b>" cmd="=HYPERLINK(1)"
+user=user_birch note="plain text" cmd="@SUM(A1)"

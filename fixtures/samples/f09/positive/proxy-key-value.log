@@ -1,0 +1,6 @@
+time="2026-01-15T12:20:00Z" action=block src=192.0.2.40 dst=203.0.113.50 dport=443 user=user_ash app="web browsing" bytes=1000
+time="2026-01-15T12:21:00Z" action=allow src=192.0.2.41 dst=203.0.113.51 dport=443 user=user_birch app="web browsing" bytes=1001
+time="2026-01-15T12:22:00Z" action=block src=192.0.2.42 dst=203.0.113.52 dport=443 user=user_cedar app="web browsing" bytes=1002
+time="2026-01-15T12:23:00Z" action=allow src=192.0.2.43 dst=203.0.113.53 dport=443 user=user_ash app="web browsing" bytes=1003
+time="2026-01-15T12:24:00Z" action=block src=192.0.2.44 dst=203.0.113.54 dport=443 user=user_dogwood app="web browsing" bytes=1004
+time="2026-01-15T12:25:00Z" action=allow src=192.0.2.45 dst=203.0.113.55 dport=443 user=user_birch app="web browsing" bytes=1005

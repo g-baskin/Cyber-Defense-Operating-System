@@ -1,0 +1,7 @@
+event_time,user_name,source_address,result,attempts
+2026-01-15T12:10:00Z,user_ash,203.0.113.10,success,1
+2026-01-15T12:11:00Z,user_birch,203.0.113.11,failure,2
+2026-01-15T12:12:00Z,user_cedar,203.0.113.12,success,3
+2026-01-15T12:13:00Z,user_ash,203.0.113.13,success,4
+2026-01-15T12:14:00Z,user_dogwood,203.0.113.14,success,
+2026-01-15T12:15:00Z,user_birch,203.0.113.15,success,6

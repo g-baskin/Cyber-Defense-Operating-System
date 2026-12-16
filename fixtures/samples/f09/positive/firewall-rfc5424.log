@@ -1,0 +1,5 @@
+<134>1 2026-01-15T12:00:01.000Z fw01.example.com cdosfw 4021 TRAFFIC [meta@32473 zone="inside" rule="r1"] connection allowed from 192.0.2.10
+<134>1 2026-01-15T12:00:02.250Z fw01.example.com cdosfw 4021 TRAFFIC [meta@32473 zone="inside"][origin ip="192.0.2.11"] connection allowed
+<132>1 2026-01-15T12:00:03Z fw02.example.com cdosfw - DENY - connection denied to 198.51.100.40
+<13>1 2026-01-15T12:00:04+00:00 fw02.example.com cdosfw 77 - -
+<134>1 - fw01.example.com cdosfw 4021 TRAFFIC - connection closed
