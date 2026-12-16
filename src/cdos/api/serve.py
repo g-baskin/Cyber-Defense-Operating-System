@@ -31,6 +31,13 @@ def create_configured_app() -> FastAPI:
         return create_app(settings)
     runtime = create_runtime_engine(runtime_url)
     audit = create_runtime_engine(audit_url, AUDIT_LIMITS)
+    runtime_probe, audit_probe = DatabaseProbe(runtime), DatabaseProbe(audit)
+
+    def probe() -> bool:
+        # Both roles must answer a bounded SELECT 1: the app is not ready if it can read but
+        # cannot write protected audit.
+        return runtime_probe() and audit_probe()
+
     return create_app(
         settings,
         identity_provider=DevelopmentIdentityProvider(
@@ -38,7 +45,7 @@ def create_configured_app() -> FastAPI:
         ),
         audit_service=AuditService(PostgresAuditAppender(audit), clock=utc_now),
         clock=utc_now,
-        database_probe=DatabaseProbe(runtime),
+        database_probe=probe,
     )
 
 

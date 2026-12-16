@@ -367,9 +367,14 @@ class Launch:
         except Exception:  # noqa: BLE001, S110 - best-effort cleanup after a failure
             pass
         if self.image_id:
-            subprocess.run(  # noqa: S603
-                [_bin("docker"), "image", "rm", self.image_id], capture_output=True, check=False
-            )
+            try:
+                subprocess.run(  # noqa: S603
+                    [_bin("docker"), "image", "rm", self.image_id],
+                    capture_output=True,
+                    check=False,
+                )
+            except Exception:  # noqa: BLE001, S110 - best-effort cleanup after a failure
+                pass
 
 
 def main() -> int:
@@ -394,14 +399,18 @@ def main() -> int:
             print(f"step {step.__name__} ...", flush=True)
             step()
         status = 0
-    except (CheckFailed, subprocess.TimeoutExpired, OSError, psycopg.Error) as error:
-        launch.report["failure"] = _scrub(str(error), launch.env)
-        launch.emergency_cleanup()
-    launch.report["passed"] = status == 0
-    launch.report["finished_at"] = datetime.now(UTC).isoformat()
-    (args.output / "launch-check.json").write_text(
-        json.dumps(launch.report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    except Exception as error:  # noqa: BLE001 - any failure (BackupError included) is reported
+        launch.report["failure"] = _scrub(f"{type(error).__name__}: {error}", launch.env)
+    finally:
+        # Runs on success, on any exception and on interruption: clean up after a failure and
+        # always write the report.
+        if status != 0:
+            launch.emergency_cleanup()
+        launch.report["passed"] = status == 0
+        launch.report["finished_at"] = datetime.now(UTC).isoformat()
+        (args.output / "launch-check.json").write_text(
+            json.dumps(launch.report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
     print(json.dumps({"passed": status == 0, "report": str(args.output / "launch-check.json")}))
     return status
 
