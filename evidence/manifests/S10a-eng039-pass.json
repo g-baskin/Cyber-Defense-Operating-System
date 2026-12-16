@@ -1,0 +1,29 @@
+{
+  "test_id": "S10a",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-10",
+    "KNOW-001"
+  ],
+  "expected_outcome": "Provenance, terms and license register for imported standards; unsupported sources not imported.",
+  "actual_outcome": "NIST CSF 2.0 and SP 800-53 Rev. 5 imports refuse inputs that do not match pinned size and SHA-256; packaged data verified against in-code digests and manifest; tampered data fails closed; rights and NOTICE carried.",
+  "limitations": [
+    "Scope is the ENG-039 control catalogs only; other S10a items keep their own manifests.",
+    "Independent review outstanding."
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-039"
+  ],
+  "commit": null,
+  "artifact_digests": {
+    "src/cdos/knowledge/controls/data/nist-csf-2.0.json": "e87f7ced325bac9f3a9fe7cdc298bfdd02f9d9038e401993ce52da90e8f5f92c",
+    "src/cdos/knowledge/controls/data/nist-sp800-53-r5.json": "d139e3c33d4b72316897c6acfa5856a1bd5adc763e8db1b012c973f053501f0c",
+    "mapping cdos-evidence-controls 1.0.0 r1 content_digest": "71b5f812e041ca8dee278e38ac67545bba65c920cc66ff805ec2e1e49b3f0192"
+  },
+  "fixture_revision": "cdos-evidence-controls 1.0.0 r1 (candidate)",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), synthetic only",
+  "executed_at": "2026-12-16T04:10:00Z",
+  "reviewer_role": "automated-local",
+  "exception_id": null
+}

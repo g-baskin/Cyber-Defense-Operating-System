@@ -1,0 +1,32 @@
+{
+ "catalogs": {
+  "nist-csf-2.0": {
+   "counts": {
+    "category_current": 22,
+    "category_withdrawn": 12,
+    "function_current": 6,
+    "subcategory_current": 106,
+    "subcategory_withdrawn": 79
+   },
+   "file": "nist-csf-2.0.json",
+   "sha256": "e87f7ced325bac9f3a9fe7cdc298bfdd02f9d9038e401993ce52da90e8f5f92c",
+   "size_bytes": 52667,
+   "source_sha256": "0ac12904a4bcd877ec91be8e7ddc27278c88b0088c7db77d60ee24918e2563e2"
+  },
+  "nist-sp800-53-r5": {
+   "counts": {
+    "control_current": 300,
+    "control_withdrawn": 24,
+    "enhancement_current": 714,
+    "enhancement_withdrawn": 158,
+    "family_current": 20
+   },
+   "file": "nist-sp800-53-r5.json",
+   "sha256": "d139e3c33d4b72316897c6acfa5856a1bd5adc763e8db1b012c973f053501f0c",
+   "size_bytes": 204835,
+   "source_sha256": "64ca6b4161de51ab6af098a7d101d326f14c95e1abf721396cd8a049e8115eeb"
+  }
+ },
+ "generator": "scripts/controls_import.py",
+ "schema": "cdos.control-catalog-manifest/1"
+}

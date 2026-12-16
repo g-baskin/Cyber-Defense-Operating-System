@@ -1,0 +1,286 @@
+{
+ "catalogs": {
+  "nist-csf-2.0": "2.0",
+  "nist-sp800-53-r5": "5.2.0"
+ },
+ "content_digest": "71b5f812e041ca8dee278e38ac67545bba65c920cc66ff805ec2e1e49b3f0192",
+ "entries": [
+  {
+   "applicability_note": "Covers CDOS's own tenant boundary only. A passing test is evidence for the tested build and environment, not for a customer's deployment or other systems.",
+   "controls": [
+    {
+     "control_id": "AC-3",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "AC-4",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "PR.AA-05",
+     "framework": "nist-csf-2.0"
+    }
+   ],
+   "entry_id": "m-001",
+   "evidence_type": "tenant_isolation_test",
+   "rationale": "Cross-tenant negative tests (row-level security, scoped repositories, tenant-bound connection context) exercise logical access enforcement and the separation of information between tenants."
+  },
+  {
+   "applicability_note": "Development identity only; enterprise identity, MFA and account lifecycle (AC-2, IA family) are not evidenced by these tests.",
+   "controls": [
+    {
+     "control_id": "AC-3",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "AC-5",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "AC-6",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "PR.AA-05",
+     "framework": "nist-csf-2.0"
+    }
+   ],
+   "entry_id": "m-002",
+   "evidence_type": "authorization_policy_test",
+   "rationale": "Deny-default policy, role permission and self-approval denial tests exercise access enforcement, least privilege and separation of duties inside CDOS."
+  },
+  {
+   "applicability_note": "AU-10 is limited to actor attribution; CDOS provides no cryptographic non-repudiation. Clock synchronization (AU-8) depends on the host. Audit retention and review are not covered.",
+   "controls": [
+    {
+     "control_id": "AU-2",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "AU-3",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "AU-8",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "AU-9",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "AU-10",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "AU-12",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "PR.PS-04",
+     "framework": "nist-csf-2.0"
+    }
+   ],
+   "entry_id": "m-003",
+   "evidence_type": "protected_audit_record",
+   "rationale": "CDOS writes audit records for security decisions with actor, scope, action, outcome, correlation and UTC timestamps, through insert-only runtime privileges."
+  },
+  {
+   "applicability_note": "Applies to CDOS job processing only; not system-wide fail-safe design or availability.",
+   "controls": [
+    {
+     "control_id": "AC-3",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "SC-24",
+     "framework": "nist-sp800-53-r5"
+    }
+   ],
+   "entry_id": "m-004",
+   "evidence_type": "durable_job_record",
+   "rationale": "Job lease, fencing, cancellation and timeout records show that workers recheck authorization before acting and that failed or cancelled jobs end in a defined state."
+  },
+  {
+   "applicability_note": "ENG-008 evidence records are not implemented yet, so CDOS cannot supply this type until then. Hashing is not encryption and does not cover confidentiality at rest.",
+   "controls": [
+    {
+     "control_id": "SI-7",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "SI-12",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "PR.DS-01",
+     "framework": "nist-csf-2.0"
+    }
+   ],
+   "entry_id": "m-005",
+   "evidence_type": "evidence_record",
+   "rationale": "Evidence records carry content hashes, classification and hold labels, supporting integrity verification and governed retention of CDOS evidence."
+  },
+  {
+   "applicability_note": "Evidences monitoring data availability only, not that monitoring detects adverse events. SC-7 is limited to the availability of boundary traffic telemetry; boundary devices and their configuration are outside CDOS.",
+   "controls": [
+    {
+     "control_id": "AU-5",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "SI-4",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "CA-7",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "SC-7",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "DE.CM-01",
+     "framework": "nist-csf-2.0"
+    },
+    {
+     "control_id": "DE.CM-09",
+     "framework": "nist-csf-2.0"
+    }
+   ],
+   "entry_id": "m-006",
+   "evidence_type": "telemetry_health_result",
+   "rationale": "Expected-versus-observed telemetry health shows whether monitoring data from sources is arriving, complete and timely, and flags logging gaps."
+  },
+  {
+   "applicability_note": "Covers telemetry sources known to CDOS, not a complete inventory of system components.",
+   "controls": [
+    {
+     "control_id": "CM-8",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "ID.AM-02",
+     "framework": "nist-csf-2.0"
+    }
+   ],
+   "entry_id": "m-007",
+   "evidence_type": "source_inventory_record",
+   "rationale": "The catalog-first source inventory records telemetry-producing systems with owners and eligibility."
+  },
+  {
+   "applicability_note": "Applies to CDOS ingestion of synthetic fixtures; not input validation of other systems.",
+   "controls": [
+    {
+     "control_id": "SI-10",
+     "framework": "nist-sp800-53-r5"
+    }
+   ],
+   "entry_id": "m-008",
+   "evidence_type": "input_validation_test",
+   "rationale": "Format onboarding and OCSF mapping tests reject malformed, ambiguous and oversized input before it is processed."
+  },
+  {
+   "applicability_note": "Coverage does not prove detection efficacy or control satisfaction. Mapped, configured, telemetry-adequate and tested states stay separate (ENG-038).",
+   "controls": [
+    {
+     "control_id": "SI-4",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "RA-3",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "ID.RA-03",
+     "framework": "nist-csf-2.0"
+    }
+   ],
+   "entry_id": "m-009",
+   "evidence_type": "attack_coverage_assessment",
+   "rationale": "ATT&CK-based coverage records relate documented threat techniques to available telemetry and detection applicability, informing monitoring objectives and threat identification."
+  },
+  {
+   "applicability_note": "GV.SC-04 is limited to suppliers being known; prioritization by criticality is a separate organizational activity.",
+   "controls": [
+    {
+     "control_id": "CM-8",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "ID.AM-02",
+     "framework": "nist-csf-2.0"
+    },
+    {
+     "control_id": "GV.SC-04",
+     "framework": "nist-csf-2.0"
+    }
+   ],
+   "entry_id": "m-010",
+   "evidence_type": "ai_inventory_record",
+   "rationale": "The AI inventory records AI systems, models, providers, agents and tools with owners, adding AI components and their suppliers to inventories."
+  },
+  {
+   "applicability_note": "Covers CDOS's own build inputs. Supplier risk monitoring over the relationship (GV.SC-07) is only partly evidenced; signed release provenance is not yet implemented.",
+   "controls": [
+    {
+     "control_id": "SR-3",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "SR-4",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "SI-7",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "CM-8",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "GV.SC-07",
+     "framework": "nist-csf-2.0"
+    }
+   ],
+   "entry_id": "m-011",
+   "evidence_type": "dependency_provenance_record",
+   "rationale": "Hash-locked dependencies, the SBOM and pinned upstream artifacts with recorded origin, version, digest and terms document software provenance and integrity checks."
+  },
+  {
+   "applicability_note": "Software composition scanning of CDOS only; no host, container runtime or network scanning, and no remediation timeliness evidence.",
+   "controls": [
+    {
+     "control_id": "RA-5",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "SI-2",
+     "framework": "nist-sp800-53-r5"
+    },
+    {
+     "control_id": "ID.RA-01",
+     "framework": "nist-csf-2.0"
+    }
+   ],
+   "entry_id": "m-012",
+   "evidence_type": "vulnerability_scan_result",
+   "rationale": "Dependency vulnerability scans in CI identify and record known vulnerabilities in CDOS dependencies and their remediation."
+  }
+ ],
+ "mapping_id": "cdos-evidence-controls",
+ "review": {
+  "author": "agent:eng039-builder",
+  "decision_note": null,
+  "reviewed_on": null,
+  "reviewer": null,
+  "status": "candidate"
+ },
+ "revision": 1,
+ "schema": "cdos.control-mapping/1",
+ "supersedes": null,
+ "synthetic": true,
+ "version": "1.0.0"
+}

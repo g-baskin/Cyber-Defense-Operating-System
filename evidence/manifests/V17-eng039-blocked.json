@@ -1,0 +1,30 @@
+{
+  "test_id": "V17",
+  "status": "blocked",
+  "requirement_ids": [
+    "AI-002",
+    "GRC-001"
+  ],
+  "expected_outcome": "Register exact framework release/status, provenance/rights and reviewed scoped mapping; reject unversioned/restricted import; never generate a universal compliance score.",
+  "actual_outcome": "Control-framework portion tested pass: pinned NIST CSF 2.0 and SP 800-53 5.2.0 catalogs with rights and digests; unknown, withdrawn and unpinned-version control references rejected; self-review denied; evidence status has no score or compliance wording.",
+  "limitations": [
+    "AI framework catalogs (NIST AI RMF and others) are not registered, so V17 stays blocked.",
+    "Mapping is a candidate; independent review outstanding.",
+    "Local run on Python 3.13.9; hosted CI is the authoritative pinned run."
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-039"
+  ],
+  "commit": null,
+  "artifact_digests": {
+    "src/cdos/knowledge/controls/data/nist-csf-2.0.json": "e87f7ced325bac9f3a9fe7cdc298bfdd02f9d9038e401993ce52da90e8f5f92c",
+    "src/cdos/knowledge/controls/data/nist-sp800-53-r5.json": "d139e3c33d4b72316897c6acfa5856a1bd5adc763e8db1b012c973f053501f0c",
+    "mapping cdos-evidence-controls 1.0.0 r1 content_digest": "71b5f812e041ca8dee278e38ac67545bba65c920cc66ff805ec2e1e49b3f0192"
+  },
+  "fixture_revision": "cdos-evidence-controls 1.0.0 r1 (candidate)",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), synthetic only",
+  "executed_at": "2026-12-16T04:10:00Z",
+  "reviewer_role": "automated-local",
+  "exception_id": null
+}
