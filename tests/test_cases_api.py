@@ -5,15 +5,23 @@ Trace: AGT-002 API portion, S01, S04, S12. The real CaseService is covered by in
 
 from __future__ import annotations
 
+import asyncio
 import json
+from collections.abc import Iterator
+from typing import Any, cast
 
 import pytest
 from test_workspace_api import code, headers, make
 
+from cdos.api.body_limit import BodyLimitMiddleware
 from cdos.api.errors import CDOSAPIError
+from cdos.api.routes import WorkspaceServices
 from cdos.api.routes.cases import CASE_ERROR_CODES, MAX_BODY_BYTES, _map
 from cdos.cases.service import CaseAuditUnavailable, CaseDenied, CaseUnavailable
 from cdos.domain.identity import PrincipalContext
+from cdos.evidence.models import EvidenceContractError
+from cdos.evidence.redaction import RedactionUnavailable
+from cdos.evidence.service import EvidenceAuditUnavailable, EvidenceUnavailable
 
 ANY = "60000000-0000-4000-8000-000000000001"
 WRITES = (
@@ -162,3 +170,105 @@ def test_case_errors_map_to_fixed_codes(error: Exception, status: int, expected:
         "audit_unavailable",
         "service_unavailable",
     }
+
+
+def _chunks(total: int, size: int = 1024) -> Iterator[bytes]:
+    yield b'{"title": "'
+    for _ in range(total // size):
+        yield b"x" * size
+    yield b'", "severity": "low"}'
+
+
+def test_chunked_oversize_body_without_length_is_413_with_no_audit() -> None:
+    client, appender = make()
+    response = client.post(
+        "/api/v1/cases",
+        content=_chunks(MAX_BODY_BYTES * 2),
+        headers=headers("a.admin") | {"Content-Type": "application/json"},
+    )
+    assert response.status_code == 413 and code(response) == "request_too_large"
+    assert response.headers["cache-control"] == "no-store"
+    assert appender.records == []
+
+
+def test_malformed_oversize_json_is_413_not_422() -> None:
+    client, appender = make()
+    for content in (b"{" * (MAX_BODY_BYTES + 1), _chunks(MAX_BODY_BYTES * 2)):
+        response = client.post(
+            "/api/v1/cases",
+            content=content,
+            headers=headers("a.admin") | {"Content-Type": "application/json"},
+        )
+        assert response.status_code == 413 and code(response) == "request_too_large"
+    assert appender.records == []
+
+
+def test_body_limit_stops_reading_once_the_cap_is_exceeded() -> None:
+    """Chunked ASGI stream: the inner app never sees bytes past the cap and a 413 is sent."""
+    seen: list[int] = []
+    pulled: list[int] = []
+    sent: list[dict[str, Any]] = []
+    chunk = b"x" * 4096
+    total_chunks = 10
+
+    async def inner(scope: Any, receive: Any, send: Any) -> None:
+        while True:
+            message = await receive()
+            seen.append(len(message.get("body", b"")))
+            if not message.get("more_body"):
+                break
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"{}"})
+
+    async def receive() -> dict[str, Any]:
+        pulled.append(1)
+        last = len(pulled) == total_chunks
+        return {"type": "http.request", "body": chunk, "more_body": not last}
+
+    async def send(message: dict[str, Any]) -> None:
+        sent.append(message)
+
+    middleware = BodyLimitMiddleware(inner, max_bytes=MAX_BODY_BYTES)
+    scope = {"type": "http", "method": "POST", "path": "/api/v1/cases", "headers": []}
+    asyncio.run(middleware(scope, receive, send))
+    assert sum(seen) <= MAX_BODY_BYTES
+    assert len(pulled) == MAX_BODY_BYTES // len(chunk) + 1 < total_chunks
+    assert [m.get("status") for m in sent if m["type"] == "http.response.start"] == [413]
+    assert json.loads(sent[-1]["body"])["error"]["code"] == "request_too_large"
+
+
+class _FailingEvidence:
+    def __init__(self, error: Exception) -> None:
+        self.error = error
+
+    def seal(self, *_args: object, **_kwargs: object) -> object:
+        raise self.error
+
+
+class _ExportingCases:
+    """Stand-in that forwards straight to the evidence store, like ``CaseService.export_case``."""
+
+    def export_case(self, principal: object, case_id: object, **kwargs: Any) -> object:
+        return kwargs["evidence"].seal(principal, None)
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (EvidenceUnavailable(), "service_unavailable"),
+        (RedactionUnavailable(), "service_unavailable"),
+        (EvidenceContractError(), "service_unavailable"),
+        (EvidenceAuditUnavailable(), "audit_unavailable"),
+    ],
+)
+def test_export_evidence_store_failure_is_503(error: Exception, expected: str) -> None:
+    workspace = WorkspaceServices(
+        cases=cast(Any, _ExportingCases()), case_evidence=cast(Any, _FailingEvidence(error))
+    )
+    client, _ = make(workspace)
+    response = client.post(
+        f"/api/v1/cases/{ANY}/export",
+        json={"classification": "internal", "job_id": ANY},
+        headers=headers("a.admin"),
+    )
+    assert response.status_code == 503 and code(response) == expected

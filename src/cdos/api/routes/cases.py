@@ -50,7 +50,9 @@ from cdos.cases.models import (
 from cdos.cases.questions import QUESTIONS_V1
 from cdos.cases.service import CaseAuditUnavailable, CaseDenied, CaseUnavailable
 from cdos.domain.identity import PrincipalContext
-from cdos.evidence.models import Classification, Digest
+from cdos.evidence.models import Classification, Digest, EvidenceContractError
+from cdos.evidence.redaction import RedactionUnavailable
+from cdos.evidence.service import EvidenceAuditUnavailable, EvidenceUnavailable
 from cdos.policy.engine import Operation
 
 MAX_BODY_BYTES = 16_384
@@ -221,14 +223,16 @@ def _map[T](principal: PrincipalContext, call: Callable[[], T]) -> T:
                 principal.request_id, 422, reason, "The request was rejected."
             ) from None
         raise denied(principal.request_id) from None
-    except CaseAuditUnavailable:
+    except (CaseAuditUnavailable, EvidenceAuditUnavailable):
         raise audit_unavailable(principal.request_id) from None
-    except CaseUnavailable:
+    except (CaseUnavailable, EvidenceUnavailable, RedactionUnavailable, EvidenceContractError):
+        # Evidence-store failures (e.g. during export sealing) fail closed without detail.
         raise service_unavailable(principal.request_id) from None
 
 
 async def json_body_limit(request: Request) -> None:
-    """Bearer-only JSON writes with a hard size cap (checked before parsing the body)."""
+    """Bearer-only JSON writes. The byte cap itself is enforced by ``BodyLimitMiddleware``
+    while the body streams in; the length check here is defence in depth."""
     request_id = request.state.request_id
     media = request.headers.get("content-type", "").split(";")[0].strip().lower()
     if media != "application/json":

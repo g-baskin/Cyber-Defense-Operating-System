@@ -66,6 +66,7 @@ from cdos.detection import UseCaseLibrary
 from cdos.domain.identity import PrincipalContext, Role, TenantResource
 from cdos.evidence.models import (
     Classification,
+    EvidenceContractError,
     EvidenceDraft,
     EvidenceKind,
     RedactionTransform,
@@ -76,8 +77,13 @@ from cdos.evidence.models import (
     validate_content,
     verify_integrity,
 )
-from cdos.evidence.redaction import RedactionRule, RedactionRuleSet, redact
-from cdos.evidence.service import EvidenceAuditUnavailable, EvidenceDenied, EvidenceService
+from cdos.evidence.redaction import RedactionRule, RedactionRuleSet, RedactionUnavailable, redact
+from cdos.evidence.service import (
+    EvidenceAuditUnavailable,
+    EvidenceDenied,
+    EvidenceService,
+    EvidenceUnavailable,
+)
 from cdos.findings.persistence import finding
 from cdos.persistence.database import tenant_transaction
 from cdos.persistence.schema import evidence_record
@@ -612,6 +618,8 @@ class CaseService:
             raise CaseDenied("evidence_seal_denied") from None
         except EvidenceAuditUnavailable:
             raise CaseAuditUnavailable() from None
+        except (EvidenceUnavailable, RedactionUnavailable, EvidenceContractError):
+            raise CaseUnavailable() from None
         return SealedCaseExport(evidence=sealed, canonical_digest=digest)
 
     # ------------------------------------------------------------------ internals
