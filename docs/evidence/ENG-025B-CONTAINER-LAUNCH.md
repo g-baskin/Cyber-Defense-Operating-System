@@ -22,20 +22,20 @@
 
 ## Executed run
 
-`uv run --frozen python scripts/launch_check.py --output build/launch-check` ran on 2026-12-16 from 06:32:07 to 06:33:34 UTC, on Docker Desktop (macOS, linux/amd64 engine), at commit `4d574abe` with a clean worktree. **Result: passed.** The full report is [`evidence/launch/eng025b-launch-check.json`](../../evidence/launch/eng025b-launch-check.json) and the demo output is [`eng025b-demo-summary.txt`](../../evidence/launch/eng025b-demo-summary.txt).
+`uv run --frozen python scripts/launch_check.py --output build/launch-check` ran on 2026-12-16 from 06:35:27 to 06:37:55 UTC, on Docker Desktop (macOS, linux/amd64 engine), at commit `e20f5057` with a clean worktree. This was after rebasing onto main (with #43 merged); the earlier run at the pre-rebase commit also passed. **Result: passed.** The full report is [`evidence/launch/eng025b-launch-check.json`](../../evidence/launch/eng025b-launch-check.json) and the demo output is [`eng025b-demo-summary.txt`](../../evidence/launch/eng025b-demo-summary.txt).
 
 | Step | Result |
 |---|---|
-| Build | Image `sha256:5cf6c668186a648149993d977213e7f063750cbbc62bbdd77ba48b7e6dd66cc7`, user `10001:10001`. SHA-256 of the inputs (Dockerfile, .dockerignore, compose.yaml, pyproject.toml, uv.lock, requirements.lock, web/package.json, web/package-lock.json) and the three base digests are in the report |
-| Database | Healthy after 6.8 s; published on loopback only; provisioned and migrated from the host to `20261216_0013` (equals the repository head) |
-| App | Ready after 11.8 s; only on the `cdos-internal` network; no published port; read-only root filesystem; all capabilities dropped |
+| Build | Image `sha256:11e73d021f3a4a5fccf4906c05cce4dd325c94c12685cdbbe9ea6156cf7c7d80`, user `10001:10001`. SHA-256 of the inputs (Dockerfile, .dockerignore, compose.yaml, pyproject.toml, uv.lock, requirements.lock, web/package.json, web/package-lock.json) and the three base digests are in the report |
+| Database | Healthy after 6.5 s; published on loopback only; provisioned and migrated from the host to `20261216_0014` (equals the repository head) |
+| App | Ready after 23.4 s; only on the `cdos-internal` network; no published port; read-only root filesystem; all capabilities dropped |
 | S02b egress probe (inside the app container) | TCP `1.1.1.1:443` and `8.8.8.8:53` failed (`OSError`); DNS for `example.com` and `pypi.org` failed (`gaierror`); TCP `postgres:5432` connected; authenticated `SELECT` as `cdos_runtime` succeeded |
-| Demo (ENG-016, inside an app-image container, offline) | Exit 0 in 9.8 s. Tenant A: one source partial, and the throttled source stopped at the retry cap (`retry_limit_reached`, not a success), with 6 findings. Tenant B: one source complete, 2 findings. Both reports were sealed confidential and exported to their own tenant; all 4 cross-tenant export probes were denied. Summary digest `f993b37b…` |
-| Restart (stop/start) | Row counts identical before and after (audit 117, evidence 5, findings 8, jobs 3); ready again after 10.6 s |
-| Backup/restore (containerized DB) | Single-snapshot dump `175f8655…`; database dropped, restored into a fresh database and verified (head, counts, 117 audit digests, 5 evidence seals); app ready again after 11.6 s; the dump was deleted afterwards |
+| Demo (ENG-016, inside an app-image container, offline) | Exit 0 in 11.8 s. Tenant A: one source partial, and the throttled source stopped at the retry cap (`retry_limit_reached`, not a success), with 6 findings. Tenant B: one source complete, 2 findings. Both reports were sealed confidential and exported to their own tenant; all 4 cross-tenant export probes were denied. Summary digest `f993b37b…` |
+| Restart (stop/start) | Row counts identical before and after (audit 117, evidence 5, findings 8, jobs 3); ready again after 23.2 s |
+| Backup/restore (containerized DB) | Single-snapshot dump `1cef5f62…`; database dropped, restored into a fresh database and verified (head, counts, 117 audit digests, 5 evidence seals); app ready again after 12.2 s; the dump was deleted afterwards |
 | Teardown | `down -v` left no container, volume or network with the project label; the built image was removed by exact ID |
 
-A first attempt stopped at network creation because Docker's default address pools were exhausted by other local projects. Its cleanup removed everything it had created. The script now picks free explicit subnets (this run: 10.254.57.0/28 and 10.254.57.16/28).
+A first attempt stopped at network creation because Docker's default address pools were exhausted by other local projects. Its cleanup removed everything it had created. The script now picks free explicit subnets (this run: 10.254.230.0/28 and 10.254.230.16/28).
 
 Local checks: `ruff check .` and `mypy src` pass. CI does not run the launch check because it needs Docker, a build-time network and a writable bind mount. The full suite is verified by CI on the pull request.
 
