@@ -533,3 +533,73 @@ def test_ai_use_case_references_resolve_only_when_approved() -> None:
         "tool:network-sample-reader",
     )
     assert approved_registry().unresolved_use_case_references(use_case) == ("tool:ghost-tool",)
+
+
+# -- review fixes: capability limits and tenant-scoped use-case resolution ---------------------
+
+
+def limited_registry() -> AgentRegistry:
+    from cdos.agents.synthetic import synthetic_capabilities
+    from cdos.connectors.capabilities import CapabilityRegistry
+    from cdos.connectors.limits import QueryLimits
+
+    capability = synthetic_capabilities().get("synthetic-network")
+    tight = capability.model_copy(
+        update={"limits": QueryLimits(max_fields=1, max_sample_rows=50, max_result_bytes=4096)}
+    )
+    registry = AgentRegistry(CapabilityRegistry((tight,)))
+    for record in synthetic_candidates():
+        publish(registry, record)
+    return registry
+
+
+def sample_args(fields: set[str], rows: int, size: int) -> ToolArguments:
+    return ToolArguments(
+        operation=QueryOperation.SAMPLE, fields=frozenset(fields), row_limit=rows, byte_limit=size
+    )
+
+
+@pytest.mark.parametrize(
+    ("args", "reason"),
+    [
+        (sample_args({"time"}, 50, 4096), R.ALLOWED),
+        (sample_args({"time"}, 51, 4096), R.CAPABILITY_LIMIT_EXCEEDED),
+        (sample_args({"time"}, 50, 4097), R.CAPABILITY_LIMIT_EXCEEDED),
+        (sample_args({"time", "dst_endpoint.port"}, 10, 1024), R.CAPABILITY_LIMIT_EXCEEDED),
+    ],
+)
+def test_capability_limits_tighter_than_agent_budget_enforced(
+    args: ToolArguments, reason: R
+) -> None:
+    # Agent budget allows 500 rows and 1 MiB; the capability allows 50 rows, 4 KiB, 1 field.
+    decision = check_tool_use(limited_registry(), request(arguments=args))
+    assert decision.reason is reason and decision.allowed is (reason is R.ALLOWED)
+
+
+def test_agent_budget_tighter_than_capability_limits_enforced() -> None:
+    registry = limited_registry()
+    near_budget = BudgetUsage(rows_used=480)
+    assert check_tool_use(
+        registry, request(arguments=sample_args({"time"}, 20, 1024), usage=near_budget)
+    ).allowed
+    decision = check_tool_use(
+        registry, request(arguments=sample_args({"time"}, 21, 1024), usage=near_budget)
+    )
+    assert decision.reason is R.BUDGET_EXHAUSTED
+
+
+def test_use_case_agent_unresolved_for_tenant_outside_agent_scope() -> None:
+    registry = approved_registry()
+    for tenant, expected in (
+        (SYNTHETIC_TENANT_A, ()),
+        (SYNTHETIC_TENANT_B, ("agent:telemetry-coverage-reviewer",)),
+    ):
+        use_case = AIUseCase(
+            tenant_id=tenant,
+            system_id="ai-system-1",
+            use_case_id="use-case-1",
+            purpose="Synthetic telemetry coverage review",
+            agent_definition_ids=(COVERAGE_REVIEWER.definition_id,),
+            tool_definition_ids=(SAMPLE_READER.definition_id,),
+        )
+        assert registry.unresolved_use_case_references(use_case) == expected

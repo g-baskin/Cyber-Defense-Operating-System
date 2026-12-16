@@ -54,3 +54,18 @@ Manifests: `evidence/manifests/A04-eng033-pass.json`, `A05-eng033-pass.json`,
 - Inert-content testing covers definition text only, not retrieved or telemetry content.
 - AI-017 is limited to versioned manifests and no transitive trust; no peer authentication or
   signed messages exist.
+
+### Review fix round (PR #14)
+
+- `check_tool_use` now also enforces the connector capability's own per-query limits
+  (`max_fields`, `max_sample_rows`, `max_result_bytes`) with reason `capability_limit_exceeded`;
+  the effective bound is the tighter of those and the remaining agent budget. Interval, predicate,
+  depth and deadline limits are not expressible in `ToolArguments` and stay with ENG-006 query
+  authorization.
+- `unresolved_use_case_references` resolves an agent only when its approved version's tenant
+  scope includes the use case tenant.
+
+After rebasing onto `origin/main` (ENG-013, ENG-018): `pytest tests/test_agent_registry.py`
+56 passed; full `pytest` 560 passed, 52 skipped (PostgreSQL not configured); `ruff check .` and
+`mypy src` (63 files) pass. Same local toolchain deviation; manifests still cite the original
+commit.

@@ -227,12 +227,21 @@ class AgentRegistry:
 
     # -- ENG-029 linkage -----------------------------------------------------------------------
     def unresolved_use_case_references(self, use_case: AIUseCase) -> tuple[str, ...]:
-        """Agent/tool IDs on an AI use case that have no approved version in this registry."""
-        approved = {
-            (k[0], k[1])
-            for k, chain in self._revisions.items()
-            if chain[-1].review.status is ReviewStatus.APPROVED
-        }
+        """Agent/tool IDs on an AI use case with no approved version usable for its tenant.
+
+        An agent resolves only when an approved version's tenant scope includes the use case's
+        tenant; tools are tenant-neutral definitions and resolve on any approved version.
+        """
+        approved: set[tuple[DefinitionKind, str]] = set()
+        for key, chain in self._revisions.items():
+            latest = chain[-1]
+            if latest.review.status is not ReviewStatus.APPROVED:
+                continue
+            if isinstance(latest, AgentDefinition) and (
+                use_case.tenant_id not in latest.tenant_scope
+            ):
+                continue
+            approved.add((key[0], key[1]))
         missing = [
             f"agent:{i}"
             for i in use_case.agent_definition_ids

@@ -50,6 +50,7 @@ class CapabilityReason(StrEnum):
     FIELD_OUT_OF_SCOPE = "field_out_of_scope"
     CLASSIFICATION_EXCEEDED = "classification_exceeded"
     BUDGET_EXHAUSTED = "budget_exhausted"
+    CAPABILITY_LIMIT_EXCEEDED = "capability_limit_exceeded"
 
 
 R = CapabilityReason
@@ -195,6 +196,16 @@ def check_tool_use(registry: AgentRegistry, request: ToolUseRequest) -> Capabili
     )
     if CLASSIFICATION_RANK[args.classification] > ceiling:
         return _decide(request, R.CLASSIFICATION_EXCEEDED, a_digest, t_digest)
+
+    # The connector capability's own per-query limits apply in addition to the agent budget;
+    # the effective bound is the tighter of the two (as in ENG-006 query authorization).
+    limits = capability.limits
+    if (
+        len(args.fields) > limits.max_fields
+        or args.row_limit > limits.max_sample_rows
+        or args.byte_limit > limits.max_result_bytes
+    ):
+        return _decide(request, R.CAPABILITY_LIMIT_EXCEEDED, a_digest, t_digest)
 
     usage, budget = request.usage, agent.budget
     if (
