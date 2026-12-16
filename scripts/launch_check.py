@@ -197,6 +197,7 @@ class Launch:
 
     def counts(self) -> dict[str, int]:
         with psycopg.connect(self.env["CDOS_DATABASE_ADMIN_URL"]) as connection:
+            # Table names come from the module constant COUNT_TABLES, never from input.
             return {
                 table: int(connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0])  # type: ignore[index]  # noqa: S608
                 for table in COUNT_TABLES
@@ -349,7 +350,7 @@ class Launch:
         removed = False
         if self.image_id:
             _run([docker, "image", "rm", self.image_id], self.env)
-            probe = subprocess.run(  # noqa: S603
+            probe = subprocess.run(  # noqa: S603 - fixed docker argv, image ID from our build
                 [docker, "image", "inspect", self.image_id], capture_output=True, check=False
             )
             removed = probe.returncode != 0
@@ -368,7 +369,7 @@ class Launch:
             pass
         if self.image_id:
             try:
-                subprocess.run(  # noqa: S603
+                subprocess.run(  # noqa: S603 - fixed docker argv, image ID from our build
                     [_bin("docker"), "image", "rm", self.image_id],
                     capture_output=True,
                     check=False,

@@ -50,6 +50,11 @@ guarantee. License and notice review remains required before external binary dis
 
 - GitHub Actions permissions are read-only; checkout and setup-uv actions are pinned to full
   commit SHAs. The workflow has no deployment or customer secrets.
+- The `security-scans` job pins `gitleaks/gitleaks-action` v3.0.0
+  (`e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e`, proprietary action license, free for personal
+  accounts; gitleaks CLI 8.30.1 is MIT) and `aquasecurity/trivy-action` v0.36.0
+  (`ed142fd0673e97e23eac54620cfb913e5ce36c25`, Apache-2.0) running Trivy v0.77.0. See
+  [scan evidence](evidence/S08A-SCANS-AND-LICENSES.md).
 - Build inputs are `pyproject.toml`, `uv.lock`, `requirements.lock`, source and the pinned Python
   runtime. Docker installs hash-locked runtime requirements, then the local package without
   resolving additional dependencies.

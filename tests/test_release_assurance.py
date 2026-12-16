@@ -34,6 +34,7 @@ def _load(name: str) -> ModuleType:
 
 sbom = _load("build_sbom")
 trace = _load("build_traceability")
+register = _load("build_python_license_register")
 release = _load("release_manifest")
 
 
@@ -195,9 +196,89 @@ def test_committed_sbom_is_current_and_schema_valid() -> None:
     assert sbom.main(["--root", str(ROOT), "--check"]) == 0
     bom = json.loads((ROOT / "docs" / "assurance" / "sbom.cdx.json").read_text())
     assert list(_schema_validator().iter_errors(bom)) == []
+    entries = sbom.python_license_register(ROOT / sbom.PY_LICENSE_REGISTER)
     for component in bom["components"]:
         if component["purl"].startswith("pkg:pypi/"):
-            assert "licenses" not in component
+            # A Python license appears only when the register declares it for that exact package.
+            declared = [
+                e
+                for e in entries.values()
+                if sbom._normalize_pypi(e["name"]) == component["name"]
+                and e["version"] == component["version"]
+            ]
+            assert len(declared) == 1
+            props = _props(component)
+            if declared[0]["licenses"]:
+                assert len(component["licenses"]) == len(declared[0]["licenses"])
+                assert props["cdos:license-source"].startswith("distribution metadata (")
+            else:
+                assert "licenses" not in component
+                assert props["cdos:license"] == sbom.PY_LICENSE_UNKNOWN
+
+
+def _register(root: Path, **packages: tuple[str, list[str]]) -> None:
+    path = root / sbom.PY_LICENSE_REGISTER
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = [
+        {"name": name.replace("_", "-"), "version": v, "licenses": lic, "source": "License"}
+        for name, (v, lic) in packages.items()
+    ]
+    path.write_text(json.dumps({"packages": rows}))
+
+
+def test_sbom_takes_python_licenses_only_from_a_matching_register_entry(sbom_root: Path) -> None:
+    _register(sbom_root, runtime_lib=("1.2.3", ["MIT"]), speedup=("2.0.0", []))
+    components = _by_ref(sbom.build_sbom(sbom_root))
+    runtime = components["pypi:runtime-lib@1.2.3"]
+    assert runtime["licenses"] == [{"license": {"id": "MIT"}}]
+    assert _props(runtime)["cdos:license-source"] == "distribution metadata (License)"
+    assert "cdos:license" not in _props(runtime)
+    # Declared nothing, or absent from the register: still unknown, never guessed.
+    for ref in ("pypi:speedup@2.0.0", "pypi:dev-tool@0.9"):
+        assert "licenses" not in components[ref]
+        assert _props(components[ref])["cdos:license"] == sbom.PY_LICENSE_UNKNOWN
+
+
+def test_sbom_refuses_a_register_entry_for_another_version(sbom_root: Path) -> None:
+    _register(sbom_root, runtime_lib=("9.9.9", ["MIT"]))
+    with pytest.raises(sbom.SbomError, match="stale"):
+        sbom.build_sbom(sbom_root)
+
+
+class _Meta:
+    def __init__(self, **fields: Any) -> None:
+        self.fields = fields
+
+    def get(self, key: str) -> Any:
+        return self.fields.get(key.replace("-", "_"))
+
+    def get_all(self, key: str) -> Any:
+        return self.fields.get(key.replace("-", "_"))
+
+
+@pytest.mark.parametrize(
+    ("meta", "expected"),
+    [
+        (_Meta(License_Expression="MIT", License="BSD"), (["MIT"], "License-Expression")),
+        (_Meta(License="BSD-3-Clause"), (["BSD-3-Clause"], "License")),
+        (
+            _Meta(License="UNKNOWN", Classifier=["License :: OSI Approved :: ISC License (ISCL)"]),
+            (["ISC License (ISCL)"], "classifier"),
+        ),
+        (
+            _Meta(License="Apache License\nVersion 2.0", Classifier=["License :: OSI Approved"]),
+            ([], "unknown"),
+        ),
+        (_Meta(License="x" * 65), ([], "unknown")),
+        (_Meta(), ([], "unknown")),
+    ],
+)
+def test_register_license_precedence(meta: Any, expected: tuple[list[str], str]) -> None:
+    assert register.declared_licenses(meta) == expected
+
+
+def test_committed_python_license_register_matches_the_locked_environment() -> None:
+    assert register.main(["--root", str(ROOT), "--check"]) == 0
 
 
 # --------------------------------------------------------------------------- traceability
@@ -479,3 +560,21 @@ def test_assurance_ci_job_is_read_only_and_pinned() -> None:
     ):
         assert check in job
     assert "build_traceability.py --check" not in job
+    assert "build_python_license_register.py --check" in job
+
+
+def test_security_scan_job_is_read_only_and_gates_on_repository_findings() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    job = workflow.split("\n  security-scans:\n", 1)[1]
+    head = job.split("steps:", 1)[0]
+    assert "contents: read" in head and "pull-requests: read" in head and "write" not in head
+    assert "gitleaks/gitleaks-action@" in job and "fetch-depth: 0" in job
+    fs_scan = job.split("scan-type: fs", 1)[1].split("- name:", 1)[0]
+    assert 'exit-code: "1"' in fs_scan and "severity: HIGH,CRITICAL" in fs_scan
+    assert "scanners: vuln,misconfig" in fs_scan
+    image_scan = job.split("scan-type: image", 1)[1].split("- name:", 1)[0]
+    assert 'exit-code: "0"' in image_scan  # report only; see VULNERABILITY-TRIAGE.md
+    # Each ignore is an exact fingerprint (file:rule:line, optionally prefixed by a commit).
+    ignores = (ROOT / ".gitleaksignore").read_text().splitlines()
+    pins = [line for line in ignores if line and not line.startswith("#")]
+    assert pins and all(len(line.split(":")) in (3, 4) for line in pins)

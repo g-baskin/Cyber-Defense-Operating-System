@@ -9990,6 +9990,13 @@
           "url": "https://files.pythonhosted.org/packages/93/1c/00909e0fbebad2121d916fdcab044cae988146680e9ee4387ba25fef8747/alembic-1.20.1.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "alembic",
       "properties": [
         {
@@ -9997,8 +10004,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -10034,6 +10041,13 @@
           "url": "https://files.pythonhosted.org/packages/5e/b1/9530d6bee606979d54501adcc767d958a38929827f11a524b0d93429d2ad/annotated_doc-0.0.7-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "annotated-doc",
       "properties": [
         {
@@ -10041,8 +10055,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -10078,6 +10092,13 @@
           "url": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "annotated-types",
       "properties": [
         {
@@ -10085,8 +10106,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -10122,6 +10143,13 @@
           "url": "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "anyio",
       "properties": [
         {
@@ -10129,8 +10157,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -10166,6 +10194,13 @@
           "url": "https://files.pythonhosted.org/packages/ed/c9/d7977eaacb9df673210491da99e6a247e93df98c715fc43fd136ce1d3d33/arrow-1.4.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache Software License"
+          }
+        }
+      ],
       "name": "arrow",
       "properties": [
         {
@@ -10173,8 +10208,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (classifier)"
         },
         {
           "name": "cdos:lockfile",
@@ -10210,6 +10245,13 @@
           "url": "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "attrs",
       "properties": [
         {
@@ -10217,8 +10259,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -10254,6 +10296,13 @@
           "url": "https://files.pythonhosted.org/packages/e5/ca/78d423b324b8d77900030fa59c4aa9054261ef0925631cd2501dd015b7b7/boolean_py-5.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
       "name": "boolean-py",
       "properties": [
         {
@@ -10261,8 +10310,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -10298,6 +10347,13 @@
           "url": "https://files.pythonhosted.org/packages/f6/03/825d9b1cb14c5ca1ce4dec89fbb87ef87bdd5d45eb5bd96a463aa1ead457/cachecontrol-0.15.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
       "name": "cachecontrol",
       "properties": [
         {
@@ -10305,8 +10361,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -10342,6 +10398,13 @@
           "url": "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ],
       "name": "certifi",
       "properties": [
         {
@@ -10349,8 +10412,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -10446,6 +10509,13 @@
           "url": "https://files.pythonhosted.org/packages/cc/75/88a3eb36264375ff951bd2f9397c409727ab6aa6a18e1bd933851571d421/chardet-7.7.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "0BSD"
+          }
+        }
+      ],
       "name": "chardet",
       "properties": [
         {
@@ -10453,8 +10523,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -10860,6 +10930,13 @@
           "url": "https://files.pythonhosted.org/packages/fe/cb/b42344c84f48204ba696e75424eca12b33f0f046dbe8290bfd2917dffde3/charset_normalizer-3.5.3-cp313-cp313-android_24_x86_64.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "charset-normalizer",
       "properties": [
         {
@@ -10867,8 +10944,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -10904,6 +10981,13 @@
           "url": "https://files.pythonhosted.org/packages/45/37/edbf1b0707709013c0cf2e8317e03d97ed29bf4cac709fe328904ae92a38/click-8.5.1.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "click",
       "properties": [
         {
@@ -10911,8 +10995,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -10992,6 +11076,13 @@
           "url": "https://files.pythonhosted.org/packages/c3/0d/4def029d72a4b13635d6eacb239fc554a8a03bc28995c7fa227974b0c079/cyclonedx_bom-7.6.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
       "name": "cyclonedx-bom",
       "properties": [
         {
@@ -10999,8 +11090,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -11036,6 +11127,13 @@
           "url": "https://files.pythonhosted.org/packages/db/01/8f498378c712632b3f4d022c464412831ebf3485516f3cbf0e8e1cf08062/cyclonedx_python_lib-11.14.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
       "name": "cyclonedx-python-lib",
       "properties": [
         {
@@ -11043,8 +11141,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -11080,6 +11178,13 @@
           "url": "https://files.pythonhosted.org/packages/0f/d5/c66da9b79e5bdb124974bfe172b4daf3c984ebd9c2a06e2b8a4dc7331c72/defusedxml-0.7.1.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "PSFL"
+          }
+        }
+      ],
       "name": "defusedxml",
       "properties": [
         {
@@ -11087,8 +11192,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -11124,6 +11229,13 @@
           "url": "https://files.pythonhosted.org/packages/f9/3a/6a75da06cb28e7e59588d6b856e5456b08a7cebf0e6009a7283b52e8e04d/fastapi-0.168.1-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "fastapi",
       "properties": [
         {
@@ -11131,8 +11243,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -11168,6 +11280,13 @@
           "url": "https://files.pythonhosted.org/packages/33/44/5d37914469482422d81588e1fa7b887f4ce7766bff6cae20fa3c954f306e/filelock-4.6.1.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "filelock",
       "properties": [
         {
@@ -11175,8 +11294,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -11212,6 +11331,13 @@
           "url": "https://files.pythonhosted.org/packages/15/d5/a8f9149b97cced9e1f4bff92ff0b6206120e2c853ae774d7020d6ecd8fa8/fqdn-1.6.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ],
       "name": "fqdn",
       "properties": [
         {
@@ -11219,8 +11345,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -11326,6 +11452,11 @@
           "url": "https://files.pythonhosted.org/packages/f1/a1/e720a38852366c589e1a46cf570b886507ad2cf591050c203365638baab0/greenlet-3.5.6-cp313-cp313-macosx_11_0_universal2.whl"
         }
       ],
+      "licenses": [
+        {
+          "expression": "MIT AND PSF-2.0"
+        }
+      ],
       "name": "greenlet",
       "properties": [
         {
@@ -11333,8 +11464,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -11370,6 +11501,13 @@
           "url": "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "h11",
       "properties": [
         {
@@ -11377,8 +11515,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -11414,6 +11552,13 @@
           "url": "https://files.pythonhosted.org/packages/7e/f5/f66802a942d491edb555dd61e3a9961140fd64c90bce1eafd741609d334d/httpcore-1.0.9-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "httpcore",
       "properties": [
         {
@@ -11421,8 +11566,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -11578,6 +11723,13 @@
           "url": "https://files.pythonhosted.org/packages/fa/da/7a47b7c2106bb10e6d4c04a139d045257a4f93c672fae6f0b9e92b1f7bc2/httptools-0.9.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "httptools",
       "properties": [
         {
@@ -11585,8 +11737,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -11622,6 +11774,13 @@
           "url": "https://files.pythonhosted.org/packages/b1/df/48c586a5fe32a0f01324ee087459e112ebb7224f646c0b5023f5e79e9956/httpx-0.28.1.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "httpx",
       "properties": [
         {
@@ -11629,8 +11788,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -11666,6 +11825,13 @@
           "url": "https://files.pythonhosted.org/packages/f4/93/83426e4c44739bb1a111a50d9bbb4a6153da9626b0a662a5abf646d95a02/idna-3.22.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "idna",
       "properties": [
         {
@@ -11673,8 +11839,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -11710,6 +11876,13 @@
           "url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "iniconfig",
       "properties": [
         {
@@ -11717,8 +11890,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -11754,6 +11927,11 @@
           "url": "https://files.pythonhosted.org/packages/7c/1a/3c8edc664e06e6bd06cce40c6b22da5f1429aa4224d0c590f3be21c91ead/isoduration-20.11.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "expression": "ISC License (ISCL)"
+        }
+      ],
       "name": "isoduration",
       "properties": [
         {
@@ -11761,8 +11939,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (classifier)"
         },
         {
           "name": "cdos:lockfile",
@@ -11798,6 +11976,13 @@
           "url": "https://files.pythonhosted.org/packages/72/07/3c953fceee478798f6bdf7b39e0da0793f437e8b5f9e9e1360fba32fb25c/jsonpointer-3.12-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "jsonpointer",
       "properties": [
         {
@@ -11805,8 +11990,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -11842,6 +12027,13 @@
           "url": "https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "jsonschema-specifications",
       "properties": [
         {
@@ -11849,8 +12041,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -11886,6 +12078,13 @@
           "url": "https://files.pythonhosted.org/packages/b3/fc/e067678238fa451312d4c62bf6e6cf5ec56375422aee02f9cb5f909b3047/jsonschema-4.26.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "jsonschema",
       "properties": [
         {
@@ -11893,8 +12092,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -11930,6 +12129,13 @@
           "url": "https://files.pythonhosted.org/packages/da/34/28fff3ab31ccff1fd4f6c7c7b0ceb2b6968d8ea4950663eadcb5720591a0/lark-1.3.1.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "lark",
       "properties": [
         {
@@ -11937,8 +12143,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -12124,6 +12330,13 @@
           "url": "https://files.pythonhosted.org/packages/ef/0f/1219bed5a2bb9deeff4472b3e90636703e9c61c8c00b0e295d87cc53aced/librt-0.17.0-cp313-cp313-win32.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "librt",
       "properties": [
         {
@@ -12131,8 +12344,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -12168,6 +12381,13 @@
           "url": "https://files.pythonhosted.org/packages/af/40/791891d4c0c4dab4c5e187c17261cedc26285fd41541577f900470a45a4d/license_expression-30.4.4-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
       "name": "license-expression",
       "properties": [
         {
@@ -12175,8 +12395,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -12382,6 +12602,13 @@
           "url": "https://files.pythonhosted.org/packages/f1/1b/541a1dda1f0d884c00f34cd926f75dd6917363476a693703bcdb459780ea/lxml-6.2.1-cp313-cp313-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "lxml",
       "properties": [
         {
@@ -12389,8 +12616,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -12426,6 +12653,13 @@
           "url": "https://files.pythonhosted.org/packages/6d/a0/053d6af3e8f871e0073b4a36732d9e65be77a72e5434c31b94f6af78a6bb/mako-1.4.3-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "mako",
       "properties": [
         {
@@ -12433,8 +12667,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -12470,6 +12704,13 @@
           "url": "https://files.pythonhosted.org/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT License"
+          }
+        }
+      ],
       "name": "markdown-it-py",
       "properties": [
         {
@@ -12477,8 +12718,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (classifier)"
         },
         {
           "name": "cdos:lockfile",
@@ -12704,6 +12945,13 @@
           "url": "https://files.pythonhosted.org/packages/f3/a5/28b76a7449eb702966b88bef599e2360b411fbb3afeee8fe560939be06ec/markupsafe-3.0.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "markupsafe",
       "properties": [
         {
@@ -12711,8 +12959,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -12748,6 +12996,13 @@
           "url": "https://files.pythonhosted.org/packages/d6/54/cfe61301667036ec958cb99bd3efefba235e65cdeb9c84d24a8293ba1d90/mdurl-0.1.2.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT License"
+          }
+        }
+      ],
       "name": "mdurl",
       "properties": [
         {
@@ -12755,8 +13010,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (classifier)"
         },
         {
           "name": "cdos:lockfile",
@@ -12902,6 +13157,13 @@
           "url": "https://files.pythonhosted.org/packages/cc/52/1ec7ead2c7528bf3d1db73e886fa4df10f9e6f0eb7854a448b7090cfcef7/msgpack-1.2.4.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
       "name": "msgpack",
       "properties": [
         {
@@ -12909,8 +13171,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -12946,6 +13208,13 @@
           "url": "https://files.pythonhosted.org/packages/d0/6f/43edf3be2748d0e40974a5ee046a8bb4c9961a4bdd3e7d5c6dcbf32d1af6/mypy_extensions-1.2.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "mypy-extensions",
       "properties": [
         {
@@ -12953,8 +13222,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -13060,6 +13329,13 @@
           "url": "https://files.pythonhosted.org/packages/f3/47/42c122501bff18eaf1e8f457f5c017933452d8acdc52918a9f59f6812955/mypy-1.20.2-cp313-cp313-macosx_11_0_arm64.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "mypy",
       "properties": [
         {
@@ -13067,8 +13343,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -13104,6 +13380,13 @@
           "url": "https://files.pythonhosted.org/packages/f1/f0/20152aa78eaed1f3546b5ab5694084370244c562f930f74c4ad8a31170dd/opentelemetry_api-1.46.1-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
       "name": "opentelemetry-api",
       "properties": [
         {
@@ -13111,8 +13394,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -13148,6 +13431,13 @@
           "url": "https://files.pythonhosted.org/packages/f5/d6/3b5a4e3cfaef7a53869a26ceb034d1ff5e5c27c814ce77260a96d50ab7bb/packageurl_python-0.17.6.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "packageurl-python",
       "properties": [
         {
@@ -13155,8 +13445,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -13192,6 +13482,11 @@
           "url": "https://files.pythonhosted.org/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-2-Clause"
+        }
+      ],
       "name": "packaging",
       "properties": [
         {
@@ -13199,8 +13494,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -13236,6 +13531,11 @@
           "url": "https://files.pythonhosted.org/packages/f1/d9/7fb5aa316bc299258e68c73ba3bddbc499654a07f151cba08f6153988714/pathspec-1.1.1-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "expression": "Mozilla Public License 2.0 (MPL 2.0)"
+        }
+      ],
       "name": "pathspec",
       "properties": [
         {
@@ -13243,8 +13543,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (classifier)"
         },
         {
           "name": "cdos:lockfile",
@@ -13280,6 +13580,13 @@
           "url": "https://files.pythonhosted.org/packages/fc/08/47dfc28aa16ef0dbc38dd7c6e4fe24d124c3ed3a722a4a3e5021584a588c/pip_api-0.0.35.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache Software License"
+          }
+        }
+      ],
       "name": "pip-api",
       "properties": [
         {
@@ -13287,8 +13594,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (classifier)"
         },
         {
           "name": "cdos:lockfile",
@@ -13324,6 +13631,13 @@
           "url": "https://files.pythonhosted.org/packages/a3/a7/b0c504148114047bd1bc9d97447453c6850ca176bb2f3c0038835994e8b7/pip_audit-2.10.1-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache Software License"
+          }
+        }
+      ],
       "name": "pip-audit",
       "properties": [
         {
@@ -13331,8 +13645,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (classifier)"
         },
         {
           "name": "cdos:lockfile",
@@ -13368,6 +13682,13 @@
           "url": "https://files.pythonhosted.org/packages/5e/2a/63b574101850e7f7b306ddbdb02cb294380d37948140eecd468fae392b54/pip-requirements-parser-32.0.1.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "pip-requirements-parser",
       "properties": [
         {
@@ -13375,8 +13696,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -13412,6 +13733,13 @@
           "url": "https://files.pythonhosted.org/packages/a0/8b/08f444d34df3d628402a0ab6ba23de930808fe69f56f4a6cd25aecbf7609/pip-26.3.1.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "pip",
       "properties": [
         {
@@ -13419,8 +13747,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -13456,6 +13784,13 @@
           "url": "https://files.pythonhosted.org/packages/a2/2d/ee27732f2e2f29a14cbeaebfb5ffd4cd35e1d4336116dfc868c66b8868e6/platformdirs-4.15.1.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "platformdirs",
       "properties": [
         {
@@ -13463,8 +13798,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -13500,6 +13835,13 @@
           "url": "https://files.pythonhosted.org/packages/bf/db/7fc19e6f2dc92a966727031389fc2e08b558f0f25eb7403c1119ad4713cd/pluggy-1.7.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "pluggy",
       "properties": [
         {
@@ -13507,8 +13849,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -13634,6 +13976,13 @@
           "url": "https://files.pythonhosted.org/packages/fa/5f/2f32ddff7cf37ad23b27407a6c0e461ab81108f15f52f61aaaa894bb47fb/psycopg_binary-3.3.10-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-only"
+          }
+        }
+      ],
       "name": "psycopg-binary",
       "properties": [
         {
@@ -13641,8 +13990,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -13678,6 +14027,13 @@
           "url": "https://files.pythonhosted.org/packages/ec/4b/efb6c1e76188dac8eae5cf0f097eac7fc0af28691225bb673e3a19804a30/psycopg-3.3.10.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-only"
+          }
+        }
+      ],
       "name": "psycopg",
       "properties": [
         {
@@ -13685,8 +14041,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -13722,6 +14078,13 @@
           "url": "https://files.pythonhosted.org/packages/7e/56/94f6a9ac81193713e6be0d41c62d6b916b53c814c05d8b3a0d90976db0d6/py_serializable-2.2.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
       "name": "py-serializable",
       "properties": [
         {
@@ -13729,8 +14092,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -13936,6 +14299,13 @@
           "url": "https://files.pythonhosted.org/packages/fb/f7/95e23d389b7bd796127f783950aeaee408ffea4d77d165cdce2c3f3b5638/pydantic_core-2.50.5-cp313-cp313-manylinux2014_s390x.manylinux_2_17_s390x.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "pydantic-core",
       "properties": [
         {
@@ -13943,8 +14313,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -13980,6 +14350,13 @@
           "url": "https://files.pythonhosted.org/packages/d3/35/b4540541f66c9bd9508e44e1147af2032a43bed1f279a696c22dfa4e0e4e/pydantic_settings-2.16.4-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "pydantic-settings",
       "properties": [
         {
@@ -13987,8 +14364,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -14024,6 +14401,13 @@
           "url": "https://files.pythonhosted.org/packages/8e/25/3ec212432a6031b65f043eaca9c820ddf87c0d0aa330023e64f79fcb5db6/pydantic-2.14.4.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "pydantic",
       "properties": [
         {
@@ -14031,8 +14415,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -14068,6 +14452,13 @@
           "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
       "name": "pygments",
       "properties": [
         {
@@ -14075,8 +14466,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -14112,6 +14503,13 @@
           "url": "https://files.pythonhosted.org/packages/e4/11/b213bebff182584360cb8d17c72c1677fec5c5c228de439e63bcf8ab1c8f/pyparsing-3.3.3.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "pyparsing",
       "properties": [
         {
@@ -14119,8 +14517,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -14156,6 +14554,13 @@
           "url": "https://files.pythonhosted.org/packages/2c/de/80724f9b5b9eca1a654179cae6edc51aaa0a355a9834a736e2a188b91780/pytest_asyncio-1.5.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
       "name": "pytest-asyncio",
       "properties": [
         {
@@ -14163,8 +14568,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -14200,6 +14605,13 @@
           "url": "https://files.pythonhosted.org/packages/79/42/bb4641652e58dedeac2ec51abc1f8cae4fee4ec63899a0999016229a0f2a/pytest-9.2.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "pytest",
       "properties": [
         {
@@ -14207,8 +14619,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -14244,6 +14656,13 @@
           "url": "https://files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "python-dateutil",
       "properties": [
         {
@@ -14251,8 +14670,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -14288,6 +14707,13 @@
           "url": "https://files.pythonhosted.org/packages/74/26/2fbeedb218a787a5eea551c7532cac4e009f83d689dd2faa0d0353473f86/python_dotenv-1.2.4.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "python-dotenv",
       "properties": [
         {
@@ -14295,8 +14721,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -14422,6 +14848,13 @@
           "url": "https://files.pythonhosted.org/packages/e8/84/61687654a726c5a28b92f74c70745ee9bf769167e0222135399fe183abbe/pyyaml-6.0.5.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "pyyaml",
       "properties": [
         {
@@ -14429,8 +14862,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -14466,6 +14899,13 @@
           "url": "https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "referencing",
       "properties": [
         {
@@ -14473,8 +14913,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -14510,6 +14950,13 @@
           "url": "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
       "name": "requests",
       "properties": [
         {
@@ -14517,8 +14964,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -14554,6 +15001,13 @@
           "url": "https://files.pythonhosted.org/packages/7b/44/4e421b96b67b2daff264473f7465db72fbdf36a07e05494f50300cc7b0c6/rfc3339_validator-0.1.4-py2.py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT license"
+          }
+        }
+      ],
       "name": "rfc3339-validator",
       "properties": [
         {
@@ -14561,8 +15015,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -14598,6 +15052,13 @@
           "url": "https://files.pythonhosted.org/packages/da/88/f270de456dd7d11dcc808abfa291ecdd3f45ff44e3b549ffa01b126464d0/rfc3986_validator-0.1.1.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT license"
+          }
+        }
+      ],
       "name": "rfc3986-validator",
       "properties": [
         {
@@ -14605,8 +15066,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -14642,6 +15103,13 @@
           "url": "https://files.pythonhosted.org/packages/7e/71/44ce230e1b7fadd372515a97e32a83011f906ddded8d03e3c6aafbdedbb7/rfc3987_syntax-1.1.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "rfc3987-syntax",
       "properties": [
         {
@@ -14649,8 +15117,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -14686,6 +15154,13 @@
           "url": "https://files.pythonhosted.org/packages/c0/8f/0722ca900cc807c13a6a0c696dacf35430f72e0ec571c4275d2371fca3e9/rich-15.0.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "rich",
       "properties": [
         {
@@ -14693,8 +15168,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -14870,6 +15345,13 @@
           "url": "https://files.pythonhosted.org/packages/c0/86/1534b436700fd49ff411063b7c4d7e938adfabf90895b6cf1622d5a7d1f6/rpds_py-2026.9.1-cp313-cp313-musllinux_1_2_aarch64.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "rpds-py",
       "properties": [
         {
@@ -14877,8 +15359,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -15084,6 +15566,13 @@
           "url": "https://files.pythonhosted.org/packages/fd/1e/c723f20536b5163adf79bdd10c5f093414293cdf567eed9bdb7b83940f3f/ruff-0.14.14-py3-none-musllinux_1_2_aarch64.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT License"
+          }
+        }
+      ],
       "name": "ruff",
       "properties": [
         {
@@ -15091,8 +15580,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (classifier)"
         },
         {
           "name": "cdos:lockfile",
@@ -15128,6 +15617,13 @@
           "url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "six",
       "properties": [
         {
@@ -15135,8 +15631,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -15172,6 +15668,13 @@
           "url": "https://files.pythonhosted.org/packages/e8/c4/ba2f8066cceb6f23394729afe52f3bf7adec04bf9ed2c820b39e19299111/sortedcontainers-2.4.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache 2.0"
+          }
+        }
+      ],
       "name": "sortedcontainers",
       "properties": [
         {
@@ -15179,8 +15682,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -15286,6 +15789,13 @@
           "url": "https://files.pythonhosted.org/packages/f0/a5/43f5e99e05d4b3324e900b4525ceea412ba34c41fb6a60a7b27a3ec8ece4/sqlalchemy-2.0.59-cp313-cp313-win32.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "sqlalchemy",
       "properties": [
         {
@@ -15293,8 +15803,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -15330,6 +15840,13 @@
           "url": "https://files.pythonhosted.org/packages/88/2e/947cfe02def9371c07cd5bf5b6b61c829e9aecb9904db02a66cfafbc1eec/starlette-1.10.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "starlette",
       "properties": [
         {
@@ -15337,8 +15854,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -15374,6 +15891,13 @@
           "url": "https://files.pythonhosted.org/packages/c7/18/c86eb8e0202e32dd3df50d43d7ff9854f8e0603945ff398974c1d91ac1ef/tomli_w-1.2.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT License"
+          }
+        }
+      ],
       "name": "tomli-w",
       "properties": [
         {
@@ -15381,8 +15905,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (classifier)"
         },
         {
           "name": "cdos:lockfile",
@@ -15508,6 +16032,13 @@
           "url": "https://files.pythonhosted.org/packages/ec/55/086f80dab4ab497602644274e6dea7ec5dd0b4e262e443a8ad3bb7edee2d/tomli-2.5.0-cp313-cp313-macosx_11_0_arm64.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "tomli",
       "properties": [
         {
@@ -15515,8 +16046,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -15552,6 +16083,13 @@
           "url": "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "PSF-2.0"
+          }
+        }
+      ],
       "name": "typing-extensions",
       "properties": [
         {
@@ -15559,8 +16097,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -15596,6 +16134,13 @@
           "url": "https://files.pythonhosted.org/packages/ff/50/0195198eb1d75bab716bb0a813abea4cc394bfa17a92a189f021a34859af/typing_inspection-0.4.5.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "typing-inspection",
       "properties": [
         {
@@ -15603,8 +16148,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -15640,6 +16185,13 @@
           "url": "https://files.pythonhosted.org/packages/7a/29/6a1391d31cd00ff9e927215a224a880e1e84e826b64ba80a499e51c074d8/tzdata-2026.6.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
       "name": "tzdata",
       "properties": [
         {
@@ -15647,8 +16199,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -15684,6 +16236,13 @@
           "url": "https://files.pythonhosted.org/packages/e7/00/3fca040d7cf8a32776d3d81a00c8ee7457e00f80c649f1e4a863c8321ae9/uri_template-1.3.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT License"
+          }
+        }
+      ],
       "name": "uri-template",
       "properties": [
         {
@@ -15691,8 +16250,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -15728,6 +16287,13 @@
           "url": "https://files.pythonhosted.org/packages/d4/a4/bbf89623456fed491a6620fb1983795ae40d3bdd29baa3816895f4047240/urllib3-2.8.1.tar.gz"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "urllib3",
       "properties": [
         {
@@ -15735,8 +16301,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -15772,6 +16338,13 @@
           "url": "https://files.pythonhosted.org/packages/ee/d9/d88e73ca598f4f6ff671fb5fde8a32925c2e08a637303a1d12883c7305fa/uvicorn-0.38.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "uvicorn",
       "properties": [
         {
@@ -15779,8 +16352,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -15866,6 +16439,13 @@
           "url": "https://files.pythonhosted.org/packages/f1/d7/785954eddf3bec5280146c786212ca96040fcb623fb8198471353b2f8281/uvloop-0.24.0-cp313-cp313-macosx_10_13_universal2.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT License"
+          }
+        }
+      ],
       "name": "uvloop",
       "properties": [
         {
@@ -15873,8 +16453,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -16040,6 +16620,13 @@
           "url": "https://files.pythonhosted.org/packages/c7/8a/894799b485fe9473ad10422a0d9668e53fb78e3a2b5cc6061159572844ad/watchfiles-1.3.0-cp310-abi3-macosx_11_0_arm64.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "name": "watchfiles",
       "properties": [
         {
@@ -16047,8 +16634,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -16084,6 +16671,13 @@
           "url": "https://files.pythonhosted.org/packages/e2/cc/e097523dd85c9cf5d354f78310927f1656c422bd7b2613b2db3e3f9a0f2c/webcolors-25.10.0-py3-none-any.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "webcolors",
       "properties": [
         {
@@ -16091,8 +16685,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License)"
         },
         {
           "name": "cdos:lockfile",
@@ -16328,6 +16922,13 @@
           "url": "https://files.pythonhosted.org/packages/f8/9f/5680151ef10e0bfb6f3bf09a992ce6c3e93bbb84fc8ec5d03ad570ac6532/websockets-17.4-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl"
         }
       ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
       "name": "websockets",
       "properties": [
         {
@@ -16335,8 +16936,8 @@
           "value": "pypi"
         },
         {
-          "name": "cdos:license",
-          "value": "unknown (not recorded in uv.lock)"
+          "name": "cdos:license-source",
+          "value": "distribution metadata (License-Expression)"
         },
         {
           "name": "cdos:lockfile",
@@ -16375,7 +16976,7 @@
       },
       {
         "name": "cdos:license-policy",
-        "value": "licenses only as recorded in lock files; never inferred"
+        "value": "npm licenses from package-lock.json; Python licenses as declared by installed distribution metadata (license register); never inferred"
       }
     ],
     "tools": {
@@ -16383,12 +16984,12 @@
         {
           "name": "cdos-build-sbom",
           "type": "application",
-          "version": "1.0.0"
+          "version": "1.1.0"
         }
       ]
     }
   },
-  "serialNumber": "urn:uuid:4380ae34-0ac2-5296-98ae-c32307359073",
+  "serialNumber": "urn:uuid:192d8996-0278-5b8e-ba2d-10bf55c2b418",
   "specVersion": "1.6",
   "version": 1
 }

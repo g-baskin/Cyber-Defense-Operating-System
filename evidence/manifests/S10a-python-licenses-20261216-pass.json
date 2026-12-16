@@ -1,0 +1,28 @@
+{
+  "test_id": "S10a",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-10"
+  ],
+  "threat_ids": [
+    "TM-15"
+  ],
+  "engineering_task_ids": [
+    "ENG-026"
+  ],
+  "expected_outcome": "Provenance, terms and license register for public catalog, packages, images and standards; unsupported sources not imported.",
+  "actual_outcome": "Python package license register built from installed distribution metadata in the locked environment (49 License-Expression, 29 License field, 9 classifier, 1 not installed); SBOM now declares licenses for 87 of 88 Python packages and records the source; stale or mismatched register is refused. tests/test_release_assurance.py passes including register precedence, check and SBOM consistency.",
+  "limitations": [
+    "Scope is Python packages only; an OS-package license register for the container image is still open.",
+    "Declared metadata is not a legal license review.",
+    "colorama (Windows-only) is not installed and stays unknown.",
+    "Independent review remains outstanding."
+  ],
+  "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), Docker 29.10.1, Trivy 0.77.0 (OCI image), gitleaks 8.30.1, pip-audit 2.10.1, Ruff 0.14.14; repository inputs only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T17:00:00Z",
+  "reviewer_role": "automated-local",
+  "exception_id": null
+}

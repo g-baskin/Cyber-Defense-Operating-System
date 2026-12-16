@@ -1,0 +1,9 @@
+# Reviewed gitleaks false positives (S03b). Each entry is an exact fingerprint, not a path
+# or rule exemption. schemas/ocsf/1.10.0/manifest.json lines 15-16 are SHA-256 file digests
+# keyed by OCSF class file names (api_activity.json, authentication.json), not credentials.
+c2f04ed818b375cdf2ba37b535f23f89802d4c09:schemas/ocsf/1.10.0/manifest.json:generic-api-key:15
+c2f04ed818b375cdf2ba37b535f23f89802d4c09:schemas/ocsf/1.10.0/manifest.json:generic-api-key:16
+e18064751c098cc972928ac97f898124648b57b8:schemas/ocsf/1.10.0/manifest.json:generic-api-key:15
+e18064751c098cc972928ac97f898124648b57b8:schemas/ocsf/1.10.0/manifest.json:generic-api-key:16
+schemas/ocsf/1.10.0/manifest.json:generic-api-key:15
+schemas/ocsf/1.10.0/manifest.json:generic-api-key:16

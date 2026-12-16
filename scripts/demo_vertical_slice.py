@@ -473,6 +473,7 @@ class VerticalSlice:
         for tenant in TENANTS.values():
             with tenant_transaction(self.runtime, tenant) as connection:
                 for table in ("source_instance", "job_run", "evidence_record", "finding"):
+                    # Table names come from the fixed tuple above, never from input.
                     count = connection.scalar(text(f"SELECT count(*) FROM {table}"))  # noqa: S608
                     if count:
                         raise DemoError("the database is not fresh; use a new migrated database")

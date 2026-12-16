@@ -4,7 +4,10 @@ Traceability: ENG-026, REG-08/REG-10, S08a, S10a.
 
 Inputs: ``uv.lock`` (Python) and ``web/package-lock.json`` (frontend). Each locked package becomes
 a component with its version, purl and the hashes recorded in the lock. Licenses come only from
-the lock: npm records them, ``uv.lock`` does not, so Python components carry the property
+the lock: npm records them; ``uv.lock`` does not, so Python licenses come from the committed
+register ``docs/assurance/python-license-register.json`` (built from installed distribution
+metadata by ``scripts/build_python_license_register.py``) when its entry matches the locked name
+and version. A package without a declared license keeps
 ``cdos:license = unknown (not recorded in uv.lock)``. Nothing is guessed or fetched.
 
 Output is deterministic: sorted components, no timestamp and a serial number derived from the
@@ -29,9 +32,10 @@ from typing import Any
 
 SPEC_VERSION = "1.6"
 TOOL_NAME = "cdos-build-sbom"
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.1.0"
 DEFAULT_OUT = Path("docs/assurance/sbom.cdx.json")
 SPDX_SCHEMA = Path("schemas/cyclonedx/1.6/spdx.schema.json")
+PY_LICENSE_REGISTER = Path("docs/assurance/python-license-register.json")
 PY_LICENSE_UNKNOWN = "unknown (not recorded in uv.lock)"
 NPM_LICENSE_UNKNOWN = "unknown (not recorded in package-lock.json)"
 SRI_ALGORITHMS = {"sha1": "SHA-1", "sha256": "SHA-256", "sha384": "SHA-384", "sha512": "SHA-512"}
@@ -109,7 +113,20 @@ def _python_runtime_names(packages: dict[str, Json], root_name: str) -> set[str]
     return seen
 
 
-def python_components(lock_path: Path) -> tuple[Json, list[Json]]:
+def python_license_register(path: Path) -> dict[str, Json]:
+    """Register entries keyed by locked name; absent register means every license is unknown."""
+    if not path.is_file():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {entry["name"]: entry for entry in data["packages"]}
+
+
+def python_components(
+    lock_path: Path,
+    spdx: frozenset[str] = frozenset(),
+    register: dict[str, Json] | None = None,
+) -> tuple[Json, list[Json]]:
+    register = register or {}
     lock = tomllib.loads(lock_path.read_text(encoding="utf-8"))
     packages = {package["name"]: package for package in lock["package"]}
     roots = [p for p in lock["package"] if "editable" in p.get("source", {})]
@@ -137,22 +154,32 @@ def python_components(lock_path: Path) -> tuple[Json, list[Json]]:
         if not references:
             raise SbomError(f"uv.lock package {name!r} has no hashed artifact")
         normalized = _normalize_pypi(name)
-        components.append(
-            {
-                "type": "library",
-                "bom-ref": f"pypi:{normalized}@{version}",
-                "name": normalized,
-                "version": version,
-                "purl": f"pkg:pypi/{normalized}@{version}",
-                "scope": "required" if name in runtime else "excluded",
-                "externalReferences": sorted(references, key=lambda ref: ref["url"]),
-                "properties": [
-                    _prop("cdos:ecosystem", "pypi"),
-                    _prop("cdos:license", PY_LICENSE_UNKNOWN),
-                    _prop("cdos:lockfile", "uv.lock"),
-                ],
-            }
+        entry = register.get(name)
+        if entry is not None and entry["version"] != version:
+            raise SbomError(f"license register is stale for {name!r}; rebuild it")
+        declared = entry["licenses"] if entry is not None else []
+        license_props = (
+            [_prop("cdos:license-source", f"distribution metadata ({entry['source']})")]
+            if declared and entry is not None
+            else [_prop("cdos:license", PY_LICENSE_UNKNOWN)]
         )
+        component: Json = {
+            "type": "library",
+            "bom-ref": f"pypi:{normalized}@{version}",
+            "name": normalized,
+            "version": version,
+            "purl": f"pkg:pypi/{normalized}@{version}",
+            "scope": "required" if name in runtime else "excluded",
+            "externalReferences": sorted(references, key=lambda ref: ref["url"]),
+            "properties": [
+                _prop("cdos:ecosystem", "pypi"),
+                *license_props,
+                _prop("cdos:lockfile", "uv.lock"),
+            ],
+        }
+        if declared:
+            component["licenses"] = [_license_entry(value, spdx) for value in declared]
+        components.append(component)
     return root, components
 
 
@@ -225,7 +252,8 @@ def npm_components(lock_path: Path, spdx: frozenset[str]) -> list[Json]:
 def build_sbom(root: Path) -> Json:
     spdx = _spdx_ids(root)
     uv_lock, npm_lock = root / "uv.lock", root / "web" / "package-lock.json"
-    project, py_components = python_components(uv_lock)
+    register = python_license_register(root / PY_LICENSE_REGISTER)
+    project, py_components = python_components(uv_lock, spdx, register)
     components = py_components + npm_components(npm_lock, spdx)
     components.sort(key=lambda item: item["bom-ref"])
     name = _normalize_pypi(project["name"])
@@ -244,7 +272,11 @@ def build_sbom(root: Path) -> Json:
         "properties": [
             _prop("cdos:input:uv.lock:sha256", _sha256_file(uv_lock)),
             _prop("cdos:input:web/package-lock.json:sha256", _sha256_file(npm_lock)),
-            _prop("cdos:license-policy", "licenses only as recorded in lock files; never inferred"),
+            _prop(
+                "cdos:license-policy",
+                "npm licenses from package-lock.json; Python licenses as declared by installed "
+                "distribution metadata (license register); never inferred",
+            ),
         ],
     }
     body: Json = {
