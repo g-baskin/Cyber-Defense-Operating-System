@@ -1334,7 +1334,8 @@
           "runtime_worker",
           "catalog_reviewer",
           "action_approver",
-          "context_steward"
+          "context_steward",
+          "records_custodian"
         ],
         "title": "Role",
         "type": "string"
