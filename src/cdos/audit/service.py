@@ -58,6 +58,8 @@ _RESOURCE_TYPES = frozenset(
         "security_graph",
         "intel_indicator",
         "intel_match",
+        # ENG-018/V03: human onboarding decisions.
+        "onboarding_decision",
     }
 )
 _POLICY_REASONS = frozenset(
@@ -82,6 +84,9 @@ _POLICY_REASONS = frozenset(
         "operation_not_supported",
         # ENG-032: an agent-control evidence chain that fails verification or tenant scope.
         "control_chain_invalid",
+        # ENG-018/V03 onboarding decision prechecks.
+        "decision_actor_mismatch",
+        "source_pin_invalid",
     }
     | JOB_AUDIT_REASONS
     | EVIDENCE_AUDIT_REASONS
@@ -149,6 +154,7 @@ class AuditRecord(BaseModel):
         "security_graph",
         "intel_indicator",
         "intel_match",
+        "onboarding_decision",
         "unrecognized",
         "redacted",
     ]

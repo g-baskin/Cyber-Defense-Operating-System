@@ -142,6 +142,8 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             # ENG-041: synthetic indicator feed import, correlation matches and reads.
             "intel_indicator",
             "intel_match",
+            # ENG-018/V03: human onboarding decisions (record and list).
+            "onboarding_decision",
         }
     ),
     Role.ANALYST: frozenset(
@@ -160,6 +162,7 @@ ROLE_RESOURCE_TYPES: dict[Role, frozenset[str]] = {
             "security_graph",
             "intel_indicator",
             "intel_match",
+            "onboarding_decision",
         }
     ),
     Role.EVIDENCE_REVIEWER: frozenset(

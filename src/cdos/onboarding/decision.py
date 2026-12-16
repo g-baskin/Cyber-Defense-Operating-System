@@ -1,8 +1,8 @@
 """Human confirmation or override of a format proposal (ENG-018, V03).
 
-The record is typed and validated here only. Persistence, authorization and audit wiring are not
-implemented (``persisted`` and ``audit_recorded`` are always False). Agents and services cannot
-confirm, override or reject a proposal; no model participates.
+The record is typed and validated here; ``cdos.onboarding.service`` persists it through the
+audited ENG-005 path (the in-memory record keeps ``persisted`` and ``audit_recorded`` False).
+Agents and services cannot confirm, override or reject a proposal; no model participates.
 """
 
 from __future__ import annotations
@@ -47,6 +47,12 @@ class DecisionErrorCode(StrEnum):
     REASON_REQUIRED = "reason_required"
     REASON_INVALID = "reason_invalid"
     TIMESTAMP_NOT_UTC = "timestamp_not_utc"
+    # Catalog-first path (V03).
+    CATALOG_NOT_DOCUMENTED = "catalog_not_documented"
+    FORMAT_NOT_DOCUMENTED = "format_not_documented"
+    FORMAT_REQUIRED = "format_required"
+    CATALOG_SAMPLE_MISMATCH = "catalog_sample_mismatch"
+    ACTION_NOT_SUPPORTED = "action_not_supported"
 
 
 class DecisionError(ValueError):
@@ -100,6 +106,20 @@ class OnboardingDecision(BaseModel):
     audit_recorded: Literal[False] = False
 
 
+def validate_decider(actor: DecisionActor, reason: str, decided_at: datetime) -> str:
+    """Shared human-only, UTC and reason checks; returns the cleaned reason."""
+    if actor.kind is not ActorKind.HUMAN:
+        raise DecisionError(DecisionErrorCode.ACTOR_NOT_HUMAN)
+    if decided_at.tzinfo is None or decided_at.utcoffset() != timedelta(0):
+        raise DecisionError(DecisionErrorCode.TIMESTAMP_NOT_UTC)
+    cleaned = reason.strip()
+    if not cleaned:
+        raise DecisionError(DecisionErrorCode.REASON_REQUIRED)
+    if len(cleaned) > MAX_REASON_LENGTH or any(is_control(char) for char in cleaned):
+        raise DecisionError(DecisionErrorCode.REASON_INVALID)
+    return cleaned
+
+
 def decide(
     result: ClassificationResult,
     *,
@@ -111,15 +131,7 @@ def decide(
 ) -> OnboardingDecision:
     """Validate a human decision on a proposal; raises ``DecisionError`` with a stable code."""
 
-    if actor.kind is not ActorKind.HUMAN:
-        raise DecisionError(DecisionErrorCode.ACTOR_NOT_HUMAN)
-    if decided_at.tzinfo is None or decided_at.utcoffset() != timedelta(0):
-        raise DecisionError(DecisionErrorCode.TIMESTAMP_NOT_UTC)
-    cleaned = reason.strip()
-    if not cleaned:
-        raise DecisionError(DecisionErrorCode.REASON_REQUIRED)
-    if len(cleaned) > MAX_REASON_LENGTH or any(is_control(char) for char in cleaned):
-        raise DecisionError(DecisionErrorCode.REASON_INVALID)
+    cleaned = validate_decider(actor, reason, decided_at)
 
     if action is DecisionAction.CONFIRM:
         if result.status is not ClassificationStatus.CLASSIFIED:

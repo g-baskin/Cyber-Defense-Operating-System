@@ -1,0 +1,30 @@
+{
+  "test_id": "V03",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-003"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-018",
+    "ENG-011",
+    "ENG-005"
+  ],
+  "expected_outcome": "Catalog-first and sample-first onboarding classify JSON/CSV/syslog/key-value with confidence/unknown, show alternatives, record audited human confirmation/override; malformed/ambiguous input fails or is unknown.",
+  "actual_outcome": "Catalog-first path over ENG-011 inventory implemented: approved pinned profile gives documented admissible formats, every other case is catalog_unknown with no format. Human decisions on both paths persisted append-only with forced RLS through ENG-005 decision/outcome audit. tests/test_onboarding_catalog_first.py 21 passed; tests/integration/test_onboarding_decisions_db.py 6 passed on PostgreSQL 16.16 (both paths persisted and audited, cross-tenant invisible, impostor/analyst denied with audited reasons, stale pin refused, audit outage stores nothing, append-only); existing sample-first tests pass.",
+  "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+  "artifact_digests": {
+    "postgres_oci_index": "sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+  },
+  "fixture_revision": "F09-format-samples-v1; ENG-016 demo inventory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on loopback, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T18:30:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Commit field is the base commit; the change is on feature/v03-catalog-first.",
+    "No API route records decisions yet.",
+    "V03-eng018-blocked remains listed until superseded once the manifest supersedes field is merged.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
