@@ -1,0 +1,296 @@
+{
+  "app_url": "http://127.0.0.1:8765/",
+  "mode": "stub",
+  "checks": [
+    {
+      "id": "a.analyst:token-field-by-tab",
+      "pass": true,
+      "detail": {
+        "tag": "input",
+        "name": "Development token",
+        "visible_focus": true
+      }
+    },
+    {
+      "id": "a.analyst:sign-in-button-by-tab",
+      "pass": true,
+      "detail": {
+        "tag": "button",
+        "name": "Sign in",
+        "visible_focus": true
+      }
+    },
+    {
+      "id": "a.analyst:signed-in-by-keyboard",
+      "pass": true,
+      "detail": "Tab, type, Tab, Enter"
+    },
+    {
+      "id": "shell:skip-link-first",
+      "pass": true,
+      "detail": "skip link reached"
+    },
+    {
+      "id": "shell:focus-stops-named",
+      "pass": true,
+      "detail": "23 stops named"
+    },
+    {
+      "id": "shell:focus-visible",
+      "pass": true,
+      "detail": "outline or box-shadow on every stop"
+    },
+    {
+      "id": "views:controls-labelled",
+      "pass": true,
+      "detail": {
+        "sources": [],
+        "catalog": [],
+        "evidence": [],
+        "jobs": [],
+        "attack": [],
+        "detection": [],
+        "compliance": [],
+        "agents": [],
+        "ai-assurance": [],
+        "cases": []
+      }
+    },
+    {
+      "id": "nav:compliance-by-keyboard",
+      "pass": true,
+      "detail": {
+        "tag": "a",
+        "name": "Compliance",
+        "visible_focus": true
+      }
+    },
+    {
+      "id": "paging:next-and-previous-by-keyboard",
+      "pass": true,
+      "detail": {
+        "next_disabled": [
+          true,
+          false
+        ],
+        "paged": {
+          "reached": true,
+          "page_text": [
+            "catalogs, page 1",
+            "controls, page 2"
+          ],
+          "back": [
+            "catalogs, page 1",
+            "controls, page 1"
+          ]
+        },
+        "before": 6274
+      }
+    },
+    {
+      "id": "untrusted:inert",
+      "pass": true,
+      "detail": {
+        "shown_as_text": true,
+        "scripts": 1,
+        "injected": 0,
+        "dialogs": 0
+      }
+    },
+    {
+      "id": "tamper:no-evidence-from-other-tenant",
+      "pass": true,
+      "detail": {
+        "evidence-b": "Not found. Nothing with this identifier is visible to you.\n\nCode not_found · HTTP 404 · request 19e5eb65-5c24-463d-966c-",
+        "job-a-own": "",
+        "malformed": "This service is not available in this deployment.\n\nCode service_unavailable · HTTP 503 · request 079ed5bb-a8f5-4d26-b683",
+        "script-id": "The request was not valid.\n\nCode invalid_request",
+        "traversal": "The request was not valid.\n\nCode invalid_request"
+      }
+    },
+    {
+      "id": "tamper:own-job-readable",
+      "pass": true,
+      "detail": {
+        "job": ""
+      }
+    },
+    {
+      "id": "tamper:no-dialogs",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "session:reload-signs-out",
+      "pass": true,
+      "detail": "token held in memory only"
+    },
+    {
+      "id": "b.analyst:token-field-by-tab",
+      "pass": true,
+      "detail": {
+        "tag": "input",
+        "name": "Development token",
+        "visible_focus": true
+      }
+    },
+    {
+      "id": "b.analyst:sign-in-button-by-tab",
+      "pass": true,
+      "detail": {
+        "tag": "button",
+        "name": "Sign in",
+        "visible_focus": true
+      }
+    },
+    {
+      "id": "b.analyst:signed-in-by-keyboard",
+      "pass": true,
+      "detail": "Tab, type, Tab, Enter"
+    },
+    {
+      "id": "b.analyst:tenant-a-job-not-shown",
+      "pass": true,
+      "detail": "Not found. Nothing with this identifier is visible to you.\n\nCode not_found · HTTP 404 · request 0f4d0764-b10f-45e4-838c-"
+    },
+    {
+      "id": "network:loopback-only",
+      "pass": true,
+      "detail": [
+        "http://127.0.0.1:8765"
+      ]
+    }
+  ],
+  "focus_order": {
+    "sources": [
+      {
+        "tag": "select",
+        "name": "Eligibility",
+        "visible_focus": true
+      },
+      {
+        "tag": "select",
+        "name": "Owner status",
+        "visible_focus": true
+      },
+      {
+        "tag": "select",
+        "name": "Resolution",
+        "visible_focus": true
+      },
+      {
+        "tag": "select",
+        "name": "Format",
+        "visible_focus": true
+      },
+      null,
+      {
+        "tag": "a",
+        "name": "Skip to content",
+        "visible_focus": true
+      },
+      {
+        "tag": "button",
+        "name": "Sign out",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "Sources",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "Catalog",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "Evidence",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "Jobs",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "ATT&CK",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "Detection",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "Compliance",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "Agents",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "AI assurance",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "Cases",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "Source health",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "Coverage",
+        "visible_focus": true
+      },
+      {
+        "tag": "a",
+        "name": "Findings",
+        "visible_focus": true
+      },
+      {
+        "tag": "select",
+        "name": "Eligibility",
+        "visible_focus": true
+      },
+      {
+        "tag": "select",
+        "name": "Owner status",
+        "visible_focus": true
+      },
+      {
+        "tag": "select",
+        "name": "Resolution",
+        "visible_focus": true
+      },
+      {
+        "tag": "select",
+        "name": "Format",
+        "visible_focus": true
+      },
+      null
+    ]
+  },
+  "screenshots": [
+    "v14-01-sign-in.png",
+    "v14-02-signed-in-a.png",
+    "v14-03-focus-visible.png",
+    "v14-04-next-page.png",
+    "v14-05-hostile-text-inert.png",
+    "v14-06-tamper-traversal.png",
+    "v14-07-tenant-b-job-a.png"
+  ],
+  "passed": 19,
+  "failed": []
+}
