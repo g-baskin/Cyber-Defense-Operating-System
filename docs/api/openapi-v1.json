@@ -525,6 +525,29 @@
         "title": "DefinitionView",
         "type": "object"
       },
+      "Direction": {
+        "enum": [
+          "out",
+          "in",
+          "both"
+        ],
+        "title": "Direction",
+        "type": "string"
+      },
+      "EdgeType": {
+        "enum": [
+          "owns",
+          "concerns",
+          "observes",
+          "appears_in",
+          "relevant_to_technique",
+          "relates_to_control",
+          "matches_indicator",
+          "observed_in"
+        ],
+        "title": "EdgeType",
+        "type": "string"
+      },
       "Eligibility": {
         "enum": [
           "eligible",
@@ -1138,6 +1161,106 @@
         "title": "FrameworkView",
         "type": "object"
       },
+      "GraphEdgeView": {
+        "properties": {
+          "edge_id": {
+            "format": "uuid",
+            "title": "Edge Id",
+            "type": "string"
+          },
+          "edge_type": {
+            "$ref": "#/components/schemas/EdgeType"
+          },
+          "from_node_id": {
+            "format": "uuid",
+            "title": "From Node Id",
+            "type": "string"
+          },
+          "provenance_kind": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          },
+          "provenance_ref": {
+            "title": "Provenance Ref",
+            "type": "string"
+          },
+          "to_node_id": {
+            "format": "uuid",
+            "title": "To Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "edge_id",
+          "edge_type",
+          "from_node_id",
+          "to_node_id",
+          "provenance_kind",
+          "provenance_ref"
+        ],
+        "title": "GraphEdgeView",
+        "type": "object"
+      },
+      "GraphNodeView": {
+        "properties": {
+          "attributes": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Attributes",
+            "type": "object"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "node_type": {
+            "$ref": "#/components/schemas/NodeType"
+          },
+          "provenance_kind": {
+            "$ref": "#/components/schemas/ProvenanceKind"
+          },
+          "provenance_ref": {
+            "title": "Provenance Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "node_type",
+          "key",
+          "label",
+          "attributes",
+          "provenance_kind",
+          "provenance_ref"
+        ],
+        "title": "GraphNodeView",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1730,6 +1853,62 @@
         "title": "NativeFormat",
         "type": "string"
       },
+      "NeighborsView": {
+        "description": "``truncated`` means a cap stopped expansion: the view is partial, never complete.",
+        "properties": {
+          "depth": {
+            "title": "Depth",
+            "type": "integer"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/GraphEdgeView"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/GraphNodeView"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "start": {
+            "format": "uuid",
+            "title": "Start",
+            "type": "string"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "start",
+          "depth",
+          "truncated",
+          "nodes",
+          "edges"
+        ],
+        "title": "NeighborsView",
+        "type": "object"
+      },
+      "NodeType": {
+        "enum": [
+          "asset",
+          "identity",
+          "source",
+          "finding",
+          "owner",
+          "technique",
+          "control",
+          "indicator",
+          "indicator_match"
+        ],
+        "title": "NodeType",
+        "type": "string"
+      },
       "Origin": {
         "enum": [
           "declared",
@@ -2221,6 +2400,15 @@
         ],
         "title": "ProfileSummary",
         "type": "object"
+      },
+      "ProvenanceKind": {
+        "enum": [
+          "source_record",
+          "evidence_digest",
+          "catalog_revision"
+        ],
+        "title": "ProvenanceKind",
+        "type": "string"
       },
       "QueryResultSummary": {
         "additionalProperties": false,
@@ -5035,6 +5223,166 @@
         "summary": "One finding",
         "tags": [
           "findings"
+        ]
+      }
+    },
+    "/api/v1/graph/neighbors": {
+      "get": {
+        "operationId": "graph_neighbors_api_v1_graph_neighbors_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "depth",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 3,
+              "minimum": 1,
+              "title": "Depth",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "edge_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/EdgeType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Edge Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Direction",
+              "default": "both"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_nodes",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Max Nodes",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_edges",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 400,
+              "minimum": 1,
+              "title": "Max Edges",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NeighborsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Bounded neighbors of one graph node",
+        "tags": [
+          "graph"
         ]
       }
     },

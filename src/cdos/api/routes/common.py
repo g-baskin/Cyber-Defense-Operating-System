@@ -34,6 +34,7 @@ from cdos.domain.identity import PrincipalContext, TenantResource
 from cdos.evidence.models import EvidenceRef, SealedEvidence
 from cdos.findings.generator import FindingScope
 from cdos.findings.models import FindingView
+from cdos.graph.service import GraphService
 from cdos.health.reader import SealedHealth
 from cdos.inventory.models import OwnerHistoryEntry, SourceFilter, SourcePage, SourceRecord
 from cdos.jobs.models import JobRecord
@@ -147,6 +148,7 @@ class WorkspaceServices:
     health: HealthReader | None = None
     ai_frameworks: FrameworkRegister | None = None
     ai_assurance: AIAssuranceReader | None = None
+    graph: GraphService | None = None
 
 
 # -- fixed errors ---------------------------------------------------------------------------

@@ -10,16 +10,20 @@ import importlib.util
 import os
 import sys
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
 
 import psycopg
 import pytest
+from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import DBAPIError
 
+from cdos.api.app import create_app
+from cdos.api.routes import packaged_knowledge
 from cdos.audit.service import AuditedAuthorizationDenied, AuditPhase, AuditRecord, AuditService
 from cdos.compliance.mapping import load_candidate_mapping
 from cdos.detection.usecases import load_candidate_library
@@ -39,6 +43,7 @@ from cdos.graph import (
     node_id_for,
 )
 from cdos.persistence.database import tenant_transaction
+from cdos.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME_URL = os.environ.get("CDOS_TEST_DATABASE_URL")
@@ -277,3 +282,57 @@ def test_audit_failure_rolls_back_the_graph_write(run: Any) -> None:
     with pytest.raises(Exception):  # noqa: B017 - refusal type is the audit layer's; rows asserted
         broken.record(world.p("a.admin"), batch_for(run, "A"))
     assert count("graph_node") == 0 and count("graph_edge") == 0
+
+
+def test_neighbors_api_is_audited_bounded_and_cross_tenant_404(run: Any) -> None:
+    """GET /api/v1/graph/neighbors: own tenant 200; other tenant identical to absent (404)."""
+    world, graph = run.slice, service(run.slice)
+    for key in ("A", "B"):
+        graph.record(world.p(f"{key.lower()}.admin"), batch_for(run, key))
+    app = create_app(
+        Settings(),
+        identity_provider=world.ids.provider,
+        audit_service=AuditService(world.appender, clock=world.clock),
+        clock=world.clock,
+        workspace=replace(packaged_knowledge(), graph=graph),
+    )
+    client = TestClient(app)
+
+    def get(key: str | None, query: str) -> Any:
+        headers = {"Authorization": f"Bearer {world.ids.credential(key)}"} if key else {}
+        return client.get(f"/api/v1/graph/neighbors?{query}", headers=headers)
+
+    a_source = node_id_for(TA, NodeType.SOURCE, str(world.sources["A"][0].record.source_id))
+    own = get("a.analyst", f"node_id={a_source}&depth=2")
+    assert own.status_code == 200
+    body = own.json()
+    assert body["start"] == str(a_source) and body["truncated"] is False
+    assert body["nodes"] and all(n["provenance_ref"] for n in body["nodes"])
+    assert "tenant_id" not in own.text
+    capped = get("a.analyst", f"node_id={a_source}&depth=3&max_nodes=2").json()
+    assert capped["truncated"] is True and len(capped["nodes"]) == 2
+    only_owns = get("a.analyst", f"node_id={a_source}&edge_type=owns").json()
+    assert {e["edge_type"] for e in only_owns["edges"]} == {"owns"}
+
+    foreign = get("b.analyst", f"node_id={a_source}")
+    absent = get("b.analyst", f"node_id={uuid4()}")
+    assert foreign.status_code == absent.status_code == 404
+    strip = [dict(r.json()["error"], request_id=None) for r in (foreign, absent)]
+    assert strip[0] == strip[1] and str(a_source) not in foreign.text
+
+    for query in (
+        f"node_id={a_source}&depth=4",
+        f"node_id={a_source}&max_nodes=201",
+        f"node_id={a_source}&edge_type=controls_everything",
+        f"node_id={a_source}&cypher=MATCH",
+        f"node_id={a_source}&edge_type=owns&edge_type=observes",
+    ):
+        assert get("a.analyst", query).status_code == 422, query
+    assert get(None, f"node_id={a_source}").status_code == 401
+    assert client.post(f"/api/v1/graph/neighbors?node_id={a_source}").status_code == 405
+    reads = admin_rows(
+        "SELECT result FROM audit_event WHERE resource_type = 'security_graph' "
+        "AND operation = 'read' AND tenant_id = %s",
+        TA,
+    )
+    assert {"result": "succeeded"} in reads
