@@ -9,7 +9,7 @@
     "ENG-015"
   ],
   "expected_outcome": "Findings derive only from sealed assessments; canonical report sealed as evidence kind report; replay gives an identical canonical digest.",
-  "actual_outcome": "Report re-run over re-sealed assessments (new evidence IDs) gave the same finding IDs and canonical digest (unit and PostgreSQL). Full run: 1092 passed, 0 skipped.",
+  "actual_outcome": "Report re-run over re-sealed assessments (new evidence IDs) gave the same finding IDs and canonical digest (unit and PostgreSQL). Full run: 1145 passed, 0 skipped.",
   "commit": "334bd23b533b8a0ad59c980cfeaf34c3bc6bdaaf",
   "artifact_digests": {},
   "fixture_revision": "F05 time-quality-v1; constructed query states; harness catalog r1 candidates promoted in memory; tenants A/B",

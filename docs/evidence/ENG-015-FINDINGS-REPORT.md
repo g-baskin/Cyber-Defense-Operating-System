@@ -17,12 +17,16 @@
   - Redaction uses ENG-008 `redact`; owner labels and status actors are masked and notes are dropped below confidential.
   - The report is sealed as evidence kind `report` at the requested classification (internal or confidential, capped at clearance). Markdown rendering is included.
   - Export is the ENG-008 export manifest plus report content, for the requester's tenant only.
+- Review fixes:
+  - `list_findings` applies ENG-008 redaction (rule set `eng015-finding-read-1`) below confidential clearance, so status-event actor, membership and note are removed from every historical event for analysts.
+  - Coverage findings record `assessment_set` and `population_scope`, and reports select only findings matching their exact assessment set and source scope.
+  - The report builder rejects assessments whose source is outside the scope or duplicated.
 - Migration `20261216_0010_findings` (revises `20261216_0009`): `finding` and `finding_status_event` tables with forced RLS, runtime SELECT/INSERT only, append-only triggers, and checks on kinds, statuses, transitions, scope-level coverage gaps and evidence for resolved. Policy: the `finding` resource type is granted to admin (create/update/list), analyst and evidence reviewer (read/list).
 
 ## Executed checks
 
 - `uv run --frozen ruff check .`: pass. `uv run --frozen mypy src`: pass (109 files).
-- `uv run --frozen pytest -q` with PostgreSQL integration enabled: **1092 passed, 0 skipped**. New: `tests/test_findings.py` (17), `tests/integration/test_findings_db.py` (3).
+- `uv run --frozen pytest -q` with PostgreSQL integration enabled, after rebasing onto #28: **1145 passed, 0 skipped** (one StarletteDeprecationWarning from the #28 API tests). New: `tests/test_findings.py` (20), `tests/integration/test_findings_db.py` (4).
 - Migration: preflight, provision, upgrade to head, downgrade to 0009 and upgrade again on pinned PostgreSQL 16.16.
 
 ## Limitations

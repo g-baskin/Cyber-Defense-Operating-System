@@ -23,10 +23,16 @@ from cdos.evidence.models import (
     validate_content,
 )
 from cdos.evidence.redaction import RedactionRule, RedactionRuleSet, redact
-from cdos.findings.generator import FindingScope, load_assessment
+from cdos.findings.generator import (
+    FindingScope,
+    assessment_set_key,
+    load_assessment,
+    population_scope_key,
+)
 from cdos.findings.models import (
     GENERATOR_VERSION,
     SEVERITY_RULE_VERSION,
+    Finding,
     FindingKind,
     FindingView,
     check_wording,
@@ -105,6 +111,24 @@ def _versions(a: HealthAssessment) -> str:
     return f"profile={profile} mapping={mapping} schema={schema} evaluator={v.evaluator}"[:512]
 
 
+def _in_scope(f: Finding, scope: FindingScope, digests: set[str]) -> bool:
+    if f.kind is FindingKind.COVERAGE_GAP:
+        # A scope-level finding belongs only to the exact assessment set and source scope it
+        # was computed over; a narrower or wider report must not reuse it.
+        return f.facts.get("assessment_set") == assessment_set_key(sorted(digests)) and (
+            f.facts.get("population_scope") == population_scope_key(scope.source_ids)
+        )
+    in_sources = scope.source_ids is None or f.source_id in scope.source_ids
+    return in_sources and set(f.provenance.assessment_digests) <= digests
+
+
+def select_views(
+    views: Sequence[FindingView], scope: FindingScope, assessment_digests: set[str]
+) -> tuple[FindingView, ...]:
+    """Findings that belong to this report's scope and exact assessment set."""
+    return tuple(v for v in views if _in_scope(v.finding, scope, assessment_digests))
+
+
 def build_canonical(
     *,
     scope: FindingScope,
@@ -123,12 +147,16 @@ def build_canonical(
     inventory_by_id = {s.source_id: s for s in inventory or ()}
     if any(s.tenant_id != scope.tenant_id for s in inventory or ()):
         raise ReportError()
-    for _, record in loaded:
+    for assessment, record in loaded:
         if (record.window_start, record.window_end) != (scope.window.start, scope.window.end):
             raise ReportError()
+        if scope.source_ids is not None and assessment.source_id not in scope.source_ids:
+            raise ReportError()
+    if len({a.source_id for a, _ in loaded}) != len(loaded):
+        raise ReportError()
     for view in views:
         f = view.finding
-        if f.tenant_id != scope.tenant_id or not set(f.provenance.assessment_digests) <= by_digest:
+        if f.tenant_id != scope.tenant_id or not _in_scope(f, scope, by_digest):
             raise ReportError()
     population = None
     if inventory is not None:
@@ -195,7 +223,7 @@ def build_canonical(
                 "facts": dict(sorted(f.facts.items())),
                 "status": view.status.value,
                 "status_reason": last.reason.value if last else None,
-                "status_actor": str(last.actor_id) if last else None,
+                "status_actor": str(last.actor_id) if last and last.actor_id else None,
                 "status_note": last.note if last else None,
                 "assessment_digests": list(f.provenance.assessment_digests),
             }

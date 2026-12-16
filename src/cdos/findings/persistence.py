@@ -115,7 +115,9 @@ class PostgresFindingRepository:
 
     def append_event(self, context: Any, event: StatusEvent) -> None:
         connection: Connection = context
-        values = event.model_dump()
+        if event.redacted:
+            raise ValueError("redacted read views are never persisted")
+        values = event.model_dump(exclude={"redacted"})
         for key in ("from_status", "to_status", "reason"):
             values[key] = values[key].value
         connection.execute(finding_status_event.insert().values(**values))

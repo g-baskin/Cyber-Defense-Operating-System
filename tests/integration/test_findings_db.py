@@ -26,10 +26,15 @@ from cdos.audit.service import AuditPhase, AuditRecord, AuditService
 from cdos.connectors.results import QueryState
 from cdos.evidence.models import Classification, EvidenceRef, ExportRequest, RedactionState
 from cdos.evidence.service import EvidenceService, PostgresEvidenceStore
+from cdos.findings.generator import FindingScope
 from cdos.findings.models import FindingStatus, StatusChange, StatusReason
 from cdos.findings.persistence import PostgresFindingRepository
-from cdos.findings.report import canonical_digest_of
-from cdos.findings.service import FindingAuditUnavailable, FindingDenied, FindingService
+from cdos.findings.report import ReportError, canonical_digest_of
+from cdos.findings.service import (
+    FindingAuditUnavailable,
+    FindingDenied,
+    FindingService,
+)
 from cdos.health import seal_assessment
 from cdos.jobs.models import parse_job_submission
 from cdos.jobs.service import JobService
@@ -167,10 +172,16 @@ class Env:
             mapping_status=MAPPING_STATUS,
         )
 
-    def report(self, ids: list[UUID], classification: Classification, key: str = "a.admin") -> Any:
+    def report(
+        self,
+        ids: list[UUID],
+        classification: Classification,
+        key: str = "a.admin",
+        the_scope: Any = None,
+    ) -> Any:
         return self.findings.generate_report(
             self.p(key),
-            scope(TA),
+            the_scope or scope(TA),
             ids,
             classification=classification,
             job_id=self.job,
@@ -296,6 +307,12 @@ def test_status_change_audit_append_only_and_resolved_evidence(env: Env) -> None
     views = {v.finding.finding_id: v for v in env.findings.list_findings(env.p("a.admin"), TA)}
     assert views[other.finding_id].status is FindingStatus.RESOLVED
     assert any(r[0] == "list" for r in audit_rows())
+    analyst_view = {
+        v.finding.finding_id: v for v in env.findings.list_findings(env.p("a.analyst"), TA)
+    }
+    hidden = analyst_view[target.finding_id].events
+    assert hidden[0].redacted and hidden[0].note is None and hidden[0].actor_id is None
+    assert views[target.finding_id].events[0].note == "synthetic acceptance"
 
     with pytest.raises(DBAPIError):
         with tenant_transaction(env.runtime, TA) as connection:
@@ -331,3 +348,17 @@ def test_audit_failure_rolls_back_status_change(env: Env) -> None:
         )
     views = env.findings.list_findings(env.p("a.admin"), TA)
     assert all(v.events == () for v in views)
+
+
+def test_narrow_report_after_wider_findings_excludes_wider_coverage(env: Env) -> None:
+    ids = env.seal_all()
+    wide = env.generate(ids)  # A+B scope
+    gap = next(f for f in wide if f.kind.value == "coverage_gap")
+    narrow = FindingScope(tenant_id=TA, window=WINDOW, source_ids=(UUID(SRC1),))
+    report = env.report(ids[:1], Classification.CONFIDENTIAL, the_scope=narrow)
+    body = report.evidence.content["canonical"]
+    assert str(gap.finding_id) not in json.dumps(body)
+    assert body["findings"] and all(f["source_id"] == SRC1 for f in body["findings"])
+    assert body["scope"]["source_ids"] == [SRC1]
+    with pytest.raises(ReportError):  # B's assessment is outside the narrow scope
+        env.report(ids, Classification.CONFIDENTIAL, the_scope=narrow)

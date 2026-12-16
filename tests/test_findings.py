@@ -61,6 +61,7 @@ from cdos.findings.report import (
     build_canonical,
     render_markdown,
     report_content,
+    select_views,
 )
 from cdos.findings.service import FindingAuditUnavailable, FindingDenied, FindingService
 from cdos.health import HealthAssessment, HealthWindow, assessment_draft
@@ -502,3 +503,104 @@ def test_record_requires_cited_sealed_evidence(env: Any) -> None:
     with pytest.raises(FindingDenied):
         env.service().record(env.principal("b.admin"), found)
     assert not env.repo.findings
+
+
+def test_finding_reads_redact_status_people_below_confidential(env: Any) -> None:
+    record = src(TA)
+    sealed = env.seal(assess(record, QueryState.COMPLETE))
+    service = env.service()
+    admin = env.principal("a.admin")
+    target = service.record(admin, generate([sealed], [record]))[0]
+    service.change_status(
+        admin,
+        StatusChange(
+            finding_id=target.finding_id,
+            to_status=FindingStatus.ACCEPTED_RISK,
+            reason=StatusReason.RISK_ACCEPTED_BY_OWNER,
+            note="synthetic acceptance note",
+            expected_sequence=0,
+        ),
+    )
+    service.change_status(
+        admin,
+        StatusChange(
+            finding_id=target.finding_id,
+            to_status=FindingStatus.OPEN,
+            reason=StatusReason.REOPENED_FOR_REVIEW,
+            note="synthetic reopen note",
+            expected_sequence=1,
+        ),
+    )
+
+    def events(key: str) -> tuple[StatusEvent, ...]:
+        views = service.list_findings(env.principal(key), TA)
+        return next(v for v in views if v.finding.finding_id == target.finding_id).events
+
+    hidden = events("a.analyst")
+    assert len(hidden) == 2  # historical events too
+    for event in hidden:
+        assert event.redacted and event.actor_id is None and event.membership_id is None
+        assert event.note is None and event.reason and event.to_status
+    assert "synthetic" not in json.dumps([e.model_dump(mode="json") for e in hidden])
+    for key in ("a.admin", "a.reviewer"):
+        shown = events(key)
+        assert [e.note for e in shown] == ["synthetic acceptance note", "synthetic reopen note"]
+        assert all(e.actor_id == UUID(admin.actor_id) and not e.redacted for e in shown)
+    with pytest.raises(ValidationError):
+        StatusEvent.model_validate(hidden[0].model_dump() | {"note": "x"})
+
+
+def test_report_rejects_assessment_outside_scope_sources(env: Any) -> None:
+    first, second = src(TA, SRC1), src(TA, SRC2)
+    records = [
+        env.seal(assess(first, QueryState.COMPLETE)),
+        env.seal(assess(second, QueryState.COMPLETE)),
+    ]
+    narrow = FindingScope(tenant_id=TA, window=WINDOW, source_ids=(first.source_id,))
+    with pytest.raises(ReportError):
+        build_canonical(
+            scope=narrow,
+            views=(),
+            assessments=records,
+            inventory=[first, second],
+            inventory_truncated=False,
+            owner_labels={},
+        )
+
+
+def test_narrow_report_excludes_wider_coverage_finding(env: Any) -> None:
+    first, second = src(TA, SRC1), src(TA, SRC2)
+    a, b = env.seal(assess(first, QueryState.COMPLETE)), env.seal(assess(second, QueryState.DENIED))
+    wide = generate([a, b], [first, second])
+    gap = next(f for f in wide if f.kind is FindingKind.COVERAGE_GAP)
+    assert set(gap.provenance.assessment_digests) == {a.content_digest, b.content_digest}
+    assert gap.facts["population_scope"] == "all" and gap.facts["assessment_set"]
+    narrow = FindingScope(tenant_id=TA, window=WINDOW, source_ids=(first.source_id,))
+    views = [FindingView(finding=f, events=()) for f in wide]
+    with pytest.raises(ReportError):  # unselected wide coverage finding is refused
+        build_canonical(
+            scope=narrow,
+            views=views,
+            assessments=[a],
+            inventory=[first, second],
+            inventory_truncated=False,
+            owner_labels={},
+        )
+    chosen = select_views(views, narrow, {a.content_digest})
+    assert chosen and all(v.finding.source_id == first.source_id for v in chosen)
+    body, _ = build_canonical(
+        scope=narrow,
+        views=chosen,
+        assessments=[a],
+        inventory=[first, second],
+        inventory_truncated=False,
+        owner_labels={},
+    )
+    assert FindingKind.COVERAGE_GAP.value not in {f["kind"] for f in body["findings"]}
+    assert body["coverage"]["eligible"] == 1
+    own_scope = generate([a], [first, second], the_scope=narrow)
+    own_gap = [f for f in own_scope if f.kind is FindingKind.COVERAGE_GAP]
+    assert all(f.finding_id != gap.finding_id for f in own_gap)
+    assert select_views(
+        [FindingView(finding=f, events=()) for f in own_scope], narrow, {a.content_digest}
+    )

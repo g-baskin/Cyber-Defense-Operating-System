@@ -202,11 +202,22 @@ class StatusEvent(_Frozen):
     from_status: FindingStatus
     to_status: FindingStatus
     reason: StatusReason
-    note: Note | None
+    note: Note | None = None
     evidence_id: UUID | None
-    actor_id: UUID
-    membership_id: UUID
+    actor_id: UUID | None = None
+    membership_id: UUID | None = None
     recorded_at: AwareDatetime
+    redacted: bool = False
+    """True on read views below confidential clearance: actor, membership and note removed."""
+
+    @model_validator(mode="after")
+    def _actor(self) -> Self:
+        if self.redacted:
+            if self.actor_id or self.membership_id or self.note:
+                raise ValueError("redacted events carry no actor or note")
+        elif self.actor_id is None or self.membership_id is None:
+            raise ValueError("status events need a human actor")
+        return self
 
 
 class FindingView(_Frozen):

@@ -27,9 +27,11 @@ from cdos.evidence.models import (
     EvidenceRef,
     ExportManifest,
     ExportRequest,
+    RedactionTransform,
     SealedEvidence,
     clearance_for,
 )
+from cdos.evidence.redaction import RedactionRule, RedactionRuleSet, redact
 from cdos.evidence.service import (
     EvidenceAuditUnavailable,
     EvidenceDenied,
@@ -53,6 +55,7 @@ from cdos.findings.report import (
     render_markdown,
     report_content,
     report_draft,
+    select_views,
 )
 from cdos.inventory.models import SourceRecord
 from cdos.policy.engine import Operation, PolicyRequest, PrincipalValidator
@@ -60,6 +63,30 @@ from cdos.policy.engine import Operation, PolicyRequest, PrincipalValidator
 _LOGGER = logging.getLogger(__name__)
 _T = TypeVar("_T")
 _BATCH_NAMESPACE = UUID("0c4f3a52-9d1e-5b7a-8f60-eb015ba7c0de")
+
+
+# ENG-008 redaction of finding read views: the people behind status events are confidential,
+# the same boundary as the report's owner/actor/note rules.
+READ_RULES = RedactionRuleSet(
+    version="eng015-finding-read-1",
+    rules=tuple(
+        RedactionRule(
+            path=f"events.*.{field}",
+            classification=Classification.CONFIDENTIAL,
+            transform=RedactionTransform.DROP,
+        )
+        for field in ("actor_id", "membership_id", "note")
+    ),
+)
+
+
+def redact_view(view: FindingView, tenant_id: UUID) -> FindingView:
+    content = {"events": [event.model_dump(mode="json") for event in view.events]}
+    redacted, _ = redact(content, READ_RULES, tenant_id=tenant_id, salts=None)
+    events = tuple(
+        StatusEvent.model_validate(item | {"redacted": True}) for item in redacted["events"]
+    )
+    return view.model_copy(update={"events": events})
 
 
 class FindingDenied(Exception):
@@ -241,6 +268,16 @@ class FindingService:
     def list_findings(
         self, principal: PrincipalContext, tenant_id: UUID, scope: FindingScope | None = None
     ) -> tuple[FindingView, ...]:
+        """Audited read; status actors and notes are redacted below confidential clearance."""
+        views = self._list(principal, tenant_id, scope)
+        clearance = clearance_for(principal.roles)
+        if clearance is not None and clearance.rank >= Classification.CONFIDENTIAL.rank:
+            return views
+        return tuple(redact_view(view, UUID(principal.tenant_id)) for view in views)
+
+    def _list(
+        self, principal: PrincipalContext, tenant_id: UUID, scope: FindingScope | None
+    ) -> tuple[FindingView, ...]:
         def body() -> tuple[FindingView, ...]:
             views = self._repo.load(UUID(principal.tenant_id), None)
             if scope is None:
@@ -284,8 +321,11 @@ class FindingService:
         clearance = clearance_for(principal.roles)
         if clearance is None or classification.rank > clearance.rank:
             raise FindingDenied()
-        views = self.list_findings(principal, scope.tenant_id, scope)
+        # Unredacted internal read (still audited): the report applies its own redaction at the
+        # requested classification, which never exceeds the requester's clearance.
+        listed = self._list(principal, scope.tenant_id, scope)
         records = self._read_evidence(principal, scope.tenant_id, assessment_ids)
+        views = select_views(listed, scope, {r.content_digest for r in records})
         try:
             body, index = build_canonical(
                 scope=scope,

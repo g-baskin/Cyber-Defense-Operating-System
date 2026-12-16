@@ -19,6 +19,7 @@ from cdos.evidence.models import (
     EvidenceKind,
     RedactionState,
     SealedEvidence,
+    sha256_hex,
     verify_integrity,
 )
 from cdos.findings.models import (
@@ -91,6 +92,16 @@ def load_assessment(record: SealedEvidence, tenant_id: UUID) -> HealthAssessment
     if assessment.tenant_id != tenant_id or assessment_digest(assessment) != record.content_digest:
         raise FindingInputError()
     return assessment
+
+
+def assessment_set_key(digests: Sequence[str]) -> str:
+    """Stable key of the exact assessment set a scope-level finding was computed over."""
+    return sha256_hex(sorted(set(digests)))
+
+
+def population_scope_key(source_ids: Sequence[UUID] | None) -> str:
+    """Stable key of the source population scope (``all`` when unrestricted)."""
+    return "all" if source_ids is None else sha256_hex(sorted({str(s) for s in source_ids}))
 
 
 def _provenance(items: Sequence[_Loaded], single: HealthAssessment | None) -> FindingProvenance:
@@ -343,6 +354,8 @@ def generate_findings(
                     "not_observed": coverage.not_observed,
                     "unknown": coverage.unknown,
                     "eligibility_unknown": coverage.eligibility_unknown,
+                    "assessment_set": assessment_set_key([item.digest for item in loaded]),
+                    "population_scope": population_scope_key(scope.source_ids),
                 },
             )
         )

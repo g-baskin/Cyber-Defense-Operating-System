@@ -9,7 +9,7 @@
     "ENG-015"
   ],
   "expected_outcome": "Report redacted to the requested classification capped at requester clearance; cross-tenant report/export denied.",
-  "actual_outcome": "Internal report masks owner labels and actors and drops notes; public/restricted rejected; tenant B denied report, list and export of tenant A.",
+  "actual_outcome": "Internal report masks owner labels and actors and drops notes; public/restricted rejected; tenant B denied report, list and export of tenant A. Finding reads redact status actors and notes for analysts (internal clearance); admin and reviewer see them.",
   "commit": "334bd23b533b8a0ad59c980cfeaf34c3bc6bdaaf",
   "artifact_digests": {},
   "fixture_revision": "F05 time-quality-v1; constructed query states; harness catalog r1 candidates promoted in memory; tenants A/B",
