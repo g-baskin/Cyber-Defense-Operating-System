@@ -1,0 +1,26 @@
+{
+  "test_id": "S07c",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-007",
+    "TEL-008"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-014"
+  ],
+  "expected_outcome": "Incomplete, denied and stale distinguished; no unsupported coverage claim.",
+  "actual_outcome": "Errors and denials never become no; stale separated from sparse; assessments sealed as assessment_output evidence with versions, integrity verified and tenant B denied. Full run: 908 passed, 0 skipped (PostgreSQL integration enabled).",
+  "commit": "6ab593e22eb5a6ba0a14b5d688e291ecd69493b1",
+  "artifact_digests": {},
+  "fixture_revision": "F05 time-quality-v1; F06 query states (constructed results); harness catalog r1 candidates promoted in memory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Sample-only completeness; no population inference.",
+    "Configured/tested axes use caller-supplied facts.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}

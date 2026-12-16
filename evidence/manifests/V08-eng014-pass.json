@@ -1,0 +1,26 @@
+{
+  "test_id": "V08",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-008"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-014"
+  ],
+  "expected_outcome": "Fixed reference clock; invalid/ambiguous timestamp, stale vs cadence, sparse event-driven not stale, late, duplicate, dropped only when measurable.",
+  "actual_outcome": "F05 metrics equal the hand-authored oracle; stale yes/no/unknown against the declared cadence; event-driven not_applicable; dropped only against a declared counter. Full run: 908 passed, 0 skipped (PostgreSQL integration enabled).",
+  "commit": "6ab593e22eb5a6ba0a14b5d688e291ecd69493b1",
+  "artifact_digests": {},
+  "fixture_revision": "F05 time-quality-v1; F06 query states (constructed results); harness catalog r1 candidates promoted in memory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Sample-only completeness; no population inference.",
+    "Configured/tested axes use caller-supplied facts.",
+    "Independent review remains outstanding.",
+    "Periodic cadence tested with an in-test profile copy."
+  ],
+  "exception_id": null
+}

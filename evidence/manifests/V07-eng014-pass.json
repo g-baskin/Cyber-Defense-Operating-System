@@ -1,0 +1,26 @@
+{
+  "test_id": "V07",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-007"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-014"
+  ],
+  "expected_outcome": "Seven independent axes; known eligible denominator, verified numerator, unknown count; no percentage when the denominator is absent or zero.",
+  "actual_outcome": "Every axis state exercised; coverage 1/4 = 25.00 with unknowns listed; absent/truncated inventory and zero denominator give no percentage; cross-tenant inputs rejected. Full run: 908 passed, 0 skipped (PostgreSQL integration enabled).",
+  "commit": "6ab593e22eb5a6ba0a14b5d688e291ecd69493b1",
+  "artifact_digests": {},
+  "fixture_revision": "F05 time-quality-v1; F06 query states (constructed results); harness catalog r1 candidates promoted in memory",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Sample-only completeness; no population inference.",
+    "Configured/tested axes use caller-supplied facts.",
+    "Independent review remains outstanding.",
+    "Accessible has no 'no' path: a denial or error is unknown by design."
+  ],
+  "exception_id": null
+}
