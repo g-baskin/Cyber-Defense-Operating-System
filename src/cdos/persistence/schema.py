@@ -113,3 +113,73 @@ job_run = Table(
     UniqueConstraint("tenant_id", "idempotency_key", name="uq_job_run_idempotency"),
     implicit_returning=False,
 )
+
+# ENG-011 catalog-first source inventory. Mirrors migration 20261216_0004.
+source_owner = Table(
+    "source_owner",
+    metadata,
+    Column("tenant_id", UUID(as_uuid=True), primary_key=True),
+    Column("owner_id", UUID(as_uuid=True), primary_key=True),
+    Column("owner_label", String(100), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    UniqueConstraint("tenant_id", "owner_label", name="uq_source_owner_label"),
+)
+
+source_instance = Table(
+    "source_instance",
+    metadata,
+    Column("tenant_id", UUID(as_uuid=True), primary_key=True),
+    Column("source_id", UUID(as_uuid=True), primary_key=True),
+    Column("display_name", String(120), nullable=False),
+    Column("display_name_key", String(120), nullable=False),
+    Column("connector_id", String(100), nullable=False),
+    Column("capability_version", String(64), nullable=False),
+    Column("profile_id", String(100), nullable=False),
+    Column("profile_revision", Integer, nullable=False),
+    Column("environment", String(40), nullable=False),
+    Column("source_format", String(20), nullable=False),
+    Column("origin", String(20), nullable=False),
+    Column("discovery_key", String(100), nullable=True),
+    Column("eligibility", String(20), nullable=False),
+    Column("eligibility_reason", String(40), nullable=False),
+    Column("owner_status", String(20), nullable=False),
+    Column("owner_id", UUID(as_uuid=True), nullable=True),
+    Column("resolution", String(30), nullable=False),
+    Column("resolution_evidence_ref", String(128), nullable=True),
+    Column("row_version", Integer, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+    ForeignKeyConstraint(
+        ["tenant_id", "owner_id"],
+        ["source_owner.tenant_id", "source_owner.owner_id"],
+        name="fk_source_instance_owner_tenant",
+    ),
+    UniqueConstraint("tenant_id", "discovery_key", name="uq_source_instance_discovery_key"),
+    implicit_returning=False,
+)
+
+source_owner_history = Table(
+    "source_owner_history",
+    metadata,
+    Column("tenant_id", UUID(as_uuid=True), primary_key=True),
+    Column("entry_id", UUID(as_uuid=True), primary_key=True),
+    Column("source_id", UUID(as_uuid=True), nullable=False),
+    Column("sequence", Integer, nullable=False),
+    Column("action", String(20), nullable=False),
+    Column("owner_id", UUID(as_uuid=True), nullable=True),
+    Column("actor_id", UUID(as_uuid=True), nullable=False),
+    Column("request_id", UUID(as_uuid=True), nullable=False),
+    Column("recorded_at", DateTime(timezone=True), nullable=False),
+    ForeignKeyConstraint(
+        ["tenant_id", "source_id"],
+        ["source_instance.tenant_id", "source_instance.source_id"],
+        name="fk_owner_history_source_tenant",
+    ),
+    ForeignKeyConstraint(
+        ["tenant_id", "owner_id"],
+        ["source_owner.tenant_id", "source_owner.owner_id"],
+        name="fk_owner_history_owner_tenant",
+    ),
+    UniqueConstraint("tenant_id", "source_id", "sequence", name="uq_owner_history_sequence"),
+    implicit_returning=False,
+)
