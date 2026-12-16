@@ -7,11 +7,13 @@ import { SignIn } from "./SignIn";
 
 const HOSTILE = '<img src=x onerror="alert(1)"><script>alert(2)</script>';
 
+const ACTOR = { actorId: "actor", tenantId: "tenant", roles: ["analyst"] };
+
 afterEach(cleanup);
 
 describe("Layout", () => {
   it("exposes every section as a keyboard-reachable link", () => {
-    render(<Layout current={sectionFromHash("#/coverage")} principalLabel="actor" onSignOut={vi.fn()} />);
+    render(<Layout current={sectionFromHash("#/coverage")} principal={ACTOR} onSignOut={vi.fn()} />);
     const nav = screen.getByRole("navigation", { name: "Workspace" });
     const links = within(nav).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual(SECTIONS.map((s) => s.label));
@@ -27,7 +29,7 @@ describe("Layout", () => {
   });
 
   it("provides a skip link and moves focus to the section heading", () => {
-    render(<Layout current={sectionFromHash("#/agents")} principalLabel="actor" onSignOut={vi.fn()} />);
+    render(<Layout current={sectionFromHash("#/agents")} principal={ACTOR} onSignOut={vi.fn()} />);
     expect(screen.getByRole("link", { name: "Skip to content" }).getAttribute("href")).toBe("#main");
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1, name: "Agents" }));
   });
@@ -35,7 +37,7 @@ describe("Layout", () => {
   it("skip link focuses main content without changing the routed section", () => {
     window.location.hash = "#/compliance";
     render(
-      <Layout current={sectionFromHash(window.location.hash)} principalLabel="actor" onSignOut={vi.fn()} />,
+      <Layout current={sectionFromHash(window.location.hash)} principal={ACTOR} onSignOut={vi.fn()} />,
     );
     const skip = screen.getByRole("link", { name: "Skip to content" });
     skip.focus();
@@ -52,11 +54,35 @@ describe("Layout", () => {
     expect(sectionFromHash("#/<script>").id).toBe("sources");
   });
 
+  it("shows the role first and shortened IDs with the full value on hover", () => {
+    render(
+      <Layout
+        current={sectionFromHash("")}
+        principal={{
+          actorId: "442e1714-2861-5c1e-a4bf-3a79ea8cf400",
+          tenantId: "00000000-0000-4000-8000-00000000000a",
+          roles: ["analyst", "ai_reviewer"],
+        }}
+        onSignOut={vi.fn()}
+      />,
+    );
+    const principal = screen.getByTestId("principal");
+    expect(principal.querySelector(".principal-role")?.textContent).toBe("Analyst, Ai reviewer");
+    const tenant = within(principal).getByText("Tenant …00000a");
+    expect(tenant.getAttribute("title")).toBe("Tenant 00000000-0000-4000-8000-00000000000a");
+    const actor = within(principal).getByText("Actor …8cf400");
+    expect(actor.getAttribute("title")).toBe("Actor 442e1714-2861-5c1e-a4bf-3a79ea8cf400");
+  });
+
   it("renders untrusted principal text as inert text", () => {
     const { container } = render(
-      <Layout current={sectionFromHash("")} principalLabel={HOSTILE} onSignOut={vi.fn()} />,
+      <Layout
+        current={sectionFromHash("")}
+        principal={{ actorId: HOSTILE, tenantId: HOSTILE, roles: [HOSTILE] }}
+        onSignOut={vi.fn()}
+      />,
     );
-    expect(screen.getByTestId("principal").textContent).toBe(HOSTILE);
+    expect(screen.getByTestId("principal").querySelector(".principal-role")?.textContent).toBe(HOSTILE);
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("script")).toBeNull();
   });

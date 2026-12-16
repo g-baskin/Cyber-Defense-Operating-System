@@ -66,7 +66,7 @@ export function App({ client: injected, tokens: injectedTokens, fetchImpl }: App
     <ClientContext.Provider value={client}>
       <Layout
         current={route.section}
-        principalLabel={`${principal.actor_id} · tenant ${principal.tenant_id} · ${principal.roles.join(", ")}`}
+        principal={{ actorId: principal.actor_id, tenantId: principal.tenant_id, roles: principal.roles }}
         onSignOut={signOut}
       >
         <Screen key={`${route.section.id}:${route.id ?? ""}`} route={route} />
