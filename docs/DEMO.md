@@ -51,7 +51,8 @@ docker rm -f "$CID"   # remove exactly this container when done
 
 The script refuses to run when:
 
-- a database URL is not on a loopback host;
+- a database URL is not a single loopback host (`127.0.0.1`, `::1` or `localhost`). This includes a multi-host or socket-path netloc, and any query option other than `sslmode`, `connect_timeout` or `application_name`. So `host`, `hostaddr`, `port`, `service` and `servicefile` overrides are refused;
+- any of `PGHOST`, `PGHOSTADDR`, `PGPORT`, `PGSERVICE`, `PGSERVICEFILE` or `PGSYSCONFDIR` is set, because libpq would read it (`PGHOSTADDR` takes effect even when the URL names a host);
 - either URL is missing;
 - the database already holds sources, jobs, evidence or findings for the demo tenants. It refuses rather than merging into an existing run.
 
@@ -85,7 +86,7 @@ Severity is a triage label by finding kind. A missing finding is not evidence th
 
 - **Collection and normalization are not joined.** The fixture adapter's sample and the F01 native records are separate synthetic datasets. The job stores only a bounded, row-free summary (by ENG-012 design), and no contract hands job rows to the normalizer. For a source that has an F01 sample, the health input is a complete sample built from that fixture, labelled `f01-fixture-direct`, and sealed against the collection job. For the throttled source, the health input is the job's actual verified result.
 - **The catalog approval is in memory only.** The harness network-traffic profile and mapping are shipped candidates, promoted in memory by `demo:in-memory-promotion`. That is not a reviewed catalog approval. The mapping shows as r3 because promotion creates a new revision.
-- **The network guard has a gap.** The script refuses Python-level sockets and name resolution to non-loopback addresses. PostgreSQL connections go through libpq, which the guard cannot see. Those connections are limited only by the loopback-URL check. Container and host network enforcement is not verified.
+- **The network guard has a gap.** The script refuses Python-level sockets and name resolution to non-loopback addresses. PostgreSQL connections go through libpq, which the guard cannot see. Those connections are limited by the strict loopback-URL check and the refusal of libpq destination variables, covered by `tests/test_demo_url_guard.py`. Container and host network enforcement is not verified.
 - **Identity is development-only.** Principals are development identities with credentials generated in memory per run. There is no OIDC/SAML.
 - **The export is a local file.** It is the ENG-008 manifest plus report content written to disk. A governed export mechanism and records handling belong to ENG-024.
 - **The demo is not the whole V15 scope.** Build from approved artifacts, restart, backup/restore and teardown tests are not part of this demo; they belong to ENG-025/026.

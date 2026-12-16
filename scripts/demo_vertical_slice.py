@@ -43,7 +43,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlparse
 from uuid import UUID, uuid4, uuid5
 
 from sqlalchemy import create_engine, text
@@ -124,6 +124,18 @@ ROLES: Mapping[str, Role] = {
     "worker": Role.RUNTIME_WORKER,
 }
 LOOPBACK_NAMES = frozenset({"localhost", "127.0.0.1", "::1"})
+POSTGRES_SCHEMES = frozenset({"postgresql", "postgres", "postgresql+psycopg"})
+# Non-destination connection options only; host/hostaddr/port/service/servicefile and every
+# other key are refused so the destination is exactly the netloc.
+ALLOWED_URL_OPTIONS = frozenset({"application_name", "connect_timeout", "sslmode"})
+LIBPQ_DESTINATION_ENV = (
+    "PGHOST",
+    "PGHOSTADDR",
+    "PGPORT",
+    "PGSERVICE",
+    "PGSERVICEFILE",
+    "PGSYSCONFDIR",
+)
 
 
 @dataclass(frozen=True)
@@ -163,12 +175,41 @@ class DemoError(Exception):
 
 
 def require_loopback_url(url: str, name: str) -> str:
+    """Accept only a single explicit loopback TCP destination that libpq cannot redirect.
+
+    libpq also takes its destination from query parameters (``host``, ``hostaddr``, ``port``,
+    ``service``, ``servicefile`` ...), multi-host netlocs and an empty or socket-path host, so
+    the query is limited to a small allowlist of non-destination options and the netloc must
+    name exactly one of ``LOOPBACK_NAMES``. Messages never echo the URL.
+    """
     parsed = urlparse(url)
-    if not parsed.scheme.startswith("postgresql"):
+    if parsed.scheme not in POSTGRES_SCHEMES:
         raise DemoError(f"{name} must be a PostgreSQL URL")
+    if parsed.params or parsed.fragment:
+        raise DemoError(f"{name} must not carry URL parameters or fragments")
+    hostpart = parsed.netloc.rpartition("@")[2]
+    if not hostpart or "," in hostpart or "%" in hostpart:
+        raise DemoError(f"{name} must name exactly one loopback host")
+    try:
+        parsed.port  # noqa: B018 - validates the port; raises ValueError when malformed
+    except ValueError:
+        raise DemoError(f"{name} has an invalid port") from None
     if parsed.hostname not in LOOPBACK_NAMES:
         raise DemoError(f"{name} must use a loopback host")
+    try:
+        options = parse_qsl(parsed.query, keep_blank_values=True, strict_parsing=bool(parsed.query))
+    except ValueError:
+        raise DemoError(f"{name} has a malformed query") from None
+    if any(key.lower() not in ALLOWED_URL_OPTIONS for key, _ in options):
+        raise DemoError(f"{name} may only use options: {', '.join(sorted(ALLOWED_URL_OPTIONS))}")
     return url
+
+
+def reject_libpq_destination_env(environ: Mapping[str, str]) -> None:
+    """libpq reads these even when the URL names a host (``PGHOSTADDR`` wins over it)."""
+    present = sorted(key for key in LIBPQ_DESTINATION_ENV if environ.get(key))
+    if present:
+        raise DemoError(f"unset libpq destination variables: {', '.join(present)}")
 
 
 def _loopback(address: object) -> bool:
@@ -882,6 +923,7 @@ def engines_from_environment() -> Engines:
     audit_url = os.environ.get("CDOS_AUDIT_DATABASE_URL", "")
     if not runtime_url or not audit_url:
         raise DemoError("set CDOS_RUNTIME_DATABASE_URL and CDOS_AUDIT_DATABASE_URL")
+    reject_libpq_destination_env(os.environ)
     require_loopback_url(runtime_url, "runtime database URL")
     require_loopback_url(audit_url, "audit database URL")
     return Engines(
