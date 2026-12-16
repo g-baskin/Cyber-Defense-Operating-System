@@ -63,6 +63,15 @@ Traceability snapshot at commit `42fe5dc`: 33 requirements, of which 11 have pas
 8. **Tasks without manifests:** ENG-002, ENG-025, ENG-032, ENG-038, ENG-040, ENG-041 and ENG-042.
 9. **Ownership and review:** named accountable owners and an independent reviewer; independent review of every package. All 20 P1 risks remain open, and critical/high risks cannot be waived.
 
+### Status at 2026-12-16 (pending merge)
+
+Items 1 to 8 have new evidence in open pull requests #51 to #58 and branches
+`feature/v14-browser-run` and `feature/v15-artifact-launch`; see the
+[risk review update](../assurance/RISK-REVIEW.md#update-2026-12-16). Item 1 still needs the HIGH
+image findings resolved, independent test review and signing; item 2 needs a signed artifact;
+item 3 needs a screen reader run. Item 9 is unchanged. Decisions are listed in the
+[maintainer sign-off packet](../assurance/MAINTAINER-SIGNOFF-PACKET.md).
+
 ## Limitations
 
 - The SBOM records what the locks say. It does not inspect installed files and does not cover the Python interpreter, Node.js or container images.

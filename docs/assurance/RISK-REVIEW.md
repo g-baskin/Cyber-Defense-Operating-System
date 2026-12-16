@@ -50,6 +50,26 @@
 | TM-19 | High | Unreviewed owner/profile/risk exception change modifies expected scope or status without accountability | S01 partial, S04 partial, S11 partial, V11 pass evidence | Catalog/risk owner | Open |
 | TM-20 | High | Evaluation mistakenly exposed publicly or promoted as production, using known default identity or untested operation | S01 partial, S02 partial, S03 partial, V15 blocked | Platform/security | Open |
 
+## Update 2026-12-16
+
+Work packages WP1 to WP9 produced new local evidence. It sits in open pull requests and branches
+that are not merged, so the generated matrix on `main` does not show it yet. **No risk changes
+status; all 20 remain open.** Decisions needed are in the
+[maintainer sign-off packet](MAINTAINER-SIGNOFF-PACKET.md).
+
+| Item | New evidence | Where | Still open |
+| --- | --- | --- | --- |
+| Superseded blocked manifests, ENG-002 and V00 manifests | Dated manifests with `supersedes` | #51 | V00 ADR approval (ENG-001) |
+| V19 capability decisions audited | Audited checker; outage denies | #52 | `check_memory_write` audit |
+| S03b leak scan beyond fixtures | Demo outputs, audit rows, errors and logs scanned; local gitleaks clean | #53 | Independent review |
+| S08a secret, SAST, container and IaC scans; vulnerability triage; S10a Python licenses | CI `security-scans` job; Ruff `S` rules; triage record; 87 of 88 licenses declared | #54 | HIGH image findings keep S08a blocked |
+| TM-15 base image | Debian 13 image: CRITICAL 2 to 0, system-Python findings 5 to 0; 60 HIGH (11 fixable, waiting for image rebuild) | #56 | HIGH findings |
+| S04d timing (TM-18) | Out-of-window source time stays unknown | #55 | Independent review |
+| V03 catalog-first onboarding (TM-05) | Audited, persisted decisions with forced RLS | #57 | Independent review |
+| V17 AI framework catalogs | NIST AI RMF 1.0 and AI 600-1 identifiers pinned by digest | #58 | Other G0-07 frameworks; review |
+| V14 (TM-13) | Real-browser keyboard run over PostgreSQL: 21 of 21 checks | `feature/v14-browser-run` | Screen reader run; reserved views |
+| V15 (TM-20) | Launch from a saved image archive with ID check, offline runtime | `feature/v15-artifact-launch` | Signed approved artifact (S08d) |
+
 ## Open items before the P1 release gate
 
 | Item | Risk / test | Owner (role) |
