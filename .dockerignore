@@ -17,7 +17,8 @@ fixtures
 scripts
 migrations
 assets
-schemas
+schemas/*
+!schemas/ocsf
 web/node_modules
 web/dist
 .env

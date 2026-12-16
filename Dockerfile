@@ -25,6 +25,8 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
+# Packaged OCSF schema subset (force-included into the wheel by pyproject.toml).
+COPY schemas/ocsf ./schemas/ocsf
 RUN uv sync --frozen --no-dev --no-editable
 
 # --- runtime ----------------------------------------------------------------------------
