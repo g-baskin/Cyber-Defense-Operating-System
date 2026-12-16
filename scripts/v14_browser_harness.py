@@ -52,20 +52,56 @@ def _database_app() -> tuple[FastAPI, dict[str, object]]:
         if urlsplit(url).hostname not in LOOPBACK:
             raise SystemExit(f"{name} must be set to a loopback test database")
     import psycopg
+    import test_cases_api_db as cases_db
     import test_workspace_api_db as db
     from harness import build_harness
+    from harness.ai_fixture import snapshots
     from harness.clock import REFERENCE_CLOCK
     from sqlalchemy import create_engine
     from test_workspace_api import registry
 
+    from cdos.ai_assurance.workspace import StaticAIAssuranceStore
+    from cdos.audit.persistence import PostgresAuditAppender
+    from cdos.audit.service import AuditService
+    from cdos.cases.models import CaseDraft, Severity
+    from cdos.cases.service import CaseService
+    from cdos.detection import load_candidate_library
+    from cdos.evidence.service import EvidenceService
+
     with psycopg.connect(os.environ["CDOS_DATABASE_ADMIN_URL"], autocommit=True) as connection:
+        connection.execute(cases_db.TRUNCATE)
         connection.execute(f"TRUNCATE {db.TABLES}")
-    runtime = create_engine(os.environ["CDOS_TEST_DATABASE_URL"], pool_size=2, max_overflow=0)
-    audit = create_engine(os.environ["CDOS_AUDIT_DATABASE_URL"], pool_size=1, max_overflow=0)
+    runtime = create_engine(os.environ["CDOS_TEST_DATABASE_URL"], pool_size=4, max_overflow=0)
+    audit = create_engine(os.environ["CDOS_AUDIT_DATABASE_URL"], pool_size=2, max_overflow=0)
     ids = build_harness(REFERENCE_CLOCK).identity
-    # Same synthetic agent registry as stub mode, so hostile untrusted text is on screen.
-    db.KNOWLEDGE = replace(db.KNOWLEDGE, agents=registry())
+    cases = CaseService(
+        runtime,
+        validator=ids.provider,
+        clock=ids.clock,
+        use_cases=load_candidate_library(),
+        registry=cases_db.agent_registry(),
+    )
+    case_evidence = EvidenceService(
+        runtime,
+        audit=AuditService(PostgresAuditAppender(audit), clock=ids.clock),
+        validator=ids.provider,
+        clock=ids.clock,
+    )
+    # Same synthetic agent registry as stub mode, so hostile untrusted text is on screen; the
+    # AI assurance views read the synthetic F14 snapshots used by the API tests.
+    db.KNOWLEDGE = replace(
+        db.KNOWLEDGE,
+        agents=registry(),
+        ai_assurance=StaticAIAssuranceStore(snapshots()),
+        cases=cases,
+        case_evidence=case_evidence,
+    )
     world = db.World(runtime, audit, ids)  # serves web/dist relative to the repository root
+    for prefix in ("a", "b"):
+        cases.open_case(
+            ids.authenticate(f"{prefix}.admin"),
+            CaseDraft(title=f"Synthetic review case {prefix.upper()}", severity=Severity.MEDIUM),
+        )
     app = world.client.app
     if not isinstance(app, FastAPI):
         raise SystemExit("unexpected application type")
