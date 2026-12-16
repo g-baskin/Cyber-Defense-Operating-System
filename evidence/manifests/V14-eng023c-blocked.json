@@ -1,0 +1,26 @@
+{
+  "test_id": "V14",
+  "status": "blocked",
+  "requirement_ids": [
+    "UI-001"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-023"
+  ],
+  "expected_outcome": "Two principals query/filter/paginate workspace views with the same values and limitations as the authorized API; accessible keyboard navigation and labels; no inaccessible evidence via URL or hidden client state; untrusted text inert.",
+  "actual_outcome": "Partial. Built: screens for sources, catalog, evidence, jobs, ATT&CK, detection, compliance and agents over ENG-023a, with filters, cursor paging, withheld/not-found/empty/unknown states. Passing: 78 vitest tests (rendering, states, inert text, keyboard focus in jsdom, 401 return to sign-in) and 6 pytest checks of the served build with two development principals (tenant-scoped lists, other-tenant IDs identical to absent, forged tenant inputs ignored or rejected). Blocked: no real-browser or assistive-technology run (no approved browser automation dependency); field-health/coverage/findings endpoints reserved; cross-tenant sources through the UI path not run against PostgreSQL.",
+  "commit": "09b183869d7b854d1456f25f26b86d21483dc0d7",
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Node 22.17.0, npm 11.6.2, Python 3.13.9 (deviation from pinned 3.13.18), synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Schema has no partial status; recorded as blocked with the passing scope above.",
+    "jsdom focus checks are not a browser tab-order or screen-reader test.",
+    "Contrast computed, not tool-verified.",
+    "Independent review pending."
+  ],
+  "exception_id": null
+}
