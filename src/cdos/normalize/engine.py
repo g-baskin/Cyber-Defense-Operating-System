@@ -173,6 +173,8 @@ _ABSENT: Final = object()
 def _get(record: Mapping[str, Any], path: str) -> object:
     current: object = record
     for part in path.split("."):
+        if current is None:
+            return None  # an explicitly null parent object nulls every documented child
         if not isinstance(current, Mapping) or part not in current:
             return _ABSENT
         current = current[part]
@@ -482,8 +484,9 @@ def _map_fields(
             )
             unmapped.append(UnmappedNative(path=result.native_path, reason=reason))
     documented = {field.path for field in fields}
+    parents = {f.path.rsplit(".", 1)[0] for f in fields if "." in f.path}
     for path in leaves:
-        if path not in documented:
+        if path not in documented and path not in parents:
             unmapped.append(UnmappedNative(path=path, reason="undeclared"))
 
     for constant in mapping.constants:

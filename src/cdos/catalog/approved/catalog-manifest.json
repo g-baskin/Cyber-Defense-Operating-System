@@ -18,6 +18,20 @@
       "revision": 1,
       "path": "mappings/synthetic-firewall.network-traffic.ocsf-network-activity/r1.json",
       "sha256": "ce4415b637e357601a7be04ed7cd9c210fdf4fa4773e61c678040e3d5087fbb4"
+    },
+    {
+      "kind": "profile",
+      "record_id": "cdos-harness.network-traffic",
+      "revision": 1,
+      "path": "profiles/cdos-harness.network-traffic/r1.json",
+      "sha256": "bb4ba303381a941ea18d4ef7f422e7cadf546975a8dec407de4733f9e3f7025b"
+    },
+    {
+      "kind": "mapping",
+      "record_id": "cdos-harness.network-traffic.ocsf-network-activity",
+      "revision": 1,
+      "path": "mappings/cdos-harness.network-traffic.ocsf-network-activity/r1.json",
+      "sha256": "35f5d8ab94b919df72c2ca4a37bdf52015e75cc4d9f1a72d97b4ffb49c2dda73"
     }
   ]
 }
