@@ -402,12 +402,12 @@ export class ApiClient {
     return this.#get("/sources", asPage(parseSource), query);
   }
 
-  source(id: string): Promise<SourceView> {
-    return this.#get(`/sources/${segment(id)}`, parseSource);
+  async source(id: string): Promise<SourceView> {
+    return await this.#get(`/sources/${segment(id)}`, parseSource);
   }
 
-  ownerHistory(id: string, query: Query = {}): Promise<Page<OwnerHistoryView>> {
-    return this.#get(`/sources/${segment(id)}/owner-history`, asPage(parseOwnerHistory), query);
+  async ownerHistory(id: string, query: Query = {}): Promise<Page<OwnerHistoryView>> {
+    return await this.#get(`/sources/${segment(id)}/owner-history`, asPage(parseOwnerHistory), query);
   }
 
   profiles(query: Query = {}): Promise<Page<ProfileSummary>> {
@@ -418,20 +418,20 @@ export class ApiClient {
     return this.#get("/catalog/mappings", asPage(parseMapping), query);
   }
 
-  evidence(id: string): Promise<EvidenceView> {
-    return this.#get(`/evidence/${segment(id)}`, parseEvidence);
+  async evidence(id: string): Promise<EvidenceView> {
+    return await this.#get(`/evidence/${segment(id)}`, parseEvidence);
   }
 
-  job(id: string): Promise<JobSummaryView> {
-    return this.#get(`/jobs/${segment(id)}`, parseJob);
+  async job(id: string): Promise<JobSummaryView> {
+    return await this.#get(`/jobs/${segment(id)}`, parseJob);
   }
 
   tactics(query: Query = {}): Promise<Page<TacticView>> {
     return this.#get("/attack/tactics", asPage(parseTactic), query);
   }
 
-  technique(id: string): Promise<TechniqueView> {
-    return this.#get(`/attack/techniques/${segment(id)}`, parseTechnique);
+  async technique(id: string): Promise<TechniqueView> {
+    return await this.#get(`/attack/techniques/${segment(id)}`, parseTechnique);
   }
 
   useCases(query: Query = {}): Promise<Page<UseCaseSummary>> {

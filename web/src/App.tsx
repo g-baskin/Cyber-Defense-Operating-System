@@ -9,9 +9,11 @@ import { Screen } from "./screens";
 export interface AppProps {
   client?: ApiClient;
   tokens?: TokenStore;
+  /** Test seam for the built-in client. */
+  fetchImpl?: typeof fetch;
 }
 
-export function App({ client: injected, tokens: injectedTokens }: AppProps) {
+export function App({ client: injected, tokens: injectedTokens, fetchImpl }: AppProps) {
   const tokens = useMemo(() => injectedTokens ?? new TokenStore(), [injectedTokens]);
   const [principal, setPrincipal] = useState<WhoAmI | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -20,12 +22,13 @@ export function App({ client: injected, tokens: injectedTokens }: AppProps) {
       injected ??
       new ApiClient({
         tokens,
+        ...(fetchImpl ? { fetchImpl } : {}),
         onUnauthenticated: (expired) => {
           setPrincipal(null);
           setError(expired);
         },
       }),
-    [injected, tokens],
+    [injected, tokens, fetchImpl],
   );
   const [busy, setBusy] = useState(false);
   const [hash, setHash] = useState(() => window.location.hash);
