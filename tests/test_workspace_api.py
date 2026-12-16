@@ -205,9 +205,9 @@ def test_every_workspace_route_is_get_only_except_case_writes() -> None:
     workspace = {path: set(ops) for path, ops in paths.items() if path.startswith("/api/v1/")}
     # 15 ENG-023a + ENG-039 assessment-results + ENG-023d health and findings list/get
     # + 5 ENG-032 AI assurance paths + ENG-040 graph neighbors + 2 ENG-038 coverage paths
-    # + 12 ENG-036b case paths + 3 ENG-041 intel paths (43, the printed /api/v1 path count
-    # after rebasing #46 on #42).
-    assert len(workspace) == 43
+    # + 12 ENG-036b case paths + 3 ENG-041 intel paths + 5 ENG-042 metrics paths (48, the
+    # printed /api/v1 path count after rebasing ENG-042 on #42 and #46).
+    assert len(workspace) == 48
     for path, methods in workspace.items():
         if path == "/api/v1/cases":
             assert methods == {"get", "post"}
