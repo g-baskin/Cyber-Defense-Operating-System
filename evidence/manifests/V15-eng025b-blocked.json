@@ -10,14 +10,14 @@
   ],
   "expected_outcome": "Build from exact approved artifacts in a controlled environment; fresh local synthetic demo with generated credentials, no public binding, no paid/live API, no runtime egress; health, setup, assessment, report, restart, teardown.",
   "actual_outcome": "Executed and passed locally: build from pinned digests and lockfiles, generated credentials, loopback-only binding, runtime egress denied, readiness, provision/migrate, demo (assessment, findings, sealed reports, export, cross-tenant denial) inside the container, restart with data kept, backup/restore, teardown with nothing left. Blocked only on artifact approval/signing in a controlled build environment (ENG-026).",
-  "commit": "e20f5057add1fb5f5d388b36ee5d071aa3cc208b",
+  "commit": "84786a3e1dcee531f92f1500c340266b36b83698",
   "artifact_digests": {
-    "app_image": "sha256:11e73d021f3a4a5fccf4906c05cce4dd325c94c12685cdbbe9ea6156cf7c7d80",
-    "backup_dump": "sha256:1cef5f62bb5a057bebf37bbb57546015ee6594ad7da704e740434d09c1f8165c"
+    "app_image": "sha256:088d824ec6d08ae959457d92080ccb5007051df4177c70f0a1a6e5717c08a8b6",
+    "backup_dump": "sha256:045ed030f9b6fbd4699ea5086fb3ba7c9bd335c7e43c266413e8ac4143ae2155"
   },
   "fixture_revision": "ENG-016 demo fixtures (F01 tenant A/B, harness catalog r2/r3 promoted in memory)",
   "environment": "Local macOS, Docker Desktop (linux/amd64 engine); image python:3.13.18-slim-bookworm@sha256:f0fa218d\u2026, PostgreSQL 16.16 pinned digest; host tooling Python 3.13.9; synthetic only; full suite verified by CI on the pull request",
-  "executed_at": "2026-12-16T06:37:55Z",
+  "executed_at": "2026-12-16T06:45:05Z",
   "reviewer_role": "automated-local",
   "limitations": [
     "Independent review remains outstanding.",
