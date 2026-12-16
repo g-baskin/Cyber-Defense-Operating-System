@@ -44,6 +44,7 @@ from cdos.workflows.models import (
     Edge,
     InputBinding,
     OutputRef,
+    Port,
     Predicate,
     PredicateOp,
     SkillNode,
@@ -181,6 +182,16 @@ def test_unknown_and_duplicate_nodes_rejected() -> None:
     assert E.DUPLICATE_NODE in codes(with_nodes(extra=(meta("ports"),)))
     assert E.DUPLICATE_NODE in codes(with_nodes(extra=(meta(WORKFLOW_INPUT),)))
     assert E.DUPLICATE_EDGE in codes(onboarding_review_workflow(edges=(*EDGES, EDGES[3])))
+
+
+def test_duplicate_input_ports_and_bindings_rejected_at_model_validation() -> None:
+    port = Port(name="source_label", type=ValueType.STRING)
+    with pytest.raises(ValidationError, match=E.DUPLICATE_INPUT_PORT.value):
+        onboarding_review_workflow(inputs=(port, Port(name="source_label", type=ValueType.INTEGER)))
+    binding = node("sample").inputs[0]
+    with pytest.raises(ValidationError, match=E.DUPLICATE_INPUT_BINDING.value):
+        node("sample").model_validate({**node("sample").model_dump(), "inputs": [binding, binding]})
+    # Duplicate node IDs are rejected at publish-time validation (see the test above).
 
 
 def test_unreachable_node_rejected() -> None:

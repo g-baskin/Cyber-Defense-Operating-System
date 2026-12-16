@@ -14,6 +14,8 @@ class WorkflowErrorCode(StrEnum):
     AGENT_REVIEWER_DENIED = "agent_reviewer_denied"
     # graph shape
     DUPLICATE_NODE = "duplicate_node"
+    DUPLICATE_INPUT_PORT = "duplicate_input_port"
+    DUPLICATE_INPUT_BINDING = "duplicate_input_binding"
     UNKNOWN_NODE = "unknown_node"
     DUPLICATE_EDGE = "duplicate_edge"
     CYCLE_DETECTED = "cycle_detected"

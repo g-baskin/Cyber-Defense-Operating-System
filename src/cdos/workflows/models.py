@@ -36,6 +36,7 @@ from cdos.agents.models import (
 from cdos.approvals.models import P1_MAX_APPROVAL_TTL_SECONDS, ActionClass
 from cdos.connectors.capabilities import Identifier, QueryOperation, VersionLabel
 from cdos.jobs.models import P1_MAX_ATTEMPTS, P1_MAX_JOB_SECONDS
+from cdos.workflows.errors import WorkflowErrorCode
 
 # Contract-level P1 workflow ceilings chosen for ENG-035 (not measured capacity). Node timeouts
 # and retries reuse the ENG-007 job ceilings; gate waits reuse the ENG-034 approval lifetime.
@@ -215,6 +216,13 @@ class SkillNode(BaseModel):
     timeout_seconds: int = Field(ge=1, le=86_400)
     max_retries: int = Field(default=0, ge=0, le=100)
 
+    @model_validator(mode="after")
+    def _unique_bindings(self) -> Self:
+        names = [binding.name for binding in self.inputs]
+        if len(names) != len(set(names)):
+            raise ValueError(WorkflowErrorCode.DUPLICATE_INPUT_BINDING.value)
+        return self
+
 
 class ApprovalGateNode(BaseModel):
     """A human-approval step covering one action class for every node it dominates."""
@@ -307,6 +315,14 @@ class WorkflowDefinition(BaseModel):
     supersedes: int | None = None
     review: Review
     content_digest: Sha256
+
+    @model_validator(mode="after")
+    def _unique_inputs(self) -> Self:
+        # Duplicate names would make input typing ambiguous (first match wins), so reject them.
+        names = [port.name for port in self.inputs]
+        if len(names) != len(set(names)):
+            raise ValueError(WorkflowErrorCode.DUPLICATE_INPUT_PORT.value)
+        return self
 
     @model_validator(mode="after")
     def _revision_link(self) -> Self:
