@@ -1,0 +1,143 @@
+{
+ "schema": "cdos.ai-framework-mapping/1",
+ "mapping_id": "cdos-ai-evidence-frameworks",
+ "version": "1.0.0",
+ "revision": 1,
+ "supersedes": null,
+ "synthetic": true,
+ "frameworks": {
+  "nist-ai-rmf": "1.0",
+  "owasp-agentic-top10": "2026",
+  "mitre-atlas": "v2026.11"
+ },
+ "entries": [
+  {
+   "entry_id": "m-001",
+   "evidence_type": "ai_inventory_snapshot",
+   "refs": [
+    {
+     "framework_id": "nist-ai-rmf",
+     "identifier": "GOVERN-1.6"
+    }
+   ],
+   "rationale": "A sealed snapshot of the AI inventory is relevant to the expectation that AI systems are inventoried.",
+   "applicability_note": "Synthetic snapshot only; completeness depends on authorized inventory scope and unknown/shadow records."
+  },
+  {
+   "entry_id": "m-002",
+   "evidence_type": "ai_owner_record",
+   "refs": [
+    {
+     "framework_id": "nist-ai-rmf",
+     "identifier": "GOVERN-2.1"
+    }
+   ],
+   "rationale": "Recorded owners per AI asset are relevant to documented roles and responsibilities.",
+   "applicability_note": "An owner label is not evidence that the owner performs the role; unassigned owners stay explicit unknowns."
+  },
+  {
+   "entry_id": "m-003",
+   "evidence_type": "ai_risk_tier_record",
+   "refs": [
+    {
+     "framework_id": "nist-ai-rmf",
+     "identifier": "MAP-5.1"
+    }
+   ],
+   "rationale": "A recorded, versioned risk tier is relevant to characterizing likelihood and magnitude of impacts.",
+   "applicability_note": "The tier is a human-entered label with no automatic rating; not_assessed is reported as unknown."
+  },
+  {
+   "entry_id": "m-004",
+   "evidence_type": "ai_unknown_state_record",
+   "refs": [
+    {
+     "framework_id": "nist-ai-rmf",
+     "identifier": "GOVERN-1.6"
+    }
+   ],
+   "rationale": "Explicit unknown and shadow inventory states are relevant to inventory completeness.",
+   "applicability_note": "Unknown or shadow state is unresolved risk, neither approved nor prohibited; absence of records is not absence of AI use."
+  },
+  {
+   "entry_id": "m-005",
+   "evidence_type": "ai_evaluation_record",
+   "refs": [
+    {
+     "framework_id": "nist-ai-rmf",
+     "identifier": "MEASURE-2.1"
+    }
+   ],
+   "rationale": "Versioned evaluation records with suite version and evidence reference are relevant to documenting test sets and metrics.",
+   "applicability_note": "Records evaluation metadata only; CDOS runs no model evaluation in P1."
+  },
+  {
+   "entry_id": "m-006",
+   "evidence_type": "ai_provider_record",
+   "refs": [
+    {
+     "framework_id": "nist-ai-rmf",
+     "identifier": "GOVERN-6.1"
+    },
+    {
+     "framework_id": "nist-ai-rmf",
+     "identifier": "MANAGE-3.1"
+    }
+   ],
+   "rationale": "Provider records with type and terms-review flag are relevant to third-party AI risk policies and monitoring.",
+   "applicability_note": "A terms-reviewed flag is a human assertion; no provider assurance is inferred."
+  },
+  {
+   "entry_id": "m-007",
+   "evidence_type": "ai_memory_store_record",
+   "refs": [
+    {
+     "framework_id": "owasp-agentic-top10",
+     "identifier": "ASI06"
+    }
+   ],
+   "rationale": "Memory and retrieval store records are relevant to identifying memory and context poisoning exposure.",
+   "applicability_note": "Inventory of a store is not a poisoning control; retrieval-time checks are later work."
+  },
+  {
+   "entry_id": "m-008",
+   "evidence_type": "ai_model_disabled_policy_test",
+   "refs": [
+    {
+     "framework_id": "owasp-agentic-top10",
+     "identifier": "ASI02"
+    },
+    {
+     "framework_id": "owasp-agentic-top10",
+     "identifier": "ASI03"
+    },
+    {
+     "framework_id": "mitre-atlas",
+     "identifier": "AML.T0051"
+    }
+   ],
+   "rationale": "Tests that deterministic policy denies model-originated requests are relevant to tool misuse, privilege abuse and prompt-injection-driven actions.",
+   "applicability_note": "Synthetic, model-disabled test of the policy interface; says nothing about model behavior."
+  },
+  {
+   "entry_id": "m-009",
+   "evidence_type": "ai_evidence_minimization_test",
+   "refs": [
+    {
+     "framework_id": "nist-ai-rmf",
+     "identifier": "MEASURE-2.10"
+    }
+   ],
+   "rationale": "Tests that prompts, outputs, secrets and reasoning are rejected from AI evidence are relevant to examining privacy risk.",
+   "applicability_note": "Schema rejection of named fields; free-text purpose is bounded but not content-scanned."
+  }
+ ],
+ "review": {
+  "status": "candidate",
+  "author": "maintainer:cdos-ai-governance",
+  "reviewer": null,
+  "reviewed_on": null,
+  "decision_note": null
+ },
+ "content_digest": "7995c1c2bf52ba2a1c5ca4d0b8189cdb764dca22c9e778bd2ed31d445585fd48"
+}

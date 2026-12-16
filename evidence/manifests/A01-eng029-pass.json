@@ -1,0 +1,26 @@
+{
+  "test_id": "A01",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-001"
+  ],
+  "threat_ids": [
+    "AI-T01"
+  ],
+  "engineering_task_ids": [
+    "ENG-029"
+  ],
+  "expected_outcome": "Tenant-scoped AI inventory records owner, purpose, data classes, risk tier, lifecycle and explicit unknown/shadow state; cross-tenant reference denied.",
+  "actual_outcome": "Unknowns derived and persisted; shadow and unknown states kept; declared requires owner; tenant B cannot read, update or relate to tenant A assets (service: not found; DB: composite FK and RLS WITH CHECK reject).",
+  "commit": null,
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned image on loopback, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Local run on a non-pinned interpreter; hosted CI is authoritative. Independent review has not been performed.",
+    "Synthetic P1 scope; framework mapping is a candidate."
+  ],
+  "exception_id": null
+}

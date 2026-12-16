@@ -1,0 +1,26 @@
+{
+  "test_id": "A04",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-005"
+  ],
+  "threat_ids": [
+    "AI-T04"
+  ],
+  "engineering_task_ids": [
+    "ENG-029"
+  ],
+  "expected_outcome": "Model cannot authorize its own inventory changes.",
+  "actual_outcome": "model_requested register/update denied by the existing policy interface with model_execution_disabled and audited under resource type ai_inventory; no version written.",
+  "commit": null,
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned image on loopback, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Local run on a non-pinned interpreter; hosted CI is authoritative. Independent review has not been performed.",
+    "Synthetic P1 scope; framework mapping is a candidate."
+  ],
+  "exception_id": null
+}

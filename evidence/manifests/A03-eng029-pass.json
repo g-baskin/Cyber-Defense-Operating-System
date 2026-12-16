@@ -1,0 +1,26 @@
+{
+  "test_id": "A03",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-004"
+  ],
+  "threat_ids": [
+    "AI-T06"
+  ],
+  "engineering_task_ids": [
+    "ENG-029"
+  ],
+  "expected_outcome": "Prompts, outputs, secrets and reasoning rejected from AI inventory evidence.",
+  "actual_outcome": "All forbidden key names rejected at any depth with sensitive_field_rejected; DB check rejects forbidden attribute keys; sealed ai_inventory_snapshot contains no purpose text and verifies integrity.",
+  "commit": null,
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned image on loopback, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Local run on a non-pinned interpreter; hosted CI is authoritative. Independent review has not been performed.",
+    "Synthetic P1 scope; framework mapping is a candidate."
+  ],
+  "exception_id": null
+}

@@ -1,0 +1,26 @@
+{
+  "test_id": "A02",
+  "status": "pass",
+  "requirement_ids": [
+    "AI-001"
+  ],
+  "threat_ids": [
+    "AI-T02"
+  ],
+  "engineering_task_ids": [
+    "ENG-029"
+  ],
+  "expected_outcome": "Material changes create new immutable versions; history preserved.",
+  "actual_outcome": "update appends version n+1 with a new digest; stale expected_version, no-change and kind change rejected; UPDATE/DELETE on versions and head regression rejected by triggers/grants; history returns v1 and v2 unchanged.",
+  "commit": null,
+  "artifact_digests": {},
+  "fixture_revision": null,
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned image on loopback, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "Local run on a non-pinned interpreter; hosted CI is authoritative. Independent review has not been performed.",
+    "Synthetic P1 scope; framework mapping is a candidate."
+  ],
+  "exception_id": null
+}

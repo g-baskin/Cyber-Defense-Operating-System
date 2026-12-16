@@ -217,3 +217,68 @@ evidence_record = Table(
     UniqueConstraint("tenant_id", "supersedes_id", name="uq_evidence_record_supersedes"),
     implicit_returning=False,
 )
+
+
+# ENG-029 versioned AI inventory. Mirrors migration 20261216_0008.
+ai_asset = Table(
+    "ai_asset",
+    metadata,
+    Column("tenant_id", UUID(as_uuid=True), primary_key=True),
+    Column("asset_id", UUID(as_uuid=True), primary_key=True),
+    Column("kind", String(20), nullable=False),
+    Column("current_version", Integer, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+    implicit_returning=False,
+)
+
+ai_asset_version = Table(
+    "ai_asset_version",
+    metadata,
+    Column("tenant_id", UUID(as_uuid=True), primary_key=True),
+    Column("asset_id", UUID(as_uuid=True), primary_key=True),
+    Column("version", Integer, primary_key=True),
+    Column("kind", String(20), nullable=False),
+    Column("display_name", String(120), nullable=False),
+    Column("inventory_state", String(20), nullable=False),
+    Column("owner_ref", String(100), nullable=True),
+    Column("purpose", String(300), nullable=True),
+    Column("data_classes", ARRAY(String(200)), nullable=False),
+    Column("risk_tier", String(20), nullable=False),
+    Column("lifecycle", String(20), nullable=False),
+    Column("unknowns", ARRAY(String(200)), nullable=False),
+    Column("attributes", JSONB, nullable=False),
+    Column("agent_definition_ids", ARRAY(String(200)), nullable=False),
+    Column("tool_definition_ids", ARRAY(String(200)), nullable=False),
+    Column("recorded_by", UUID(as_uuid=True), nullable=False),
+    Column("request_id", UUID(as_uuid=True), nullable=False),
+    Column("recorded_at", DateTime(timezone=True), nullable=False),
+    Column("content_digest", String(64), nullable=False),
+    ForeignKeyConstraint(
+        ["tenant_id", "asset_id"],
+        ["ai_asset.tenant_id", "ai_asset.asset_id"],
+        name="fk_ai_asset_version_asset_tenant",
+    ),
+    implicit_returning=False,
+)
+
+ai_asset_relation = Table(
+    "ai_asset_relation",
+    metadata,
+    Column("tenant_id", UUID(as_uuid=True), primary_key=True),
+    Column("asset_id", UUID(as_uuid=True), primary_key=True),
+    Column("version", Integer, primary_key=True),
+    Column("relation", String(20), primary_key=True),
+    Column("target_asset_id", UUID(as_uuid=True), primary_key=True),
+    ForeignKeyConstraint(
+        ["tenant_id", "asset_id", "version"],
+        ["ai_asset_version.tenant_id", "ai_asset_version.asset_id", "ai_asset_version.version"],
+        name="fk_ai_asset_relation_version_tenant",
+    ),
+    ForeignKeyConstraint(
+        ["tenant_id", "target_asset_id"],
+        ["ai_asset.tenant_id", "ai_asset.asset_id"],
+        name="fk_ai_asset_relation_target_tenant",
+    ),
+    implicit_returning=False,
+)
