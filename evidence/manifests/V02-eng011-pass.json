@@ -1,0 +1,28 @@
+{
+  "test_id": "V02",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-002"
+  ],
+  "threat_ids": [
+    "TM-02"
+  ],
+  "engineering_task_ids": [
+    "ENG-011"
+  ],
+  "expected_outcome": "Inventory and authorized discovery find fixture sources, resolve identity only with evidence, keep same-name distinct IDs ambiguous, deny other tenants and never probe real sources.",
+  "actual_outcome": "Integration suite (12 tests, 378-test full run after rebase onto ENG-007, 0 skipped): enumerated fixture registered 4 candidates and skipped the unapproved-profile and out-of-scope candidates; same display name stayed ambiguous until resolved with an evidence reference; duplicate candidate detected; candidate/unknown/retired profile revisions rejected; tenant B could not read or update tenant A sources (service and RLS). Discovery report reflects persisted state after same-name demotion; query inventory rechecks current scope, filters withdrawn profiles in SQL before the limit and flags truncation explicitly.",
+  "commit": "e286c3fdfb5212ffd62a98e0cf7ff409ee6fdc17",
+  "artifact_digests": {},
+  "fixture_revision": "discovery fixture synthetic-network-v1",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on 127.0.0.1:5545, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T03:44:09Z",
+  "reviewer_role": "none (local run; independent review pending)",
+  "limitations": [
+    "P1 discovery is a closed synthetic fixture list; no live discovery.",
+    "Resolution records one evidence reference per source; no merge/duplicate-confirmation workflow.",
+    "Local run on a non-pinned interpreter; hosted CI is the authoritative run.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}

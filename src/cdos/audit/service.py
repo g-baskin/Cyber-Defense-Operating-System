@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Literal, Protocol, TypeVar
@@ -22,9 +23,12 @@ from cdos.policy.engine import (
 
 _LOGGER = logging.getLogger(__name__)
 _T = TypeVar("_T")
+_C = TypeVar("_C")
 _READ_OPERATIONS = frozenset(
     {Operation.READ, Operation.LIST, Operation.COUNT, Operation.EVIDENCE_READ, Operation.EXPORT}
 )
+# Platform-local inventory mutations only; never source writes, tools, jobs or exports.
+_MUTATION_OPERATIONS = frozenset({Operation.CREATE, Operation.UPDATE})
 _RESOURCE_TYPES = frozenset(
     {
         "principal",
@@ -35,6 +39,7 @@ _RESOURCE_TYPES = frozenset(
         "report",
         "job",
         "catalog_profile",
+        "source_owner_history",
     }
 )
 _POLICY_REASONS = frozenset(
@@ -100,6 +105,7 @@ class AuditRecord(BaseModel):
         "report",
         "job",
         "catalog_profile",
+        "source_owner_history",
         "unrecognized",
         "redacted",
     ]
@@ -159,10 +165,12 @@ def _reason(decision: PolicyDecision) -> str:
 
 
 class AuditService:
-    """Mandatory decision and outcome recording for read-only protected operations.
+    """Mandatory decision and outcome recording for protected operations.
 
-    The callback must be side-effect-free. Durable jobs and mutations require a separate
-    atomic transaction/outbox design and are deliberately unsupported by this boundary.
+    ``execute_read`` callbacks must be side-effect-free. ``execute_mutation`` supports only
+    platform-local create/update inside one caller-supplied database transaction: the success
+    outcome is durably appended before that transaction commits, so an audit failure rolls the
+    mutation back. Durable jobs, exports and source writes remain unsupported here.
     """
 
     def __init__(self, appender: AuditAppender, *, clock: Callable[[], datetime]) -> None:
@@ -245,15 +253,14 @@ class AuditService:
             self._signal_failure()
             raise AuditUnavailable("Protected audit is unavailable.") from None
 
-    def execute_read(
+    def _authorize_recorded(
         self,
         request: PolicyRequest,
         *,
         validator: PrincipalValidator | None,
-        operation: Callable[[], _T],
-        run_id: UUID | None = None,
-    ) -> _T:
-        """Gate a freshly server-derived request; return a result only after both commits."""
+        supported: frozenset[Operation],
+        run_id: UUID | None,
+    ) -> PolicyDecision:
         decision_id = str(uuid4())
         try:
             decision = authorize(
@@ -267,7 +274,7 @@ class AuditService:
                 decision_id=decision_id,
                 expires_at=request.principal.expires_at,
             )
-        if decision.allowed and request.operation not in _READ_OPERATIONS:
+        if decision.allowed and request.operation not in supported:
             decision = decision.model_copy(
                 update={
                     "allowed": False,
@@ -289,9 +296,28 @@ class AuditService:
             raise
         if not decision.allowed:
             raise AuditedAuthorizationDenied("Operation denied.")
+        return decision
+
+    def execute_read(
+        self,
+        request: PolicyRequest,
+        *,
+        validator: PrincipalValidator | None,
+        operation: Callable[[], _T],
+        run_id: UUID | None = None,
+        passthrough: tuple[type[Exception], ...] = (),
+    ) -> _T:
+        """Gate a freshly server-derived request; return a result only after both commits.
+
+        Exceptions of a ``passthrough`` type (fixed, redacted domain errors) are re-raised after
+        the failed outcome is recorded; all others become ``AuditedOperationFailed``.
+        """
+        decision = self._authorize_recorded(
+            request, validator=validator, supported=_READ_OPERATIONS, run_id=run_id
+        )
         try:
             result = operation()
-        except Exception:
+        except Exception as error:
             self._append(
                 request,
                 decision,
@@ -299,8 +325,60 @@ class AuditService:
                 result=AuditResult.FAILED,
                 run_id=run_id,
             )
+            if passthrough and isinstance(error, passthrough):
+                raise
             raise AuditedOperationFailed("Protected operation failed.") from None
         self._append(
             request, decision, phase=AuditPhase.OUTCOME, result=AuditResult.SUCCEEDED, run_id=run_id
         )
+        return result
+
+    def execute_mutation(
+        self,
+        request: PolicyRequest,
+        *,
+        validator: PrincipalValidator | None,
+        transaction: Callable[[], AbstractContextManager[_C]],
+        operation: Callable[[_C], _T],
+        run_id: UUID | None = None,
+        passthrough: tuple[type[Exception], ...] = (),
+    ) -> _T:
+        """Authorize and audit, then mutate inside ``transaction``.
+
+        The decision record commits before any mutation. The success outcome is appended while
+        the mutation transaction is still open; if that append fails, the mutation rolls back.
+        Residual limitation: if the database commit itself fails after the success outcome was
+        appended, the append-only outcome cannot be amended; the service is marked degraded.
+        """
+        decision = self._authorize_recorded(
+            request, validator=validator, supported=_MUTATION_OPERATIONS, run_id=run_id
+        )
+        outcome_recorded = False
+        try:
+            with transaction() as context:
+                result = operation(context)
+                self._append(
+                    request,
+                    decision,
+                    phase=AuditPhase.OUTCOME,
+                    result=AuditResult.SUCCEEDED,
+                    run_id=run_id,
+                )
+                outcome_recorded = True
+        except AuditUnavailable:
+            raise
+        except Exception as error:
+            if outcome_recorded:
+                self._signal_failure()
+                raise AuditedOperationFailed("Protected operation failed.") from None
+            self._append(
+                request,
+                decision,
+                phase=AuditPhase.OUTCOME,
+                result=AuditResult.FAILED,
+                run_id=run_id,
+            )
+            if passthrough and isinstance(error, passthrough):
+                raise
+            raise AuditedOperationFailed("Protected operation failed.") from None
         return result
