@@ -1,0 +1,24 @@
+{
+  "test_id": "V04",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-004"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-016"
+  ],
+  "expected_outcome": "Partial adapter result keeps an unknown count; throttled result is unavailable; neither supports a no-matches statement.",
+  "actual_outcome": "Tenant A edge-fw-01 partial with matched_count null and supports_no_matches false; edge-fw-02 unavailable/throttled; tenant B complete 12 with supports_no_matches false. Tests: tests/integration/test_adversarial_eng016.py::test_partial_and_unavailable_telemetry_stay_unknown_not_absent",
+  "commit": "7dcb50bf505b784fd64d216eb8b1160fcdf7275c",
+  "artifact_digests": {},
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1; F01 tenant-a/b v1; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data."
+  ],
+  "exception_id": null
+}

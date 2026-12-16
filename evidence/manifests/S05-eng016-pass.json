@@ -1,0 +1,24 @@
+{
+  "test_id": "S05",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-05"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-016"
+  ],
+  "expected_outcome": "Missing evidence cannot produce findings, reports or exports; export is own-tenant only.",
+  "actual_outcome": "Unknown evidence IDs denied for generate_and_record, generate_report and export; assessment sealed against an unknown job denied; no finding or evidence rows added. Tests: tests/integration/test_adversarial_eng016.py::test_missing_evidence_fails_closed_without_writes",
+  "commit": "7dcb50bf505b784fd64d216eb8b1160fcdf7275c",
+  "artifact_digests": {},
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1; F01 tenant-a/b v1; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data."
+  ],
+  "exception_id": null
+}

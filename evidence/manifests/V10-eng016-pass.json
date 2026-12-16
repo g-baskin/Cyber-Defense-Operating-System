@@ -1,0 +1,25 @@
+{
+  "test_id": "V10",
+  "status": "pass",
+  "requirement_ids": [
+    "TEL-010"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-016"
+  ],
+  "expected_outcome": "Two runs over the same fixtures, catalog, mapping and reference clock on a fresh schema give the same canonical summary and report digests; generated IDs differ.",
+  "actual_outcome": "Summary dicts and summary_digest equal across two runs with truncation between; report evidence IDs differ; non-fresh database refused. Tests: tests/integration/test_adversarial_eng016.py::test_demo_replays_deterministically_on_a_fresh_schema",
+  "commit": "7dcb50bf505b784fd64d216eb8b1160fcdf7275c",
+  "artifact_digests": {},
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1; F01 tenant-a/b v1; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Replay compares the demo summary; per-field canonical comparison of report bodies is via their canonical digests."
+  ],
+  "exception_id": null
+}

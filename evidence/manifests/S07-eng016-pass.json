@@ -1,0 +1,25 @@
+{
+  "test_id": "S07",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-07"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-016"
+  ],
+  "expected_outcome": "Out-of-band tamper of sealed evidence is detected; runtime role cannot alter evidence; replay is reproducible.",
+  "actual_outcome": "Runtime UPDATE rejected; superuser content change with triggers disabled caused read and export to be denied with integrity_mismatch audited. Tests: tests/integration/test_adversarial_eng016.py::test_privileged_tamper_of_sealed_evidence_is_detected_on_read_and_export, tests/integration/test_adversarial_eng016.py::test_demo_replays_deterministically_on_a_fresh_schema",
+  "commit": "7dcb50bf505b784fd64d216eb8b1160fcdf7275c",
+  "artifact_digests": {},
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1; F01 tenant-a/b v1; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Detection only: a privileged actor able to recompute digests is not addressed."
+  ],
+  "exception_id": null
+}

@@ -1,0 +1,24 @@
+{
+  "test_id": "S09",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-09"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-016"
+  ],
+  "expected_outcome": "Retryable failure is capped at two attempts; over-budget requests are rejected; revoked jobs are not retryable.",
+  "actual_outcome": "Throttled job failed with attempt_count 2 and one retry_limit_reached denial audited; max_rows 5000 rejected with JobContractError; revoked job retry denied not_retryable. Tests: tests/integration/test_adversarial_eng016.py::test_job_failure_retry_cap_and_overbound_request, tests/integration/test_adversarial_eng016.py::test_revoked_submitter_mid_flow_fails_the_job_closed",
+  "commit": "7dcb50bf505b784fd64d216eb8b1160fcdf7275c",
+  "artifact_digests": {},
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1; F01 tenant-a/b v1; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data."
+  ],
+  "exception_id": null
+}

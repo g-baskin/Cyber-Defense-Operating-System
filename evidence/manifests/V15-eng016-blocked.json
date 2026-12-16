@@ -1,0 +1,26 @@
+{
+  "test_id": "V15",
+  "status": "blocked",
+  "requirement_ids": [
+    "OPS-001"
+  ],
+  "threat_ids": [],
+  "engineering_task_ids": [
+    "ENG-016"
+  ],
+  "expected_outcome": "Build from approved artifacts, launch a fresh local synthetic demo with generated credentials, no public binding or runtime egress, then health/setup/assessment/report/restart/teardown.",
+  "actual_outcome": "Blocked as a whole: the demo slice (setup, assessment, report, export) ran locally with generated credentials and loopback-only database; artifact build, restart, backup/restore and teardown were not exercised. Tests: tests/integration/test_adversarial_eng016.py::test_demo_replays_deterministically_on_a_fresh_schema",
+  "commit": "7dcb50bf505b784fd64d216eb8b1160fcdf7275c",
+  "artifact_digests": {},
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1; F01 tenant-a/b v1; harness network-traffic profile r2 and mapping r3 promoted in memory; tenants A/B",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest, synthetic only",
+  "executed_at": "2026-12-16T00:00:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Independent review remains outstanding.",
+    "Synthetic fixtures only; no live sources or customer data.",
+    "Socket guard covers Python sockets only; libpq limited by loopback URL check; container/host network enforcement not verified.",
+    "Remaining V15 scope belongs to ENG-025/ENG-026."
+  ],
+  "exception_id": null
+}
