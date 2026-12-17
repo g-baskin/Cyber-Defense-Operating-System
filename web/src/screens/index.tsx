@@ -9,6 +9,7 @@ import { ComplianceScreen } from "./Compliance";
 import { DetectionScreen } from "./Detection";
 import { EvidenceScreen } from "./Evidence";
 import { JobsScreen } from "./Jobs";
+import { SourceHealthScreen } from "./SourceHealth";
 import { SourcesScreen } from "./Sources";
 
 export function Screen({ route }: { route: Route }) {
@@ -34,6 +35,7 @@ export function Screen({ route }: { route: Route }) {
     case "cases":
       return CASES_API_ENABLED ? <CasesScreen id={route.id} /> : <NotYetAvailable />;
     case "source-health":
+      return <SourceHealthScreen id={route.id} />;
     case "coverage":
     case "findings":
       return <NotYetAvailable />;

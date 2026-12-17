@@ -1,6 +1,6 @@
 # ENG-023f: Phone-width workspace layout
 
-**Executed 2026-12-17 | Branch `feature/narrow-tables` | Version 0.6.0 → 0.6.1 | Result: tested pass locally for the bounded scope below. Not independently reviewed or accepted.**
+**Executed 2026-12-17 | Branch `feature/narrow-tables` | Version 0.6.0 → 0.6.1, renumbered 0.7.1 after #67 merged | Result: tested pass locally for the bounded scope below. Not independently reviewed or accepted.**
 
 Trace: ENG-023 (workspace UI), UI-001 / V14 (partial: layout at phone width only). Synthetic data only. No new dependencies.
 

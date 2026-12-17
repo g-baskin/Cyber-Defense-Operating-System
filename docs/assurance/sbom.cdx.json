@@ -16351,7 +16351,7 @@
   ],
   "metadata": {
     "component": {
-      "bom-ref": "pypi:cyber-defense-operating-system@0.6.1",
+      "bom-ref": "pypi:cyber-defense-operating-system@0.7.1",
       "licenses": [
         {
           "license": {
@@ -16360,14 +16360,14 @@
         }
       ],
       "name": "cyber-defense-operating-system",
-      "purl": "pkg:pypi/cyber-defense-operating-system@0.6.1",
+      "purl": "pkg:pypi/cyber-defense-operating-system@0.7.1",
       "type": "application",
-      "version": "0.6.1"
+      "version": "0.7.1"
     },
     "properties": [
       {
         "name": "cdos:input:uv.lock:sha256",
-        "value": "ec478a1df1ab66aa8fd3e7b29b8632275b7355ad0a309f54025ff3863d45a2a8"
+        "value": "243aa7937f23b2d69e66ed75fe8cd7c8934a495dd83a06067a341aa510b9e76d"
       },
       {
         "name": "cdos:input:web/package-lock.json:sha256",
@@ -16388,7 +16388,7 @@
       ]
     }
   },
-  "serialNumber": "urn:uuid:d64cafa5-d9f4-5041-8e34-db867d60aec6",
+  "serialNumber": "urn:uuid:abfe49ad-f28a-5e23-b8be-cdb3253cd5e5",
   "specVersion": "1.6",
   "version": 1
 }
