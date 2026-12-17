@@ -1,0 +1,35 @@
+{
+  "test_id": "V15",
+  "status": "blocked",
+  "requirement_ids": [
+    "OPS-001"
+  ],
+  "threat_ids": [
+    "S02"
+  ],
+  "engineering_task_ids": [
+    "ENG-025",
+    "ENG-026"
+  ],
+  "expected_outcome": "Build from exact approved artifacts in controlled environment, launch fresh local synthetic demo with generated non-default credentials, no public binding, no paid or live API, no runtime egress, health/setup/assessment/report/restart/teardown. Preserve run docs and known limitations.",
+  "actual_outcome": "Launch from a saved image archive passed without rebuilding: image ID sha256:a83b8470d7fe84e2fc8d1bccf23564aa20116de59f55e4ceef6858f79e80f8a0 matched (archive SHA-256 3af828cb56d505465ee25e431d5248dab4d64a603781d6cc707190106e9028da); generated credentials, loopback-only database port, app on internal network with no published port, public TCP and DNS egress failed, demo (assessment, findings, sealed reports, exports) exit 0 in the container, restart kept data, backup/restore verified, teardown left nothing. A wrong expected ID was refused at load and cleaned up. Blocked only on approval and signing of the artifact (S08d).",
+  "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+  "artifact_digests": {
+    "image_archive": "sha256:3af828cb56d505465ee25e431d5248dab4d64a603781d6cc707190106e9028da",
+    "image_id": "sha256:a83b8470d7fe84e2fc8d1bccf23564aa20116de59f55e4ceef6858f79e80f8a0",
+    "launch_report": "sha256:1fc02bb5ad50fa886ab843b680e738945c3c0fff66beaa47323dd8d1b4add9bb",
+    "wrong_id_report": "sha256:1661033f893af4af7767118915af3afbf4f31e8410f84f53aaa104e4524bd486"
+  },
+  "fixture_revision": null,
+  "environment": "Local macOS, Docker 29.10.1, Python 3.13.9 host (deviation from pinned 3.13.18); image python:3.13.18-slim-bookworm base as on main; synthetic only",
+  "executed_at": "2026-12-16T16:52:12Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Commit field is the base commit; the change is on feature/v15-artifact-launch.",
+    "Archive unsigned and built on a developer machine; S08d signing not in place.",
+    "Build needs network; only runtime offline.",
+    "Not in CI.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}

@@ -14,6 +14,10 @@ Runs, under a unique compose project with generated credentials held only in thi
 7. back up, drop, restore and verify the containerized database (cdos.ops.backup);
 8. tear down (``down -v``), remove the built image by exact ID, and confirm nothing is left.
 
+Artifact mode (``--image-archive`` with ``--image-id``) replaces step 1: it loads a saved image
+archive, requires the loaded image ID to equal the expected one and never rebuilds. It refuses to
+start if that image already exists locally, so the run proves the archive and not a cached build.
+
 Writes ``launch-check.json`` (no credentials or URLs) and the demo output to ``--output``.
 Requires Docker and uv on the host; it is not wired into CI. Exit status 0 only if every step
 passed.
@@ -55,6 +59,7 @@ BUILD_INPUTS = (
     "web/package.json",
     "web/package-lock.json",
 )
+IMAGE_ID = re.compile(r"^sha256:[0-9a-f]{64}$")
 COUNT_TABLES = ("evidence_record", "audit_event", "finding", "job_run", "tenant_resource")
 
 
@@ -96,6 +101,18 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def loaded_reference(output: str) -> str:
+    """The single image reference reported by ``docker load``; anything else is refused."""
+    refs = [
+        line.split(":", 1)[1].strip()
+        for line in output.splitlines()
+        if line.startswith(("Loaded image:", "Loaded image ID:"))
+    ]
+    if len(refs) != 1 or not refs[0]:
+        raise CheckFailed("image archive must contain exactly one image")
+    return refs[0]
+
+
 def _wait(predicate: Callable[[], bool], what: str, seconds: int = 180) -> float:
     started = time.monotonic()
     while time.monotonic() - started < seconds:
@@ -106,8 +123,12 @@ def _wait(predicate: Callable[[], bool], what: str, seconds: int = 180) -> float
 
 
 class Launch:
-    def __init__(self, output: Path) -> None:
+    def __init__(
+        self, output: Path, archive: Path | None = None, expected_id: str | None = None
+    ) -> None:
         self.output = output
+        self.archive = archive
+        self.expected_id = expected_id
         self.project = f"cdos-launch-{secrets.token_hex(4)}"
         self.image = f"{self.project}:check"
         self.port = _free_port()
@@ -205,6 +226,9 @@ class Launch:
     # ------------------------------------------------------------------------- steps
 
     def build(self) -> None:
+        if self.archive is not None:
+            self.load()
+            return
         inputs = {name: _sha256(ROOT / name) for name in BUILD_INPUTS}
         bases = re.findall(
             r"^FROM\s+(\S+@sha256:[0-9a-f]{64})", (ROOT / "Dockerfile").read_text(), re.M
@@ -224,6 +248,41 @@ class Launch:
             "input_sha256": inputs,
             "base_images": sorted(set(bases)),
             "image_id": self.image_id,
+            "image_user": user,
+        }
+
+    def load(self) -> None:
+        docker = _bin("docker")
+        assert self.archive is not None and self.expected_id is not None  # noqa: S101 - set together
+        present = subprocess.run(  # noqa: S603
+            [docker, "image", "inspect", self.expected_id], capture_output=True, check=False
+        )
+        if present.returncode == 0:
+            raise CheckFailed(
+                "expected image already exists locally; remove it to prove the archive"
+            )
+        archive_sha256 = _sha256(self.archive)
+        reference = loaded_reference(
+            _run([docker, "load", "-q", "-i", str(self.archive)], self.env, timeout=900)
+        )
+        image_id = _run([docker, "image", "inspect", "-f", "{{.Id}}", reference], self.env).strip()
+        self.image_id = image_id  # cleanup removes what was loaded, even on a mismatch
+        if image_id != self.expected_id:
+            raise CheckFailed("loaded image ID does not match the expected image ID")
+        _run([docker, "tag", image_id, self.image], self.env)
+        if not reference.startswith("sha256:"):
+            # Keep only the check's own tag so teardown can remove the image by ID.
+            _run([docker, "image", "rm", reference], self.env)
+        user = _run(
+            [docker, "image", "inspect", "-f", "{{.Config.User}}", self.image], self.env
+        ).strip()
+        self.report["steps"]["load"] = {
+            "commit": _run([_bin("git"), "rev-parse", "HEAD"], self.env).strip(),
+            "archive_sha256": archive_sha256,
+            "expected_image_id": self.expected_id,
+            "image_id": image_id,
+            "image_id_matches": True,
+            "rebuilt": False,
             "image_user": user,
         }
 
@@ -380,9 +439,18 @@ class Launch:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Containerized V15/S02b launch check")
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "launch-check")
+    parser.add_argument("--image-archive", type=Path, help="saved image (docker save) to load")
+    parser.add_argument("--image-id", help="expected sha256 image ID of the archive")
     args = parser.parse_args()
+    if (args.image_archive is None) != (args.image_id is None):
+        parser.error("--image-archive and --image-id go together")
+    if args.image_id is not None and not IMAGE_ID.match(args.image_id):
+        parser.error("--image-id must be sha256:<64 hex>")
+    if args.image_archive is not None and not args.image_archive.is_file():
+        parser.error("--image-archive must be an existing file")
     args.output.mkdir(parents=True, exist_ok=True)
-    launch = Launch(args.output.resolve())
+    archive = args.image_archive.resolve() if args.image_archive else None
+    launch = Launch(args.output.resolve(), archive, args.image_id)
     status = 1
     try:
         steps = (
