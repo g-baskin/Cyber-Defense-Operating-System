@@ -38,7 +38,7 @@ export const SECTIONS: readonly Section[] = [
   { id: "agents", label: "Agents", summary: "Registered agent, skill and tool definitions.", available: true },
   { id: "ai-assurance", label: "AI assurance", summary: "AI inventory, telemetry coverage and framework evidence for your tenant.", available: true },
   { id: "cases", label: "Cases", summary: "Investigation cases with alerts, verdicts and timeline (read-only).", available: CASES_API_ENABLED },
-  { id: "source-health", label: "Source health", summary: "Field health and source status.", available: false },
+  { id: "source-health", label: "Source health", summary: "Latest sealed telemetry health assessment per source.", available: true },
   { id: "coverage", label: "Coverage", summary: "Expected, observed and required telemetry.", available: false },
   { id: "findings", label: "Findings", summary: "Assessment findings.", available: false },
 ];

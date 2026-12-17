@@ -245,7 +245,7 @@ describe("Agents", () => {
 });
 
 describe("Reserved views", () => {
-  it.each(["#/source-health", "#/coverage", "#/findings"])("%s says not yet available and calls nothing", (hash) => {
+  it.each(["#/coverage", "#/findings"])("%s says not yet available and calls nothing", (hash) => {
     const { calls } = renderAt(hash, {});
     expect(screen.getByRole("status").textContent).toContain("Not yet available.");
     expect(screen.queryByRole("table")).toBeNull();

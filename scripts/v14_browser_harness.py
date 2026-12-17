@@ -76,6 +76,36 @@ def _stub_app() -> tuple[FastAPI, dict[str, object]]:
                  "evidence_b": str(EVIDENCE_B)}  # fmt: skip
 
 
+def _seal_health(world: object) -> None:
+    """Seal synthetic ENG-014 health assessments for every harness source (ENG-023g).
+
+    Tenant A's first source is a complete query and its second a partial one, so the workspace
+    shows partial telemetry; tenant B gets one complete assessment for cross-tenant checks.
+    """
+    from findings_support import assess, f05_records
+    from health_support import PROFILE_ID, PROFILE_REVISION
+
+    from cdos.connectors.results import QueryState
+    from cdos.health import seal_assessment
+
+    ids, inventory, evidence = world.ids, world.inventory, world.evidence  # type: ignore[attr-defined]
+    for prefix, source_ids in sorted(world.source.items()):  # type: ignore[attr-defined]
+        admin = ids.authenticate(f"{prefix}.admin")
+        for index, source_id in enumerate(source_ids):
+            # The health fixture records belong to the harness health profile, so the assessed
+            # copy is pinned to it; the source ID stays the inventory's.
+            record = inventory.get(admin, source_id).model_copy(
+                update={"profile_id": PROFILE_ID, "profile_revision": PROFILE_REVISION}
+            )
+            state = QueryState.COMPLETE if index == 0 else QueryState.PARTIAL
+            seal_assessment(
+                evidence,
+                admin,
+                assess(record, state, f05_records()),
+                job_id=world.job[prefix],  # type: ignore[attr-defined]
+            )
+
+
 def _database_app(stable_token: str | None = None) -> tuple[FastAPI, dict[str, object]]:
     for name in ("CDOS_TEST_DATABASE_URL", "CDOS_AUDIT_DATABASE_URL", "CDOS_DATABASE_ADMIN_URL"):
         url = os.environ.get(name, "")
@@ -98,6 +128,7 @@ def _database_app(stable_token: str | None = None) -> tuple[FastAPI, dict[str, o
     from cdos.cases.service import CaseService
     from cdos.detection import load_candidate_library
     from cdos.evidence.service import EvidenceService
+    from cdos.health.reader import PostgresHealthReader
 
     with psycopg.connect(os.environ["CDOS_DATABASE_ADMIN_URL"], autocommit=True) as connection:
         connection.execute(cases_db.TRUNCATE)
@@ -132,8 +163,10 @@ def _database_app(stable_token: str | None = None) -> tuple[FastAPI, dict[str, o
         ai_assurance=StaticAIAssuranceStore(snapshots()),
         cases=cases,
         case_evidence=case_evidence,
+        health=PostgresHealthReader(runtime),
     )
     world = db.World(runtime, audit, ids)  # serves web/dist relative to the repository root
+    _seal_health(world)
     for prefix in ("a", "b"):
         cases.open_case(
             ids.authenticate(f"{prefix}.admin"),

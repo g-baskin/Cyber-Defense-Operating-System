@@ -132,4 +132,16 @@ export const SPECS = {
   caseSummary: { case_id: "s", title: "s", severity: "s", status: "s", created_at: "s" },
   caseDetail: { case_id: "s", redacted: "b", document: "o" },
   timeline: { sequence: "n", kind: "s", actor_kind: "s", actor: "s?", value: "s?", ref: "s?" },
+  health: {
+    source_id: "s", evidence_id: "s", record_digest: "s", content_digest: "s", sealed_at: "s",
+    classification: "s", event_family: "s?", window_start: "s", window_end: "s",
+    reference_time: "s", axes: "a", result_state: "s?", partial_reasons: "s[]",
+    unobserved_reason: "s?", events_assessed: "n?", events_accepted: "n?",
+    events_quarantined: "n?", first_seen: "s?", last_seen: "s?", required_present: "o?",
+    field_classes: "a", event_time_classes: "o", time_flags: "o", owner: "o", versions: "o",
+    limitations: "s[]",
+  },
+  healthAxis: { name: "s", state: "s", reason: "s" },
+  fieldClass: { path: "s", conditionality: "s", rule_mode: "s?", counts: "o" },
+  healthOwner: { status: "s", owner_id: "s?" },
 } satisfies Record<string, Spec>;

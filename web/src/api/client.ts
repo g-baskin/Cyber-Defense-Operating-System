@@ -22,13 +22,17 @@ import type {
   ControlView,
   DefinitionView,
   EvidenceView,
+  FieldClassView,
   FrameworkView,
+  HealthAxisView,
+  HealthView,
   JobSummaryView,
   MappingSummary,
   OwnerHistoryView,
   Page,
   ProfileSummary,
   QueryResultSummary,
+  Ratio,
   RedactionView,
   SourceView,
   TacticView,
@@ -286,6 +290,85 @@ function parseDefinition(value: unknown): DefinitionView | null {
     risk_tier: (value.risk_tier as string | null | undefined) ?? null,
     role: (value.role as string | null | undefined) ?? null,
   };
+}
+
+/** A map of finite counts, such as field-class or time-flag tallies. */
+function countMap(value: unknown): Record<string, number> | null {
+  if (!isPlainObject(value)) return null;
+  const out: Record<string, number> = {};
+  for (const [key, count] of Object.entries(value)) {
+    if (typeof count !== "number" || !Number.isFinite(count)) return null;
+    out[key] = count;
+  }
+  return out;
+}
+
+function parseHealth(value: unknown): HealthView | null {
+  if (!hasShape(value, SPECS.health)) return null;
+  const axes: HealthAxisView[] = [];
+  for (const raw of value.axes as unknown[]) {
+    if (!hasShape(raw, SPECS.healthAxis)) return null;
+    axes.push({ name: raw.name as string, state: raw.state as string, reason: raw.reason as string });
+  }
+  const fieldClasses: FieldClassView[] = [];
+  for (const raw of value.field_classes as unknown[]) {
+    if (!hasShape(raw, SPECS.fieldClass)) return null;
+    const counts = countMap(raw.counts);
+    if (counts === null) return null;
+    fieldClasses.push({ path: raw.path as string, conditionality: raw.conditionality as string, rule_mode: (raw.rule_mode as string | null | undefined) ?? null, counts });
+  }
+  const timeClasses = countMap(value.event_time_classes);
+  const timeFlags = countMap(value.time_flags);
+  const owner = value.owner;
+  if (timeClasses === null || timeFlags === null || !hasShape(owner, SPECS.healthOwner)) return null;
+  const required = value.required_present;
+  if (required !== null && required !== undefined && !hasShape(required, SPECS.ratio)) return null;
+  const versions: Record<string, string | number> = {};
+  for (const [key, version] of Object.entries(value.versions as Record<string, unknown>)) {
+    if (typeof version !== "string" && (typeof version !== "number" || !Number.isFinite(version))) return null;
+    versions[key] = version;
+  }
+  const integrity = value.integrity_verified;
+  if (integrity !== undefined && typeof integrity !== "boolean") return null;
+  const text = (key: string) => (value[key] as string | null | undefined) ?? null;
+  const count = (key: string) => (value[key] as number | null | undefined) ?? null;
+  return {
+    source_id: value.source_id as string,
+    evidence_id: value.evidence_id as string,
+    record_digest: value.record_digest as string,
+    content_digest: value.content_digest as string,
+    sealed_at: value.sealed_at as string,
+    classification: value.classification as string,
+    integrity_verified: integrity ?? null,
+    event_family: text("event_family"),
+    window_start: value.window_start as string,
+    window_end: value.window_end as string,
+    reference_time: value.reference_time as string,
+    axes,
+    result_state: text("result_state"),
+    partial_reasons: value.partial_reasons as string[],
+    unobserved_reason: text("unobserved_reason"),
+    events_assessed: count("events_assessed"),
+    events_accepted: count("events_accepted"),
+    events_quarantined: count("events_quarantined"),
+    first_seen: text("first_seen"),
+    last_seen: text("last_seen"),
+    required_present: required === null || required === undefined ? null : ({ ...(required as unknown as Ratio), denominator: (required.denominator as number | null | undefined) ?? null, percent: (required.percent as string | null | undefined) ?? null }),
+    field_classes: fieldClasses,
+    event_time_classes: timeClasses,
+    time_flags: timeFlags,
+    owner: { status: owner.status as string, owner_id: (owner.owner_id as string | null | undefined) ?? null },
+    versions,
+    limitations: value.limitations as string[],
+  };
+}
+
+function parseHealthPage(value: unknown): Page<HealthView> | null {
+  const page = asPage(parseHealth)(value);
+  if (page === null || !isPlainObject(value)) return null;
+  const withheld = value.withheld_above_clearance;
+  if (typeof withheld !== "number" || !Number.isInteger(withheld) || withheld < 0) return null;
+  return { ...page, withheld_above_clearance: withheld };
 }
 
 function stringList(value: unknown): string[] | null {
@@ -630,5 +713,13 @@ export class ApiClient {
 
   async caseTimeline(id: string, query: Query = {}): Promise<Page<TimelineItemView>> {
     return await this.#get(`/cases/${segment(id)}/timeline`, asPage(parseTimeline), query);
+  }
+
+  sourceHealth(query: Query = {}): Promise<Page<HealthView>> {
+    return this.#get("/health/sources", parseHealthPage, query);
+  }
+
+  async sourceHealthOf(id: string): Promise<HealthView> {
+    return await this.#get(`/health/sources/${segment(id)}`, parseHealth);
   }
 }
