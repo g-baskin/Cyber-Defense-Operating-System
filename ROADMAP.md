@@ -36,7 +36,7 @@ Status meanings: `tested-pass` = the stated scope has evidence (remaining subcas
 | ENG-006 — Connector/query contracts | G1 | Tested-pass | [Connector evidence](docs/evidence/ENG-006-CONNECTOR-CONTRACTS.md) |
 | ENG-007 — Durable jobs and transactional audit | G1 | Tested-pass | [Jobs evidence](docs/evidence/ENG-007-DURABLE-JOBS.md); no separate worker process yet |
 | ENG-008 — Evidence and records contracts | G1 | Tested-pass | [Evidence records](docs/evidence/ENG-008-EVIDENCE-RECORDS.md) |
-| ENG-009 — Synthetic two-tenant harness | G1 | Tested-pass | [Harness evidence](docs/evidence/ENG-009-SYNTHETIC-HARNESS.md) |
+| ENG-009 — Synthetic two-tenant harness | G1 | Tested-pass | [Harness evidence](docs/evidence/ENG-009-SYNTHETIC-HARNESS.md), [S03b leak scan](docs/evidence/S03B-LEAK-SCAN.md) |
 | ENG-010 — Offline approved catalog | G1 | Tested-pass | [Catalog evidence](docs/evidence/ENG-010-OFFLINE-CATALOG.md); catalog content remains candidate pending review |
 | ENG-011 — Source inventory | G2 | Tested-pass | [Inventory evidence](docs/evidence/ENG-011-SOURCE-INVENTORY.md) |
 | ENG-012 — Local fixture adapter | G2 | Tested-pass | [Adapter evidence](docs/evidence/ENG-012-FIXTURE-ADAPTER.md); runtime egress denial (S02b) verified in [container launch](docs/evidence/ENG-025B-CONTAINER-LAUNCH.md) |

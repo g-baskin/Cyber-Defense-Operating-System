@@ -1,0 +1,33 @@
+{
+  "test_id": "S03b",
+  "status": "pass",
+  "requirement_ids": [
+    "REG-03",
+    "REG-12"
+  ],
+  "threat_ids": [
+    "TM-07"
+  ],
+  "engineering_task_ids": [
+    "ENG-009",
+    "ENG-016"
+  ],
+  "expected_outcome": "No secret or real-looking identifiers in repo, fixture, report, error, audit, job or CI logs.",
+  "actual_outcome": "tests/integration/test_leak_scan_s03b.py 3 passed on PostgreSQL 16.16: demo reports and exports, all audit/job/evidence/finding/source/approval rows, API error bodies and headers for six sentinel probes plus an unhandled fault carrying a credential URL, job-contract rejections, CDOS log records, stdout and stderr hold no secret-pattern match, no sentinel and no generated credential; addresses are documentation ranges only. gitleaks 8.30.1 over full git history (340 commits) and the working tree: 0 findings after two fingerprint-pinned reviewed false positives (SHA-256 digests in schemas/ocsf/1.10.0/manifest.json).",
+  "commit": "52421d3d9495f22a0e4da6edec75b88e4624a575",
+  "artifact_digests": {
+    "postgres_oci_index": "sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+  },
+  "fixture_revision": "Fixture adapter network-sample-tenant-{a,b}-v1 and fault-throttled-tenant-a-v1; F01 tenant-a/b v1; ENG-016 demo",
+  "environment": "Local macOS, Python 3.13.9 (deviation from pinned 3.13.18), PostgreSQL 16.16 pinned digest on loopback (throwaway container), gitleaks 8.30.1, synthetic only; hosted CI is authoritative",
+  "executed_at": "2026-12-16T16:25:00Z",
+  "reviewer_role": "automated-local",
+  "limitations": [
+    "Commit field is the base commit; the change is on feature/s03b-leak-scan.",
+    "Hosted CI job logs are not scanned; a CI gitleaks step is planned in WP4.",
+    "Client-side httpx log records are excluded; the domain heuristic is not applied to generated outputs.",
+    "S03b-eng009-blocked remains listed until superseded once the manifest supersedes field is merged.",
+    "Independent review remains outstanding."
+  ],
+  "exception_id": null
+}
