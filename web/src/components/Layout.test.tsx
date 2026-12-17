@@ -8,6 +8,12 @@ import { SignIn } from "./SignIn";
 
 const HOSTILE = '<img src=x onerror="alert(1)"><script>alert(2)</script>';
 
+function rule(selector: string): string {
+  const match = new RegExp(`(^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`).exec(styles);
+  expect(match, `missing rule ${selector}`).not.toBeNull();
+  return match?.[2] ?? "";
+}
+
 const ACTOR = { actorId: "actor", tenantId: "tenant", roles: ["analyst"] };
 
 afterEach(cleanup);
@@ -88,11 +94,6 @@ describe("Layout", () => {
   // jsdom has no layout engine, so the narrow-width contract is pinned on the stylesheet rules;
   // the rendered result at 390px is checked in a real browser (see the session evidence record).
   it("keeps header items whole when the topbar wraps at narrow widths", () => {
-    const rule = (selector: string) => {
-      const match = new RegExp(`(^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`).exec(styles);
-      expect(match, `missing rule ${selector}`).not.toBeNull();
-      return match?.[2] ?? "";
-    };
     expect(rule(".topbar")).toMatch(/flex-wrap:\s*wrap/);
     expect(rule(".topbar")).toMatch(/position:\s*relative/);
     expect(rule(".mode")).toMatch(/white-space:\s*nowrap/);
@@ -103,6 +104,23 @@ describe("Layout", () => {
     expect(popup).toMatch(/content:\s*attr\(data-full\)\s*\/\s*""/);
     expect(popup).toMatch(/max-width:\s*calc\(100% - 2\.5rem\)/);
     expect(popup).toMatch(/overflow-wrap:\s*anywhere/);
+  });
+
+  // Regression: at 390px table cells broke one letter per line because cells could wrap anywhere.
+  it("keeps table cells to whole words and lets wide tables scroll inside their wrapper", () => {
+    expect(rule("th, td")).toMatch(/overflow-wrap:\s*break-word/);
+    expect(rule("th, td")).not.toMatch(/overflow-wrap:\s*anywhere/);
+    expect(rule(".table-wrap")).toMatch(/overflow-x:\s*auto/);
+    expect(rule(".content")).toMatch(/min-width:\s*0/);
+  });
+
+  it("stacks the menu above the content at phone widths so screens keep their width", () => {
+    const phone = /@media \(max-width: 40rem\) \{([\s\S]*?)\n\}/.exec(styles)?.[1] ?? "";
+    expect(phone).toMatch(/\.body \{ flex-direction: column; \}/);
+    expect(phone).toMatch(/\.sidenav \{ width: auto;/);
+    expect(phone).toMatch(/\.sidenav ul \{ display: flex; flex-wrap: wrap;/);
+    expect(phone).toMatch(/\.fields \{ grid-template-columns: minmax\(0, 1fr\);/);
+    expect(rule("select")).toMatch(/max-width:\s*100%/);
   });
 
   it("lets keyboard users reach each short ID before Sign out and exposes the full ID", () => {
