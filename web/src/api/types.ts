@@ -13,6 +13,8 @@ export interface Page<T> {
   items: T[];
   limit: number;
   next_cursor: string | null;
+  /** Health lists only: assessments above the caller's evidence clearance, withheld and counted. */
+  withheld_above_clearance?: number;
 }
 
 export interface SourceView {
@@ -363,4 +365,56 @@ export interface TimelineItemView {
 export const CASE_FILTERS = {
   severity: ["low", "medium", "high", "critical"],
   status: ["open", "investigating", "closed"],
+} as const;
+
+/* ENG-023d /api/v1/health/sources: latest sealed health assessment per source (read-only). */
+
+export interface HealthAxisView {
+  name: string;
+  state: string;
+  reason: string;
+}
+
+export interface FieldClassView {
+  path: string;
+  conditionality: string;
+  rule_mode: string | null;
+  counts: Record<string, number>;
+}
+
+export interface HealthView {
+  source_id: string;
+  evidence_id: string;
+  record_digest: string;
+  content_digest: string;
+  sealed_at: string;
+  classification: string;
+  /** Absent means the server did not report it; never shown as verified. */
+  integrity_verified: boolean | null;
+  event_family: string | null;
+  window_start: string;
+  window_end: string;
+  reference_time: string;
+  axes: HealthAxisView[];
+  /** Null means the source was not observed in the window. */
+  result_state: string | null;
+  partial_reasons: string[];
+  unobserved_reason: string | null;
+  events_assessed: number | null;
+  events_accepted: number | null;
+  events_quarantined: number | null;
+  first_seen: string | null;
+  last_seen: string | null;
+  required_present: Ratio | null;
+  field_classes: FieldClassView[];
+  event_time_classes: Record<string, number>;
+  time_flags: Record<string, number>;
+  owner: { status: string; owner_id: string | null };
+  versions: Record<string, string | number>;
+  limitations: string[];
+}
+
+export const HEALTH_FILTERS = {
+  result_state: ["complete", "partial", "unobserved"],
+  owner_status: ["assigned", "unassigned"],
 } as const;

@@ -199,3 +199,57 @@ export const timeline = [
   { sequence: 2, kind: "owner_assigned", actor_kind: "human", actor: "analyst-a", value: "[masked]", ref: null },
   { sequence: 3, kind: "verdict_proposed", actor_kind: "agent", actor: null, value: "benign", ref: "verdict:1" },
 ];
+
+/* ENG-023g source health fixtures (synthetic). */
+const AXES = (overrides: Record<string, [string, string]> = {}) =>
+  Object.entries({
+    documented: ["yes", "profile_approved"],
+    applicable: ["unknown", "eligibility_unknown"],
+    configured: ["yes", "binding_present"],
+    accessible: ["yes", "query_complete"],
+    observed: ["yes", "matches_in_scope"],
+    adequate: ["no", "quarantined_events"],
+    tested: ["unknown", "no_test_evidence"],
+    ...overrides,
+  }).map(([name, [state, reason]]) => ({ name, state, reason }));
+
+export const health = (overrides: Record<string, unknown> = {}) => ({
+  source_id: SOURCE_A,
+  evidence_id: EVIDENCE_A,
+  record_digest: "a".repeat(64),
+  content_digest: "b".repeat(64),
+  sealed_at: "2026-12-16T00:00:00Z",
+  classification: "internal",
+  integrity_verified: true,
+  event_family: "network_traffic",
+  window_start: "2026-12-15T00:00:00Z",
+  window_end: "2026-12-16T00:00:00Z",
+  reference_time: "2026-12-16T00:00:00Z",
+  axes: AXES(),
+  result_state: "complete",
+  partial_reasons: [],
+  unobserved_reason: null,
+  events_assessed: 7,
+  events_accepted: 5,
+  events_quarantined: 2,
+  first_seen: "2026-12-15T01:00:00Z",
+  last_seen: "2026-12-15T23:00:00Z",
+  required_present: { numerator: 47, denominator: 49, percent: "95.92" },
+  field_classes: [{ path: "event_time", conditionality: "required", rule_mode: null, counts: { present_valid: 5, invalid_value: 2 } }],
+  event_time_classes: { valid: 5, invalid: 1, ambiguous_tz: 1 },
+  time_flags: { late: 1, duplicate: 1 },
+  owner: { status: "unassigned", owner_id: null },
+  versions: { profile_id: "synthetic-profile", profile_revision: 2, profile_digest: "c".repeat(64), evaluator: "eng021-health-2" },
+  limitations: ["Field completeness and time quality are measured over returned sample rows only; no population inference."],
+  ...overrides,
+});
+
+export const partialHealth = () =>
+  health({
+    source_id: SOURCE_B,
+    result_state: "partial",
+    partial_reasons: ["row_limit"],
+    axes: AXES({ accessible: ["yes", "query_partial"], adequate: ["unknown", "query_partial"] }),
+  });
+
+export const healthPage = (items: unknown[], withheld = 0, next_cursor: string | null = null) => ({ ...page(items, next_cursor), withheld_above_clearance: withheld });
